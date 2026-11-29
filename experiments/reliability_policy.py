@@ -48,4 +48,3 @@ class ReliabilityPolicy:
         self.cost[action]=.75*prior+.25*service_ms
         self.since_probe=1 if action==self.detail else self.since_probe+1
         self.dwell=self.dwell+1 if action==self.last_action else 1;self.last_action=action
-
