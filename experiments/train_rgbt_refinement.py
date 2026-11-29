@@ -45,7 +45,7 @@ def main():
     trainer=type('PairedRefinementTrainer',(PairedFusionTrainer,),dict(ms_sizes=(480,544,576,640),warm_start=initial['checkpoint'] if a.arm=='p2' else None))
     started=[None]
     def status(stage,**fields):
-        row=dict(stage=stage,utc=datetime.now(timezone.utc).isoformat(),pid=os.getpid(),arm=a.arm,**fields)
+        row=dict(fields,stage=stage,utc=datetime.now(timezone.utc).isoformat(),pid=os.getpid(),arm=a.arm)
         tmp=a.output/'status.tmp';tmp.write_text(json.dumps(row,indent=2));tmp.replace(a.output/'status.json');print(json.dumps(row),flush=True)
     def verify(t):
         stem=t.model.model[0].conv.weight.detach().cpu()

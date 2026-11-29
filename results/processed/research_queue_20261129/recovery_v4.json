@@ -1,0 +1,29 @@
+{
+  "utc": "2026-11-29T20:41:04.252346+00:00",
+  "reason": "Completed training/frozen checkpoint; final status writer passed arm twice. No retraining.",
+  "checkpoint": {
+    "checkpoint": "/mnt/12TB_Drive/whisenaj/EMCH585_training/research_followup_20261129/stock/best_frozen.pt",
+    "sha256": "0786283f20b83be46e9ba407cd8354fb94838abb073f9295a9b53b21d12cce80",
+    "classes": [
+      "ship",
+      "car",
+      "cyclist",
+      "pedestrian",
+      "bus",
+      "drone",
+      "plane"
+    ],
+    "channels": 4,
+    "plan_sha256": "6099eac57758e9eb5bbc77978cfedbb12120801e3c1340c0ad11ff966e12df72",
+    "selection": "Validation mAP50\u201395 at640; development only",
+    "arm": "stock"
+  },
+  "verified": [
+    "checkpoint equals training best",
+    "plan hash",
+    "four-channel stem/three strides",
+    "train/validation manifests and annotations unchanged"
+  ],
+  "source_manifest_sha256": "a5ea6a214fb40dc9a43baedf69670e0f984bc601ede7a4b8b237c059702744cf",
+  "holdout_evaluated": false
+}

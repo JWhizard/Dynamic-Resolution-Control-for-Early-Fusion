@@ -1,0 +1,23 @@
+{
+  "source": "/mnt/12TB_Drive/whisenaj/EMCH585_training/research_followup_20261129/src_v4",
+  "wait_for": "/mnt/12TB_Drive/whisenaj/EMCH585_training/research_followup_20261129/queue_status.json",
+  "wait_for_stage": "completed",
+  "gpu_uuid": "GPU-c1ac767b-2eb6-6a70-6409-44664d62ef58",
+  "holdout_unlocked": false,
+  "jobs": [
+    {
+      "name": "recovery_v4_reliability_development",
+      "module": "experiments.evaluate_reliability",
+      "args": [
+        "--source-study",
+        "/mnt/12TB_Drive/whisenaj/EMCH585_training/rgbt_tiny_yolo_20261123/study",
+        "--refinements",
+        "/mnt/12TB_Drive/whisenaj/EMCH585_training/research_followup_20261129",
+        "--output",
+        "/mnt/12TB_Drive/whisenaj/EMCH585_training/controller_followup_20261129/development",
+        "--nvml-index",
+        "3"
+      ]
+    }
+  ]
+}
