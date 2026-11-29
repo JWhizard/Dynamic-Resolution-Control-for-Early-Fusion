@@ -1,0 +1,17 @@
+{
+  "checkpoint": "/mnt/12TB_Drive/whisenaj/EMCH585_training/rgbt_tiny_yolo_20261123/study/training/best_frozen.pt",
+  "sha256": "be71223fe0c705c007aeb4febf075c57cb34247aa5651e18732a221e8261b5b6",
+  "classes": [
+    "ship",
+    "car",
+    "cyclist",
+    "pedestrian",
+    "bus",
+    "drone",
+    "plane"
+  ],
+  "channels": 4,
+  "selection": "Ultralytics validation mAP50-95 fitness at640; no holdout inference",
+  "plan_sha256": "479318439b9fc6d2870af042d68aaad53ce151d30b7967e0f661aec07d10081f",
+  "original_best": "/mnt/12TB_Drive/whisenaj/EMCH585_training/rgbt_tiny_yolo_20261123/study/training/yolo26n_target/weights/best.pt"
+}

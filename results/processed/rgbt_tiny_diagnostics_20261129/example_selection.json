@@ -1,0 +1,140 @@
+[
+  {
+    "annotation_id": 402711,
+    "image_id": 20180022410,
+    "sequence": "DJI_0115_2",
+    "group": "DJI_0115",
+    "bbox": [
+      204,
+      249,
+      7,
+      13
+    ],
+    "area": 91,
+    "reason": "correct_class_overlap_only_at_lower_confidence",
+    "matched_score": 0.004224715288728476,
+    "best_person_iou": 0.7188414202654362,
+    "best_person_score": 0.001262257224880159,
+    "best_any_iou": 0.7188414202654362,
+    "best_any_class": 3,
+    "files": {
+      "rgb": "images/DJI_0115_2/00/00129.jpg",
+      "thermal": "images/DJI_0115_2/01/00129.jpg"
+    }
+  },
+  {
+    "annotation_id": 444497,
+    "image_id": 20180025643,
+    "sequence": "DJI_0139_2",
+    "group": "DJI_0139",
+    "bbox": [
+      108,
+      485,
+      5,
+      7
+    ],
+    "area": 35,
+    "reason": "correct_class_overlap_only_at_lower_confidence",
+    "matched_score": 0.08000782132148743,
+    "best_person_iou": 0.6058818175980909,
+    "best_person_score": 0.08000782132148743,
+    "best_any_iou": 0.6058818175980909,
+    "best_any_class": 3,
+    "files": {
+      "rgb": "images/DJI_0139_2/00/00002.jpg",
+      "thermal": "images/DJI_0139_2/01/00002.jpg"
+    }
+  },
+  {
+    "annotation_id": 473869,
+    "image_id": 20180027748,
+    "sequence": "DJI_0167_1",
+    "group": "DJI_0167",
+    "bbox": [
+      296,
+      218,
+      7,
+      11
+    ],
+    "area": 77,
+    "reason": "no_correct_class_box_at_iou_0.1",
+    "matched_score": 0.0,
+    "best_person_iou": 0.0,
+    "best_person_score": 0.00502593070268631,
+    "best_any_iou": 0.0,
+    "best_any_class": 1,
+    "files": {
+      "rgb": "images/DJI_0167_1/00/00057.jpg",
+      "thermal": "images/DJI_0167_1/01/00057.jpg"
+    }
+  },
+  {
+    "annotation_id": 463410,
+    "image_id": 20180025928,
+    "sequence": "DJI_0139_2",
+    "group": "DJI_0139",
+    "bbox": [
+      611,
+      438,
+      4,
+      9
+    ],
+    "area": 36,
+    "reason": "matched_at_conf25",
+    "matched_score": 0.2808881103992462,
+    "best_person_iou": 0.5005404965496335,
+    "best_person_score": 0.2808881103992462,
+    "best_any_iou": 0.5005404965496335,
+    "best_any_class": 3,
+    "files": {
+      "rgb": "images/DJI_0139_2/00/00287.jpg",
+      "thermal": "images/DJI_0139_2/01/00287.jpg"
+    }
+  },
+  {
+    "annotation_id": 444402,
+    "image_id": 20180025641,
+    "sequence": "DJI_0139_2",
+    "group": "DJI_0139",
+    "bbox": [
+      107,
+      480,
+      6,
+      7
+    ],
+    "area": 42,
+    "reason": "correct_class_overlap_only_at_lower_confidence",
+    "matched_score": 0.20130735635757446,
+    "best_person_iou": 0.525349094802848,
+    "best_person_score": 0.20130735635757446,
+    "best_any_iou": 0.525349094802848,
+    "best_any_class": 3,
+    "files": {
+      "rgb": "images/DJI_0139_2/00/00000.jpg",
+      "thermal": "images/DJI_0139_2/01/00000.jpg"
+    }
+  },
+  {
+    "annotation_id": 474642,
+    "image_id": 20180027795,
+    "sequence": "DJI_0167_1",
+    "group": "DJI_0167",
+    "bbox": [
+      212,
+      452,
+      9,
+      9
+    ],
+    "area": 81,
+    "reason": "overlap_only_with_another_class",
+    "matched_score": 0.0,
+    "best_person_iou": 0.0,
+    "best_person_score": 0.027655091136693954,
+    "best_any_iou": 0.6133746933075087,
+    "best_any_class": 2,
+    "files": {
+      "rgb": "images/DJI_0167_1/00/00104.jpg",
+      "thermal": "images/DJI_0167_1/01/00104.jpg"
+    }
+  }
+]

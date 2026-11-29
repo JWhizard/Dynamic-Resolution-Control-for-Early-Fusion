@@ -1,0 +1,78 @@
+{
+  "images": [
+    {
+      "image_id": 20180022410,
+      "channel": "rgb",
+      "path": "images/DJI_0115_2/00/00129.jpg",
+      "sha256": "99d16b9ec424f28ce1feb86b92d97c5fbb9c4fccdab7ff14ca9a36c113818728"
+    },
+    {
+      "image_id": 20180022410,
+      "channel": "thermal",
+      "path": "images/DJI_0115_2/01/00129.jpg",
+      "sha256": "2cb719fabfc6cc3a532e24e0dbdbdcbc7e26b299764527d974de4dbd1d3f7ae3"
+    },
+    {
+      "image_id": 20180025643,
+      "channel": "rgb",
+      "path": "images/DJI_0139_2/00/00002.jpg",
+      "sha256": "fb740b21c2b1e7a7edcb98f50ba5bf07d73247dc7126615dc72cfb21c5cd7857"
+    },
+    {
+      "image_id": 20180025643,
+      "channel": "thermal",
+      "path": "images/DJI_0139_2/01/00002.jpg",
+      "sha256": "0da38e30c95c7cfdfb3c14439aa855329a5db4af21bbe147c186f1b2c667044b"
+    },
+    {
+      "image_id": 20180027748,
+      "channel": "rgb",
+      "path": "images/DJI_0167_1/00/00057.jpg",
+      "sha256": "bc784d270e92324b27cae808617409df52963c29a469d07e8e68367862baaa0f"
+    },
+    {
+      "image_id": 20180027748,
+      "channel": "thermal",
+      "path": "images/DJI_0167_1/01/00057.jpg",
+      "sha256": "a1c9273a84033a3e1d2df33c6390d316c3dcd274ca8e0797ed325700133a5462"
+    },
+    {
+      "image_id": 20180025928,
+      "channel": "rgb",
+      "path": "images/DJI_0139_2/00/00287.jpg",
+      "sha256": "601ac3b6e16e10d0975746b2ba58fd744d97aa49ac3838f4699c889176747d4b"
+    },
+    {
+      "image_id": 20180025928,
+      "channel": "thermal",
+      "path": "images/DJI_0139_2/01/00287.jpg",
+      "sha256": "1fd5710293869305fd47b53705caadc80ee25376f3fcd10c7e39d9000afaa187"
+    },
+    {
+      "image_id": 20180025641,
+      "channel": "rgb",
+      "path": "images/DJI_0139_2/00/00000.jpg",
+      "sha256": "d12ea094e1701a8da4297b8b6979f1146de133568baf4971405e83e055dbc0e3"
+    },
+    {
+      "image_id": 20180025641,
+      "channel": "thermal",
+      "path": "images/DJI_0139_2/01/00000.jpg",
+      "sha256": "b1e69f7865fcb3a2f28f1de63d28be82b25eedae4c74280c177ae9c2c3934e32"
+    },
+    {
+      "image_id": 20180027795,
+      "channel": "rgb",
+      "path": "images/DJI_0167_1/00/00104.jpg",
+      "sha256": "69b29b23125a117f8a308625e5378c12f8a79c5fa7eb34968085295823cd054e"
+    },
+    {
+      "image_id": 20180027795,
+      "channel": "thermal",
+      "path": "images/DJI_0167_1/01/00104.jpg",
+      "sha256": "f09e8e6766e51dde009b9a81300ef25b9173aec2e6c0ec4731d4fc6493ecda87"
+    }
+  ],
+  "render_source_sha256": "eb99d88a9b2adeefadc532646affa3ad55576bd4dfce695a40c9a7776d8bc6a2",
+  "holdout_opened": false
+}

@@ -1,0 +1,26 @@
+{
+  "checkpoint_sha256": "be71223fe0c705c007aeb4febf075c57cb34247aa5651e18732a221e8261b5b6",
+  "checkpoint_hash_verified": true,
+  "classes": {
+    "0": "ship",
+    "1": "car",
+    "2": "cyclist",
+    "3": "pedestrian",
+    "4": "bus",
+    "5": "drone",
+    "6": "plane"
+  },
+  "channels": 4,
+  "strides": [
+    8.0,
+    16.0,
+    32.0
+  ],
+  "holdout_opened": false,
+  "versions": {
+    "ultralytics": "8.4.14",
+    "torch": "2.10.0",
+    "pycocotools": "2.0.11",
+    "numpy": "1.26.4"
+  }
+}

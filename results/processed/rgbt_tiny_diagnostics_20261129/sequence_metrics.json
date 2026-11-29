@@ -1,0 +1,188 @@
+[
+  {
+    "sequence": "DJI_0069_1",
+    "group": "DJI_0069",
+    "frames": 420,
+    "AP": 0.5541108219021939,
+    "AP50": 0.9930768159648525,
+    "pedestrian_AP": null,
+    "pedestrian_gt": 0,
+    "pedestrian_tp25": 0,
+    "pedestrian_recall25": null,
+    "pedestrian_recall001": null,
+    "pedestrian_area_sqrt_median": null,
+    "classes_present": [
+      "ship"
+    ]
+  },
+  {
+    "sequence": "DJI_0115_2",
+    "group": "DJI_0115",
+    "frames": 290,
+    "AP": 0.09295525470267735,
+    "AP50": 0.25071967179608196,
+    "pedestrian_AP": 0.03485997458571989,
+    "pedestrian_gt": 870,
+    "pedestrian_tp25": 0,
+    "pedestrian_recall25": 0.0,
+    "pedestrian_recall001": 0.4540229885057471,
+    "pedestrian_area_sqrt_median": 9.539392014169456,
+    "classes_present": [
+      "pedestrian",
+      "plane"
+    ]
+  },
+  {
+    "sequence": "DJI_0139_2",
+    "group": "DJI_0139",
+    "frames": 400,
+    "AP": 0.2525315733288903,
+    "AP50": 0.42906429941648605,
+    "pedestrian_AP": 0.010194569644957066,
+    "pedestrian_gt": 2838,
+    "pedestrian_tp25": 107,
+    "pedestrian_recall25": 0.03770260747004933,
+    "pedestrian_recall001": 0.41719520789288234,
+    "pedestrian_area_sqrt_median": 5.916079783099616,
+    "classes_present": [
+      "car",
+      "cyclist",
+      "pedestrian",
+      "bus"
+    ]
+  },
+  {
+    "sequence": "DJI_0167_1",
+    "group": "DJI_0167",
+    "frames": 550,
+    "AP": 0.004914103709021677,
+    "AP50": 0.012350225173164581,
+    "pedestrian_AP": 0.006930693069306929,
+    "pedestrian_gt": 6521,
+    "pedestrian_tp25": 0,
+    "pedestrian_recall25": 0.0,
+    "pedestrian_recall001": 0.007667535654040792,
+    "pedestrian_area_sqrt_median": 8.774964387392123,
+    "classes_present": [
+      "car",
+      "cyclist",
+      "pedestrian",
+      "bus"
+    ]
+  },
+  {
+    "sequence": "DJI_0175_2",
+    "group": "DJI_0175",
+    "frames": 450,
+    "AP": 0.002844743059983862,
+    "AP50": 0.008883639328620728,
+    "pedestrian_AP": null,
+    "pedestrian_gt": 0,
+    "pedestrian_tp25": 0,
+    "pedestrian_recall25": null,
+    "pedestrian_recall001": null,
+    "pedestrian_area_sqrt_median": null,
+    "classes_present": [
+      "drone"
+    ]
+  },
+  {
+    "sequence": "DJI_0265_1",
+    "group": "DJI_0265",
+    "frames": 80,
+    "AP": 0.07019006992619319,
+    "AP50": 0.2514008898246735,
+    "pedestrian_AP": null,
+    "pedestrian_gt": 0,
+    "pedestrian_tp25": 0,
+    "pedestrian_recall25": null,
+    "pedestrian_recall001": null,
+    "pedestrian_area_sqrt_median": null,
+    "classes_present": [
+      "car",
+      "cyclist",
+      "bus"
+    ]
+  },
+  {
+    "sequence": "DJI_0293_1",
+    "group": "DJI_0293",
+    "frames": 363,
+    "AP": 0.12564325425981585,
+    "AP50": 0.31978044009553197,
+    "pedestrian_AP": null,
+    "pedestrian_gt": 0,
+    "pedestrian_tp25": 0,
+    "pedestrian_recall25": null,
+    "pedestrian_recall001": null,
+    "pedestrian_area_sqrt_median": null,
+    "classes_present": [
+      "cyclist",
+      "plane"
+    ]
+  },
+  {
+    "sequence": "DJI_0305_3",
+    "group": "DJI_0305",
+    "frames": 333,
+    "AP": 0.009963129832995408,
+    "AP50": 0.037896225719632,
+    "pedestrian_AP": null,
+    "pedestrian_gt": 0,
+    "pedestrian_tp25": 0,
+    "pedestrian_recall25": null,
+    "pedestrian_recall001": null,
+    "pedestrian_area_sqrt_median": null,
+    "classes_present": [
+      "car",
+      "plane"
+    ]
+  },
+  {
+    "sequence": "DJI_0305_7",
+    "group": "DJI_0305",
+    "frames": 340,
+    "AP": 0.03766147009729023,
+    "AP50": 0.1186648889779307,
+    "pedestrian_AP": null,
+    "pedestrian_gt": 0,
+    "pedestrian_tp25": 0,
+    "pedestrian_recall25": null,
+    "pedestrian_recall001": null,
+    "pedestrian_area_sqrt_median": null,
+    "classes_present": [
+      "car",
+      "plane"
+    ]
+  },
+  {
+    "sequence": "DJI_0317_2",
+    "group": "DJI_0317",
+    "frames": 600,
+    "AP": 0.00010901160381206315,
+    "AP50": 0.0003380138867371802,
+    "pedestrian_AP": null,
+    "pedestrian_gt": 0,
+    "pedestrian_tp25": 0,
+    "pedestrian_recall25": null,
+    "pedestrian_recall001": null,
+    "pedestrian_area_sqrt_median": null,
+    "classes_present": [
+      "ship"
+    ]
+  },
+  {
+    "sequence": "DJI_0323_2",
+    "group": "DJI_0323",
+    "frames": 593,
+    "AP": null,
+    "AP50": null,
+    "pedestrian_AP": null,
+    "pedestrian_gt": 0,
+    "pedestrian_tp25": 0,
+    "pedestrian_recall25": null,
+    "pedestrian_recall001": null,
+    "pedestrian_area_sqrt_median": null,
+    "classes_present": []
+  }
+]

@@ -1,0 +1,21 @@
+{
+  "DJI_0115_2": {
+    "no_correct_class_box_at_iou_0.1": 340,
+    "correct_class_box_has_iou_0.1_to_0.5": 135,
+    "correct_class_overlap_only_at_lower_confidence": 395
+  },
+  "DJI_0139_2": {
+    "correct_class_overlap_only_at_lower_confidence": 1167,
+    "correct_class_box_has_iou_0.1_to_0.5": 852,
+    "no_correct_class_box_at_iou_0.1": 658,
+    "overlap_only_with_another_class": 53,
+    "matched_at_conf25": 107,
+    "high_conf_overlap_but_not_one_to_one_matched": 1
+  },
+  "DJI_0167_1": {
+    "no_correct_class_box_at_iou_0.1": 5696,
+    "overlap_only_with_another_class": 746,
+    "correct_class_box_has_iou_0.1_to_0.5": 29,
+    "correct_class_overlap_only_at_lower_confidence": 50
+  }
+}

@@ -1,0 +1,272 @@
+{
+  "train": {
+    "ship": {
+      "boxes": 16630,
+      "frames": 3138,
+      "groups": 8,
+      "area_sqrt_quantiles": [
+        7.745966692414834,
+        10.954451150103322,
+        19.339079605813716
+      ],
+      "width_median": 14.0,
+      "height_median": 9.0,
+      "size_counts": {
+        "below8": 2161,
+        "8to16": 11745,
+        "16to32": 1615,
+        "32to96": 882,
+        "96plus": 227
+      }
+    },
+    "car": {
+      "boxes": 124100,
+      "frames": 7372,
+      "groups": 24,
+      "area_sqrt_quantiles": [
+        5.477225575051661,
+        12.24744871391589,
+        22.44994432064365
+      ],
+      "width_median": 14.0,
+      "height_median": 10.0,
+      "size_counts": {
+        "below8": 23780,
+        "8to16": 67962,
+        "16to32": 29767,
+        "32to96": 2591,
+        "96plus": 0
+      }
+    },
+    "cyclist": {
+      "boxes": 29851,
+      "frames": 5757,
+      "groups": 21,
+      "area_sqrt_quantiles": [
+        5.916079783099616,
+        8.0,
+        13.076696830622021
+      ],
+      "width_median": 8.0,
+      "height_median": 9.0,
+      "size_counts": {
+        "below8": 14524,
+        "8to16": 14446,
+        "16to32": 881,
+        "32to96": 0,
+        "96plus": 0
+      }
+    },
+    "pedestrian": {
+      "boxes": 75039,
+      "frames": 5714,
+      "groups": 19,
+      "area_sqrt_quantiles": [
+        4.47213595499958,
+        6.48074069840786,
+        9.38083151964686
+      ],
+      "width_median": 5.0,
+      "height_median": 9.0,
+      "size_counts": {
+        "below8": 56187,
+        "8to16": 18852,
+        "16to32": 0,
+        "32to96": 0,
+        "96plus": 0
+      }
+    },
+    "bus": {
+      "boxes": 8046,
+      "frames": 4303,
+      "groups": 14,
+      "area_sqrt_quantiles": [
+        9.300187988469872,
+        21.166010488516726,
+        44.69899327725402
+      ],
+      "width_median": 26.0,
+      "height_median": 18.0,
+      "size_counts": {
+        "below8": 580,
+        "8to16": 1669,
+        "16to32": 4231,
+        "32to96": 1532,
+        "96plus": 34
+      }
+    },
+    "drone": {
+      "boxes": 6106,
+      "frames": 4247,
+      "groups": 6,
+      "area_sqrt_quantiles": [
+        6.48074069840786,
+        7.483314773547883,
+        10.954451150103322
+      ],
+      "width_median": 8.0,
+      "height_median": 7.0,
+      "size_counts": {
+        "below8": 4182,
+        "8to16": 1874,
+        "16to32": 50,
+        "32to96": 0,
+        "96plus": 0
+      }
+    },
+    "plane": {
+      "boxes": 8182,
+      "frames": 4874,
+      "groups": 12,
+      "area_sqrt_quantiles": [
+        6.0,
+        7.483314773547883,
+        11.0
+      ],
+      "width_median": 9.0,
+      "height_median": 7.0,
+      "size_counts": {
+        "below8": 5206,
+        "8to16": 2655,
+        "16to32": 321,
+        "32to96": 0,
+        "96plus": 0
+      }
+    }
+  },
+  "val": {
+    "ship": {
+      "boxes": 2660,
+      "frames": 1020,
+      "groups": 2,
+      "area_sqrt_quantiles": [
+        7.0,
+        11.958260743101398,
+        19.339079605813716
+      ],
+      "width_median": 13.0,
+      "height_median": 12.0,
+      "size_counts": {
+        "below8": 494,
+        "8to16": 1014,
+        "16to32": 1152,
+        "32to96": 0,
+        "96plus": 0
+      }
+    },
+    "car": {
+      "boxes": 24469,
+      "frames": 1328,
+      "groups": 4,
+      "area_sqrt_quantiles": [
+        5.916079783099616,
+        11.224972160321824,
+        29.8496231131986
+      ],
+      "width_median": 13.0,
+      "height_median": 10.0,
+      "size_counts": {
+        "below8": 6573,
+        "8to16": 13493,
+        "16to32": 2856,
+        "32to96": 1547,
+        "96plus": 0
+      }
+    },
+    "cyclist": {
+      "boxes": 4709,
+      "frames": 1127,
+      "groups": 4,
+      "area_sqrt_quantiles": [
+        4.47213595499958,
+        7.483314773547883,
+        15.198684153570664
+      ],
+      "width_median": 8.0,
+      "height_median": 8.0,
+      "size_counts": {
+        "below8": 2565,
+        "8to16": 1927,
+        "16to32": 217,
+        "32to96": 0,
+        "96plus": 0
+      }
+    },
+    "pedestrian": {
+      "boxes": 10229,
+      "frames": 1240,
+      "groups": 3,
+      "area_sqrt_quantiles": [
+        5.477225575051661,
+        8.366600265340756,
+        10.198039027185569
+      ],
+      "width_median": 7.0,
+      "height_median": 10.0,
+      "size_counts": {
+        "below8": 4385,
+        "8to16": 5844,
+        "16to32": 0,
+        "32to96": 0,
+        "96plus": 0
+      }
+    },
+    "bus": {
+      "boxes": 541,
+      "frames": 541,
+      "groups": 3,
+      "area_sqrt_quantiles": [
+        17.0,
+        18.027756377319946,
+        63.984373092185564
+      ],
+      "width_median": 24.0,
+      "height_median": 13.0,
+      "size_counts": {
+        "below8": 0,
+        "8to16": 0,
+        "16to32": 480,
+        "32to96": 61,
+        "96plus": 0
+      }
+    },
+    "drone": {
+      "boxes": 450,
+      "frames": 450,
+      "groups": 1,
+      "area_sqrt_quantiles": [
+        8.0,
+        8.48528137423857,
+        9.486832980505138
+      ],
+      "width_median": 8.0,
+      "height_median": 9.0,
+      "size_counts": {
+        "below8": 9,
+        "8to16": 441,
+        "16to32": 0,
+        "32to96": 0,
+        "96plus": 0
+      }
+    },
+    "plane": {
+      "boxes": 2191,
+      "frames": 1057,
+      "groups": 3,
+      "area_sqrt_quantiles": [
+        5.477225575051661,
+        7.0,
+        14.832396974191326
+      ],
+      "width_median": 8.0,
+      "height_median": 7.0,
+      "size_counts": {
+        "below8": 1299,
+        "8to16": 738,
+        "16to32": 154,
+        "32to96": 0,
+        "96plus": 0
+      }
+    }
+  }
+}

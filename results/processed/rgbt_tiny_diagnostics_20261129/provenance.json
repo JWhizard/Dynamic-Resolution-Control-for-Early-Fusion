@@ -1,0 +1,18 @@
+{
+  "source_sha256": "61063191a70efe5dee253b6ec0ae156ebfc1680fa1912d8bba4601d6a86ad4fb",
+  "holdout_opened": false,
+  "fitting_performed": false,
+  "val_annotations_sha256": "18ce41306053c481211add23dc9af7188ee6c19c67cb85b37d225585313bc0bc",
+  "val_manifest_sha256": "75bd3a67c014a7d5ef3b40fd7eb756bb2193de42c4e35d941092295e5fe62f14",
+  "training_annotations_sha256": "c04a1a333bc19d391b97313dd2767959a4720a86e42d797307fe5bb13b6a4ac5",
+  "prediction_sha256": {
+    "fixed-640_predictions.json": "725bf1d45f940ad74c285a51c31d290bd813583b4043aaab55e6c0cf901098be",
+    "fixed-320_predictions.json": "95b6cd717828a8e3f04aa206caed87042b9c6999dbe2c955a6a4bf2db0abd4a6",
+    "fixed-480_predictions.json": "ca642bfb4bf4b00abcf9a487c0647d711a1a0ec01a84277f8ec88351b63fe220",
+    "fixed-544_predictions.json": "7c270978c94547434859f765a9bd903e47bdf366311f4df6ff80b6e1a3b625c1",
+    "fixed-576_predictions.json": "fe52afbb5d1eff94a4eb8816baf90408c13620083d2366bd6d5482de96487b32"
+  },
+  "matching": "COCO IoU0.5, per-class maxDets100; exact confidence sweep; existing prediction floor >0.001",
+  "size_bins": "Half-open native sqrt(annotation area) bins [0,8),[8,16),[16,32),[32,96),[96,inf)",
+  "note": "Post hoc development diagnostics. Best-overlap error labels are not one-to-one recovery estimates. No causal attribution from observational strata."
+}

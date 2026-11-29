@@ -1,0 +1,9 @@
+{
+  "max_saved_predictions_per_frame": 300,
+  "frames_at_global_candidate_cap300": 400,
+  "frames_with_person_predictions_above_per_class_cap100": 387,
+  "frames_without_valid_annotations": 704,
+  "ignored_annotations": 0,
+  "annotation_area_not_equal_bbox_area": 0,
+  "selected_image_hashes_verified": 12
+}

@@ -1,0 +1,116 @@
+{
+  "classes": {
+    "ship": {
+      "AP": 0.25553797610370466,
+      "AP50": 0.4576790016599022,
+      "tp": 1194,
+      "fp": 284,
+      "gt": 2660,
+      "recall": 0.4488721804511278,
+      "precision": 0.8078484438430311
+    },
+    "car": {
+      "AP": 0.1995166783023386,
+      "AP50": 0.45589478757467505,
+      "tp": 10480,
+      "fp": 4042,
+      "gt": 24469,
+      "recall": 0.42829702889370225,
+      "precision": 0.7216636826883349
+    },
+    "cyclist": {
+      "AP": 0.021297483837073375,
+      "AP50": 0.07943312075113058,
+      "tp": 278,
+      "fp": 308,
+      "gt": 4709,
+      "recall": 0.05903588872372054,
+      "precision": 0.47440273037542663
+    },
+    "pedestrian": {
+      "AP": 0.003718322164667342,
+      "AP50": 0.01708973484921272,
+      "tp": 107,
+      "fp": 338,
+      "gt": 10229,
+      "recall": 0.010460455567504155,
+      "precision": 0.24044943820224718
+    },
+    "bus": {
+      "AP": 0.5366871649734011,
+      "AP50": 0.7898893020924874,
+      "tp": 382,
+      "fp": 55,
+      "gt": 541,
+      "recall": 0.7060998151571165,
+      "precision": 0.8741418764302059
+    },
+    "drone": {
+      "AP": 0.0012472747914776194,
+      "AP50": 0.0039112843768348265,
+      "tp": 0,
+      "fp": 1,
+      "gt": 450,
+      "recall": 0.0,
+      "precision": 0.0
+    },
+    "plane": {
+      "AP": 0.0677679746623508,
+      "AP50": 0.1878911758840022,
+      "tp": 479,
+      "fp": 516,
+      "gt": 2191,
+      "recall": 0.21862163395709722,
+      "precision": 0.4814070351758794
+    }
+  },
+  "pedestrian_error_reasons": {
+    "no_correct_class_box_at_iou_0.1": 6694,
+    "correct_class_box_has_iou_0.1_to_0.5": 1016,
+    "correct_class_overlap_only_at_lower_confidence": 1612,
+    "overlap_only_with_another_class": 799,
+    "matched_at_conf25": 107,
+    "high_conf_overlap_but_not_one_to_one_matched": 1
+  },
+  "best_overlap_class_counts": {
+    "3": 1628,
+    "2": 578,
+    "1": 313
+  },
+  "audit": {
+    "prediction_nonfinite": 0,
+    "invalid_class_ids": 0,
+    "invalid_predictions": 0,
+    "metric_reproduction_absolute_error": {
+      "AP": 0.0,
+      "AP50": 0.0,
+      "person_recall": 0.0
+    },
+    "val_boxes": 45249,
+    "val_boxes_outside_image": 221,
+    "pedestrian_boxes_outside_image": 105,
+    "pedestrian_gt_per_frame_max": 15,
+    "pedestrian_frames_gt_above100": 0,
+    "category_order": {
+      "0": "ship",
+      "1": "car",
+      "2": "cyclist",
+      "3": "pedestrian",
+      "4": "bus",
+      "5": "drone",
+      "6": "plane"
+    },
+    "val_groups": 10,
+    "frames_at_global_candidate_cap300": 400,
+    "frames_with_person_predictions_above_per_class_cap100": 387
+  },
+  "training": {
+    "completed_epochs": 29,
+    "best_epoch": 9,
+    "best_validation_AP": 0.16192,
+    "optimization_seconds": 2843.76,
+    "final_epoch_validation_AP": 0.12831,
+    "initial_train_box_loss": 2.75533,
+    "final_train_box_loss": 1.74622
+  }
+}

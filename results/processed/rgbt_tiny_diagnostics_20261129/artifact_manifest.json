@@ -1,0 +1,26 @@
+{
+  "files": {
+    "BEST_MODEL.json": "a2d6e03b684f1a2e21c0f64db51febffd4dd50bff5340400069feab298066074",
+    "REPORT.md": "1a693b2f249cdad8be6e515713c5d737aea710e4242de2ce519a31aa15a8edca",
+    "candidate_and_image_audit.json": "d958e4c0da44bc05872ad83768233e485d661238826623e46c283f1605f8d3c8",
+    "class_results.csv": "990955dceec3c206a2a483558adf5eceb4604a01cd2fcb61d3790f75b8679f60",
+    "development_summary.json": "ad821d7d78ec780e2b21e25942590bd8854917af28f90ee932a43f8b688af18e",
+    "diagnostic_summary.json": "7f3edf1138823f22a4bf9ffcbcf75d7eb2fe1e40ab0b409319e94e72771d1b68",
+    "diagnostics.pdf": "0cd925ab2e4e040eea6d98cb6ce8def81cc9eb47315063734d7f86c5a25fb3a3",
+    "diagnostics.png": "f91b9b9e52d997b89d49e4adde0012f4a6589eaffd67a3835237631467d16ac6",
+    "distributions.json": "4c4916d9ebda10005be049f2352ed49b0d8da0dd13d95f12112228e465402083",
+    "example_image_audit.json": "8cb9ca4546f0a53200033cfe9495d857112049e561ece25977fc72d96da0187b",
+    "example_selection.json": "53644fbbf39aa1ed47df3d6ce31a0a4bf9df8dbfbc1eecdfc0378223584c4ad1",
+    "examples.png": "defb547d0d06bb947c9b26e32b87cbae61e0e701c1526c061cc8c4c48b2677dc",
+    "model_audit.json": "688927dd03192f3d85c8e7a724e6af19be6d771aa0f53494f19c6002bac8a4b5",
+    "operating_points.json": "7360c0b62cbc898f52d23a46b5480c6853614effb438d50b0281f1d30c131fc0",
+    "pedestrian_errors_by_sequence.json": "145d330ec8bb82dcd8844378f85aaa11295a30a370eb98cfa8a1abe48e15f954",
+    "pedestrian_maxdets_sensitivity.json": "a2f1b79d27e34b3b2a4a01be6eda78dbe8e3a10c106fcfdba4c46a5fe6fbb96b",
+    "pedestrian_sequences.png": "cb88c964dad284ef2d6cd8c5fa1168f4f0eb42ae59c03e7b60c1e75a1da1554c",
+    "pedestrian_size_recall.json": "2742aa61835b94ec6a4e7a2ffe48497b20781be550ef2585c0cd38fabc1d74fd",
+    "provenance.json": "c30192bec0ce2e8b10a9e852e53f88c46935bcb9bd767fc37e63f256f6ae8143",
+    "sequence_metrics.json": "8223e3bc608a052f2392d46c1427412bd3ed17e6fe5a96a5bbeaa27ab7a9b49f",
+    "training_curve.csv": "64c993a5a041342ba31f6e5b9cc145e69860c397bb8898da9802f722be801470"
+  },
+  "holdout_opened": false
+}
