@@ -1,0 +1,50 @@
+{
+  "scope": "Compatibility only; original ImageNet-VID case is unavailable; not a full system reproduction",
+  "device": "CPU only; GPU disabled",
+  "tensorflow": "1.15.5",
+  "numpy": "1.16.4",
+  "python": "3.7.12 | packaged by conda-forge | (default, Oct 26 2021, 06:08:21) \n[GCC 9.4.0]",
+  "source_sha256": "4fb798ef1de0ccebd16190e055a8640a5bb237af03cb3197c53b3eed26c94c68",
+  "models": {
+    "ApproxDet_Acc2.pb": "78656f154e1f6dda3d6298b3a1b470d41618eb00d430fa7221099c853d1d37e7",
+    "ApproxDet.pb": "c6cbab14de19e929525feee2382a323f8165e0176900eea11f5427444d01407c",
+    "ApproxDet_Acc.pb": "986df0d03798808c390adb7e86925ee30f5556117fda1135637072d40ad518e0",
+    "ApproxDet_LatTr.pb": "bd5aa332da5e62721099105f93a3833744c44ae2c7d06e8bb471dfc5830c33d5",
+    "ApproxDet_LatDet.pb": "a73a23848d494c9b711b770a42e89d061477a7879244860ef1cd86d5f0d87483",
+    "ApproxDet_LatSw.pb": "90ef33a7caa46bbf0738a24ad8ecd60f2b1ed28a0b02d8ab3552bc891c8b1775",
+    "ApproxDet_CS.pb": "cc850f1c7f1c116f4db7647f498df8f17e4825962f4bf67d38a47c55b1f5dff2"
+  },
+  "original_case_executed": false,
+  "hardware_latency_models_reprofiled": false,
+  "outputs": [
+    {
+      "shape": 224,
+      "nprop": 10,
+      "num_detections": 2.0,
+      "wall_seconds": 1.3651027465239167
+    },
+    {
+      "shape": 320,
+      "nprop": 50,
+      "num_detections": 2.0,
+      "wall_seconds": 0.3105552541092038
+    },
+    {
+      "shape": 576,
+      "nprop": 100,
+      "num_detections": 4.0,
+      "wall_seconds": 0.6726803556084633
+    }
+  ],
+  "scheduler_config": [
+    4,
+    576,
+    50,
+    "medianflow",
+    4
+  ],
+  "scheduler_profiles_loaded": true,
+  "input_sha256": "cc4a986a0629a0a8854fc77cecd784e71f1b8536318cffa20fdad4809562fe7a",
+  "input_source": "First M3FD validation RGB image, not an original ApproxDet case",
+  "stage": "compatibility_passed"
+}

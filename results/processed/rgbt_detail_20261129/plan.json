@@ -1,0 +1,56 @@
+{
+  "created_utc": "2026-11-29T19:01:11.416680+00:00",
+  "actions": [
+    "fixed:1280",
+    "fixed:960",
+    "tiles:640",
+    "fixed:640"
+  ],
+  "seed": 42,
+  "checkpoint": {
+    "checkpoint": "/mnt/12TB_Drive/whisenaj/EMCH585_training/rgbt_tiny_yolo_20261123/study/training/best_frozen.pt",
+    "sha256": "be71223fe0c705c007aeb4febf075c57cb34247aa5651e18732a221e8261b5b6",
+    "classes": [
+      "ship",
+      "car",
+      "cyclist",
+      "pedestrian",
+      "bus",
+      "drone",
+      "plane"
+    ],
+    "channels": 4,
+    "selection": "Ultralytics validation mAP50-95 fitness at640; no holdout inference",
+    "plan_sha256": "479318439b9fc6d2870af042d68aaad53ce151d30b7967e0f661aec07d10081f",
+    "original_best": "/mnt/12TB_Drive/whisenaj/EMCH585_training/rgbt_tiny_yolo_20261123/study/training/yolo26n_target/weights/best.pt"
+  },
+  "val_manifest_sha256": "75bd3a67c014a7d5ef3b40fd7eb756bb2193de42c4e35d941092295e5fe62f14",
+  "gt_sha256": "18ce41306053c481211add23dc9af7188ee6c19c67cb85b37d225585313bc0bc",
+  "source_sha256": "e5dfc9810e058820fc96fd61354148f1725df36e0534ee0e2d2c8b9cd4f1ed0f",
+  "engine_sha256": "581bf6d8a91ad27526ec3c63e9017c44f2b3503b91aa02da2485da49481dbc7c",
+  "fitting": false,
+  "holdout_evaluated": false,
+  "classes": [
+    "ship",
+    "car",
+    "cyclist",
+    "pedestrian",
+    "bus",
+    "drone",
+    "plane"
+  ],
+  "budget_ms": 25,
+  "purpose": "Development detector action comparison before controller design; no new test claims",
+  "tile_contract": "2x2 overlapping 384x320 crops for native640x512; each served at640; reject internal32px edge centers; class-aware NMS IoU.5; global top300",
+  "selection": "Keep all outcomes. Rank validation AP and pedestrian recall with measured costs; no automatic holdout unlock.",
+  "warmup_per_action": 10,
+  "device": "NVIDIA RTX 6000 Ada Generation",
+  "repetitions": 1,
+  "timing": "Offline serial decode, H2D, detector/crop/merge, D2H, synchronization. NVML device energy; not real-time drops.",
+  "cpu_affinity": [
+    108,
+    109,
+    110,
+    111
+  ]
+}

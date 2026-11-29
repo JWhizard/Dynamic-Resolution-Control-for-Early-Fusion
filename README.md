@@ -296,5 +296,36 @@ frozen transfer, not within-dataset training or an intrinsic dataset ranking.
 The 18 platform runs use identical predecoded inputs and three fresh processes
 per model/platform. Backends differ, and NVML GPU energy and Orin host rail sums
 have different scopes. The official RGBT-Tiny split has disjoint sequence IDs,
-but eight DJI filename prefixes occur in both partitions; capture identity
-needs checking before a new target-training protocol. No target fitting ran.
+but eight DJI filename prefixes occur in both partitions. The later target study
+quarantines related prefixes and exact duplicates before making its new split.
+No target fitting ran in this frozen-transfer comparison.
+
+### November 29 target diagnosis and remaining research queues
+
+Target-trained YOLO26n and its nine development comparisons completed after the
+frozen-transfer study. Fixed 640 achieves 15.511% seven-class validation AP, but
+pedestrian recall remains 1.046% at confidence 0.25. Confidence sweeps and sequence
+diagnostics show that reducing thresholds alone does not fix the failures.
+Larger inputs and overlapping tiles do not improve overall AP for this checkpoint.
+
+The remaining software work is serialized: 54 actual CPU/GPU resource cases across
+three detector families, two bounded stock/P2 refinement arms, then probing-policy
+development. Each refinement is capped at 12 epochs or 45 minutes. The new M364C
+ten-minute pilot preserves hardware timestamp provenance, but its sparse retained
+pairs do not establish synchronized exposure, registration or camera accuracy.
+Repeated camera timing replays are running separately. The fresh target holdout
+remains sealed until the final method and evaluation protocol are locked.
+
+- [Failure analysis and figures](results/processed/rgbt_tiny_diagnostics_20261129/REPORT.md)
+- [Higher-detail action results](results/processed/rgbt_detail_20261129/REPORT.md)
+- [Research execution and monitoring protocol](docs/RESEARCH_FOLLOWUP_20261129.md)
+- [Camera recording and pairing report](results/processed/camera_session_20261129/REPORT.md)
+- [Conference research draft PDF](docs/deliverables/CONFERENCE_PAPER_DRAFT_20261129.pdf)
+- [Editable conference draft](docs/deliverables/CONFERENCE_PAPER_DRAFT_20261129.docx)
+- [Updated review slides](docs/deliverables/EMCH585_PROGRESS_REVIEW_20261129.pptx)
+- [Claim review](docs/CLAIM_REVIEW_20261129.md) and [targeted validation](docs/VALIDATION_20261129.md)
+
+Live local progress is in `TODO/RESEARCH_QUEUE_STATUS.json`. Published-baseline
+compatibility checks remain distinct from full reproduction, and varied camera
+scenes, human labels, submission requirements and an available external meter
+still require input or equipment.

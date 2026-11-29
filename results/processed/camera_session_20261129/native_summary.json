@@ -1,0 +1,32 @@
+{
+  "timestamp_sources": {
+    "THERMAL": {
+      "HARDWARE": 2737
+    },
+    "RGB": {
+      "HARDWARE": 2725
+    }
+  },
+  "streams": {
+    "THERMAL": {
+      "frames": 2737,
+      "span_s": 600.101,
+      "nonincreasing_timestamps": 0,
+      "median_interval_ms": 225.0
+    },
+    "RGB": {
+      "frames": 2725,
+      "span_s": 600.144,
+      "nonincreasing_timestamps": 0,
+      "median_interval_ms": 227.0
+    }
+  },
+  "hardware_synchronization_verified": false,
+  "reason": "Metadata provenance and clock consistency alone do not establish synchronized exposure or geometric registration.",
+  "output_dir": "/media/imsel/4TBSSD/EMCH585_Artifacts/m364c_session_20261129/native/flir_capture_2026-11-29_14-03-04",
+  "files_by_extension": {
+    ".csv": 1,
+    ".json": 1,
+    ".png": 5462
+  }
+}

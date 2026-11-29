@@ -42,11 +42,17 @@ CURRENT WORK — RGBT-TINY AND M3FD
     Exact score reproduction passed. Low confidence, localization/class failures
     and capture differences remain; threshold reduction alone does not fix them.
     Analysis: results/processed/rgbt_tiny_diagnostics_20261129/REPORT.md.
-[ ] Improve/validate tiny-object detector behavior on training/validation only;
-    review failing capture groups and compare targeted changes with full costs.
-[ ] Design/freeze probing/fallback controller and final protocol before holdout use.
-    Establish a measured resource constraint: all current fixed settings meet
-    the workstation 25 ms development budget.
+[x] Compare larger inputs and overlapping tiles on all 4,419 validation pairs.
+    Fixed640 remains strongest overall; larger inputs/tiles do not fix this checkpoint.
+    Report: results/processed/rgbt_detail_20261129/REPORT.md.
+[~] Complete bounded stock/P2 detector-refinement comparisons on train/validation.
+    Two seed42 arms, each capped at 12 epochs or 45 minutes, followed by exact scoring.
+[~] Validate the experimental probing controller and its no-probe/random controls.
+    Prototype and targeted tests ready; eight development cases run after refinements.
+[ ] Freeze the final detector/controller/baselines/protocol before fresh holdout scoring.
+    Validation candidates are not final confirmation; no queue automatically unlocks it.
+    Execution protocol: docs/RESEARCH_FOLLOWUP_20261129.md.
+    Live state: TODO/RESEARCH_QUEUE_STATUS.json.
 
 CURRENT WORK — MATCHED DEPLOYMENT COSTS
 [x] Compare fixed576 across the same 120 indoor pairs with predecoded host inputs:
@@ -62,31 +68,47 @@ REPORT AND PRESENTATION
 [x] Update review report/slides with M3FD, three-family deployment, KAIST analysis
     and completed RGBT-Tiny results; export readable PDF/Word versions.
     Dated review drafts: docs/deliverables/*REVIEW_20261123*.
-[ ] Review claims, figures, references and final instructor-required formatting.
+[~] Review claims, figures, references and final instructor-required formatting.
+    Claim audit and readable five-page conference research draft prepared November 29.
+    Draft: docs/deliverables/CONFERENCE_PAPER_DRAFT_20261129.pdf.
+    Final results, venue/authorship and instructor formatting remain pending.
 [ ] Submit final report/paper and presentation after requirements are confirmed.
 [ ] Incorporate camera results only after actual acquisition and verified labeling.
 
 REMAINING RESEARCH IMPLEMENTATION
-[~] Faithful published adaptive baselines: ApproxDet/Chanakya sources pinned;
-    seven ApproxDet model assets now downloaded; original case data, compatible
-    isolated runtimes, profiling and
-    comparable multimodal execution remain unfinished. Local EMA/AIMD/guarded
-    controls are not faithful reproductions of these systems.
-[ ] Extend labeled resource tests to actual GPU/CPU contention across all families.
-    KAIST 4->1->4 preprocessing-thread traces do not establish GPU contention robustness.
+[~] Faithful published adaptive baselines: sources and seven ApproxDet assets pinned.
+    ApproxDet graph/scheduler pass isolated CPU compatibility; owned-process cleanup
+    installed/tested in the isolated copy. Original case-data download failed;
+    the user has no copy/access, so original-case reproduction is blocked by data.
+    Chanakya policy API passes a synthetic-state CPU check; trained policy assets,
+    original cases, full comparable integration and hardware reprofiling remain open.
+    These are compatibility checks, not full published-system reproductions.
+[~] Complete actual CPU/GPU contention tests across all three detector families.
+    54 M3FD validation cases: two local controls x three conditions x three fresh
+    processes x three families. KAIST thread-count traces remain a separate study.
 [ ] Independent weather/location coverage and natural environment transitions.
     Separate day/night recordings and person-presence events are not these transitions.
-[ ] Repeated long-video trials if stable tail latency or repeat-run uncertainty is claimed.
-[ ] Account for full profiling/probing/reconfiguration lifecycle in published-baseline comparisons.
+[~] Complete repeated camera replay trials with explicit source/wall-clock duration.
+    New ten-minute capture: nine full offline replays across three families and
+    three ten-minute YOLO wall-clock replays. Same sparse scene; no stable-p99 claim.
+[~] Account for profiling/probing/reconfiguration lifecycle costs.
+    New action/probe runners charge crop/merge/features/inference and save warmup costs;
+    original published-system tracking/profile lifecycle remains unfinished.
 [ ] Test any new reliability-aware probing/fallback controller on untouched data.
 
 REQUIRES USER INPUT OR PHYSICAL EQUIPMENT
 [ ] Instructor/advisor: agree scope, deadline, required claims/platforms and success margins.
-[ ] Operate the camera for three separate 10–15-minute RGB/thermal sessions with
-    varied subject distance, motion and lighting; preserve paired frames/timestamps.
-[ ] Verify sensor synchronization/registration for current zoom, subject distances
-    and recording mode. Independent HTTP previews do not establish hardware sync.
+[x] Record the current-view ten-minute native M364C pilot with timestamp provenance.
+    2,725 RGB / 2,737 thermal PNGs; 1,048 retained pairs within 50 ms.
+    Report: results/processed/camera_session_20261129/REPORT.md.
+[ ] Operate the camera for three separate 10–15-minute sessions with varied subject
+    distance, motion and lighting; the current indoor pilot does not meet that scope.
+[~] Verify sensor synchronization/registration for current zoom/distances/mode.
+    Hardware timestamp metadata saved, but sparse independent save timing loses pairs.
+    Joint pair sampling/full-rate acquisition and landmark/exposure checks remain.
+    Existing calibration is applied; registration and synchronization flags stay false.
 [ ] Human-check selected camera segment labels if accuracy is required.
+    Twenty review pairs and empty annotation/landmark templates are ready locally.
 [ ] Cross-check onboard power with an external meter if one is available.
 
 INTERPRETATION
@@ -95,3 +117,7 @@ INTERPRETATION
 - RGBT-Tiny target YOLO training and nine development comparisons completed November 23.
   Failure analysis completed November 29. No fresh-holdout result is available.
   Completion records are in TODO/TRAINING_QUEUE_STATUS.json under target_training.
+- Remaining software stages run in serialized workstation queues and a local replay queue;
+  see TODO/RESEARCH_QUEUE_STATUS.json and docs/RESEARCH_FOLLOWUP_20261129.md.
+- Camera UI: http://10.35.216.167:8080/ (verified November 29). The detection UI
+  on :5000 pauses during timed replay trials and resumes afterward.

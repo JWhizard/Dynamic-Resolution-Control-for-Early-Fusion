@@ -1,0 +1,12 @@
+Using cookies from /home/imsel/.cache/gdown/cookies.txt
+Failed to retrieve file url:
+
+	Cannot retrieve the public link of the file. You may need to change
+	the permission to 'Anyone with the link', or have had many accesses.
+	Check FAQ in https://github.com/wkentaro/gdown?tab=readme-ov-file#faq.
+
+You may still be able to access the file from the browser:
+
+	https://drive.google.com/uc?id=13z3qMObub1-GNv6HR1A56USdPBLcx6sq
+
+but Gdown can't. Please check connections and permissions.

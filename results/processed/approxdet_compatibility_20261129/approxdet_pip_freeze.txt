@@ -1,0 +1,30 @@
+absl-py==2.1.0
+astor==0.8.1
+colorama @ file:///home/conda/feedstock_root/build_artifacts/colorama_1666700638685/work
+gast==0.2.2
+google-pasta==0.2.0
+grpcio==1.62.3
+h5py==2.10.0
+importlib-metadata==6.7.0
+joblib @ file:///home/conda/feedstock_root/build_artifacts/joblib_1691577114857/work
+Keras-Applications==1.0.8
+Keras-Preprocessing==1.1.2
+Markdown==3.4.4
+MarkupSafe==2.1.5
+numpy==1.16.4
+opencv-contrib-python==4.1.1.26
+opt-einsum==3.3.0
+Pillow @ file:///home/conda/feedstock_root/build_artifacts/pillow_1660385854171/work
+protobuf==3.20.3
+scikit-learn==0.21.3
+scipy @ file:///home/conda/feedstock_root/build_artifacts/scipy_1594922069524/work
+six==1.17.0
+tensorboard==1.15.0
+tensorflow==1.15.5
+tensorflow-estimator==1.15.1
+termcolor==2.3.0
+tqdm @ file:///home/conda/feedstock_root/build_artifacts/tqdm_1732497199771/work
+typing_extensions==4.7.1
+Werkzeug==2.2.3
+wrapt==1.16.0
+zipp==3.15.0

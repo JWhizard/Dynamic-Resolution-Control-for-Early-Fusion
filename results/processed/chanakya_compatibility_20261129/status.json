@@ -1,0 +1,34 @@
+{
+  "stage": "policy_api_compatibility_passed",
+  "source_sha256": "6d512dc3cd7bda50971e3433fd64282048c54c0706be4d47098e8ee702dceef1",
+  "upstream_policy_sha256": "866493e4edb201813f483f3022379b8d8ebdfa035fc0d97ebac6d8fa24e7aec3",
+  "upstream_config_sha256": "5b42ecb021c15baf95d16420d38d5302f6fade1ca47e3955d01be0cc5549a315",
+  "python": "3.10.12 (main, Jun 22 2026, 18:55:27) [GCC 11.4.0]",
+  "torch": "2.10.0+cpu",
+  "numpy": "1.26.4",
+  "seed": 42,
+  "device": "CPU",
+  "state_size": 16,
+  "action_dimensions": [
+    4,
+    5
+  ],
+  "fixture_actions": [
+    [
+      2,
+      2
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      2,
+      2
+    ]
+  ],
+  "trained_policy_loaded": false,
+  "original_case_executed": false,
+  "bundled_policy_checkpoint_count": 0,
+  "scope": "Upstream constructor/action API only on three synthetic states. Random network, no training, reward, camera or detection performance claim."
+}

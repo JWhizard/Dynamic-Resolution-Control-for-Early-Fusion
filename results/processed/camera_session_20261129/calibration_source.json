@@ -1,0 +1,6 @@
+{
+  "source": "/home/imsel/Projects/flir_system_v2/conversion_scripts/IR_RGB_Calibration_Pipeline/calibration_data/slave_interpolated_calibration.csv",
+  "mtime_ns": 1776374959791211180,
+  "sha256": "8d838a12b4364aa9f941d0c43779cf4458f6112c12caa74f34e568eefaf60430",
+  "native_recording_does_not_apply_calibration": true
+}

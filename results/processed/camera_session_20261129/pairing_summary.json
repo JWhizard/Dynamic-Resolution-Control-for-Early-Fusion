@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "dataset": "M364C native recording paired by hardware timestamp",
+  "labels": null,
+  "timestamp_kind": "recorded hardware timestamp; source provenance only",
+  "registered": false,
+  "calibration_applied": true,
+  "registration_verified": false,
+  "hardware_synchronization_verified": false,
+  "coco_annotations": null,
+  "native_directory": "/media/imsel/4TBSSD/EMCH585_Artifacts/m364c_session_20261129/native/flir_capture_2026-11-29_14-03-04",
+  "calibration_csv_sha256": "8d838a12b4364aa9f941d0c43779cf4458f6112c12caa74f34e568eefaf60430",
+  "metadata_sha256": "68228ddea9d7656358cb5570a41c2ebf4eb5858db81de85401ab9865b6163d80",
+  "source_sha256": "af9c703a0b31e01b7c2892f4d9619a8660fecd048dea2c7965b13d533183d421",
+  "tolerance_ms": 50,
+  "unpaired": {
+    "RGB": 1677,
+    "THERMAL": 1689
+  },
+  "missing_files": {},
+  "excluded_fallback_sources": {},
+  "pairing_skew_ms": {
+    "median": 23.118358999999998,
+    "p95": 47.9848698,
+    "max": 49.921803
+  },
+  "limitations": [
+    "Single current indoor view at initial check; not three independent varied sessions",
+    "No human ground truth",
+    "Timestamp proximity does not prove synchronized exposure",
+    "Existing calibration applied without independent registration verification",
+    "JPEG export of recorded PNGs; original PNGs retained",
+    "Unpaired frames excluded; do not treat exclusions as detector dropped frames"
+  ],
+  "pairs": 1048,
+  "span_s": 600.144751215
+}

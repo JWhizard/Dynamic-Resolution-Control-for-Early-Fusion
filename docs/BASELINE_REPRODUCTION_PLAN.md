@@ -19,10 +19,10 @@ Verified source snapshots downloaded November 13, 2026:
   remains a candidate content-adaptive comparison. Do not substitute a similarly
   named OOD/classification repository for the video-detection method.
 
-Downloaded code is preparation, not a successful reproduction. No upstream
-training or inference has been run. Workstation authentication and three-family
-GPU training/evaluation are complete. Original upstream model/data assets,
-legacy runtime isolation and comparable multimodal execution remain open.
+Original-case reproduction remains incomplete. Workstation authentication and
+three-family GPU training/evaluation are complete. CPU compatibility checks are
+recorded below; original-case data, compatible full GPU/tracking execution and
+comparable multimodal integration remain open.
 
 November 23 progress: the upstream ApproxDet model bundle was downloaded and
 its seven regular model assets extracted into a separate artifact directory.
@@ -33,7 +33,33 @@ cleanup uses pattern-wide `pkill`; replace it with cleanup restricted to owned
 processes before execution on shared hardware. Original ImageNet-VID case data,
 compatible runtime validation and reprofiled multimodal integration remain open.
 
-Required execution steps:
+## November 29 compatibility checks
+
+- An isolated workstation CPU environment runs the original ApproxDet graph at
+  three proposal/scale settings and loads its original scheduler/profile assets.
+  Versions are Python 3.7.12, TensorFlow 1.15.5, NumPy 1.16.4, scikit-learn 0.21.3
+  and OpenCV 4.1.1. This compatibility environment differs from the original
+  TensorFlow 1.14 TX2 deployment and is not a mobile performance reproduction.
+- The supplied ImageNet-VID case archive could not be retrieved on November 29.
+  Its download failure is retained in the artifact directory. The user confirmed
+  no existing copy/access is available. Original-case execution is blocked by
+  missing data. The compatibility input is a project validation RGB frame, with
+  no original-case accuracy claim.
+- The isolated source copy now replaces pattern-wide cleanup with an owned-child
+  implementation. The original file and pinned source remain preserved. No
+  upstream GPU contention worker has been launched on the shared workstation.
+- Chanakya's unmodified policy constructor/action API passes a CPU check with
+  three synthetic states and a random network. Captum 0.7.0 is isolated in a
+  separate dependency directory. No trained policy checkpoint is bundled in the
+  preserved source; original-case data, detector/tracker assets, trained policy
+  and comparable hardware profiles remain necessary.
+
+Evidence: `results/processed/approxdet_compatibility_20261129/status.json` and
+`results/processed/chanakya_compatibility_20261129/status.json`.
+
+## Remaining execution steps
+
+The compatibility checks do not complete these steps:
 
 1. Inspect each upstream license, model/data assets and environment. Reproduce
    an original provided case before porting it to the multimodal detector.

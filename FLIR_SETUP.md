@@ -1,5 +1,21 @@
 # FLIR browser workspace
 
+## November 29 recording and UI check
+
+The camera-control UI is reachable at `http://10.35.216.167:8080/` on the lab
+network. The detection dashboard is at `http://10.35.216.167:5000/`; its inference
+temporarily pauses during the queued timing trials and resumes afterward.
+These addresses were verified for this session and can change with host networking.
+
+Both calibrated-preview endpoints are live at matching 711×405 dimensions.
+A separate native ten-minute recording preserves hardware timestamp provenance
+for 2,725 RGB and 2,737 thermal PNGs. Independent save gating yields only 1,048
+pairs within 50 ms, so timestamp proximity is not treated as synchronized exposure.
+Existing calibration is applied to replay pairs; registration remains unverified.
+Human review templates and camera images are stored locally with the capture.
+See [the acquisition report](results/processed/camera_session_20261129/REPORT.md)
+and [current research protocol](docs/RESEARCH_FOLLOWUP_20261129.md).
+
 This checkout runs beside the C++ camera workspace. Open `http://localhost:5000`
 on the Jetson, or `http://<Jetson-IP>:5000` from a browser that can reach it.
 The existing C++ dashboard remains on port 8080.

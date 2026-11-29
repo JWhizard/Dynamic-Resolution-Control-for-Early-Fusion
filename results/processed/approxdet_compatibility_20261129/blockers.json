@@ -1,0 +1,9 @@
+{
+  "original_case_data": "unavailable",
+  "upstream_download": "failed",
+  "user_has_existing_copy": false,
+  "compatibility_passed": true,
+  "full_reproduction_completed": false,
+  "continue_independent_work": true,
+  "next_requirement": "Accessible original ImageNet-VID case data; full GPU/tracking integration and hardware reprofiling remain separate requirements."
+}

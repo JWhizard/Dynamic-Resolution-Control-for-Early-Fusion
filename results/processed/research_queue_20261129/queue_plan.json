@@ -1,0 +1,79 @@
+{
+  "source": "/mnt/12TB_Drive/whisenaj/EMCH585_training/research_followup_20261129/src_v2",
+  "wait_for": "/mnt/12TB_Drive/whisenaj/EMCH585_training/research_followup_20261129/detail/COMPLETED.json",
+  "gpu_uuid": "GPU-c1ac767b-2eb6-6a70-6409-44664d62ef58",
+  "jobs": [
+    {
+      "name": "contention",
+      "module": "experiments.contention_study",
+      "args": [
+        "--output",
+        "/mnt/12TB_Drive/whisenaj/EMCH585_training/research_followup_20261129/contention",
+        "--model-plan",
+        "/mnt/12TB_Drive/whisenaj/EMCH585_training/research_followup_20261129/model_plan.json",
+        "--splits",
+        "/mnt/12TB_Drive/whisenaj/EMCH585_training/families_20261113_1745/splits/m3fd_grouped_seed42.json",
+        "--data-root",
+        "/mnt/12TB_Drive/whisenaj/Datasets/M3FD_Detection",
+        "--controller",
+        "/mnt/12TB_Drive/whisenaj/EMCH585_training/research_followup_20261129/src_v2/results/processed/sequence/controller.json",
+        "--nvml-index",
+        "3"
+      ]
+    },
+    {
+      "name": "stock_refinement",
+      "module": "experiments.train_rgbt_refinement",
+      "args": [
+        "--source-study",
+        "/mnt/12TB_Drive/whisenaj/EMCH585_training/rgbt_tiny_yolo_20261123/study",
+        "--output",
+        "/mnt/12TB_Drive/whisenaj/EMCH585_training/research_followup_20261129/stock",
+        "--arm",
+        "stock"
+      ]
+    },
+    {
+      "name": "stock_evaluation",
+      "module": "experiments.evaluate_rgbt_detail",
+      "args": [
+        "--study",
+        "/mnt/12TB_Drive/whisenaj/EMCH585_training/research_followup_20261129/stock",
+        "--output",
+        "/mnt/12TB_Drive/whisenaj/EMCH585_training/research_followup_20261129/stock_evaluation",
+        "--actions",
+        "fixed:640",
+        "--nvml-index",
+        "3"
+      ]
+    },
+    {
+      "name": "p2_refinement",
+      "module": "experiments.train_rgbt_refinement",
+      "args": [
+        "--source-study",
+        "/mnt/12TB_Drive/whisenaj/EMCH585_training/rgbt_tiny_yolo_20261123/study",
+        "--output",
+        "/mnt/12TB_Drive/whisenaj/EMCH585_training/research_followup_20261129/p2",
+        "--arm",
+        "p2"
+      ]
+    },
+    {
+      "name": "p2_evaluation",
+      "module": "experiments.evaluate_rgbt_detail",
+      "args": [
+        "--study",
+        "/mnt/12TB_Drive/whisenaj/EMCH585_training/research_followup_20261129/p2",
+        "--output",
+        "/mnt/12TB_Drive/whisenaj/EMCH585_training/research_followup_20261129/p2_evaluation",
+        "--actions",
+        "fixed:640",
+        "--nvml-index",
+        "3"
+      ]
+    }
+  ],
+  "holdout_unlocked": false,
+  "purpose": "Authorized remaining TODO research work; final method selection and holdout preregistration follow validation outcomes. Two refinement arms, each12epochs/45minutes maximum, seed42; no large sweep."
+}
