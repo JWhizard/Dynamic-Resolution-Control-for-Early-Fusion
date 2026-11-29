@@ -1,0 +1,58 @@
+[
+  {
+    "model": "fasterrcnn",
+    "mode": "offline",
+    "repetitions": 3,
+    "mean_service_ms": 108.30752776714122,
+    "mean_run_p95_ms": 121.24374765941563,
+    "run_p95_range_ms": [
+      119.23031542100942,
+      122.89253067574464
+    ],
+    "total_processed": 3144,
+    "total_dropped": 0,
+    "mean_named_rail_J_per_processed": 3.658196534369863
+  },
+  {
+    "model": "retinanet",
+    "mode": "offline",
+    "repetitions": 3,
+    "mean_service_ms": 76.47698127015751,
+    "mean_run_p95_ms": 86.31877760053612,
+    "run_p95_range_ms": [
+      84.02756183641031,
+      88.53389359428547
+    ],
+    "total_processed": 3144,
+    "total_dropped": 0,
+    "mean_named_rail_J_per_processed": 2.590390756934004
+  },
+  {
+    "model": "yolo26n_ms",
+    "mode": "offline",
+    "repetitions": 3,
+    "mean_service_ms": 34.277553228996446,
+    "mean_run_p95_ms": 43.26742754007379,
+    "run_p95_range_ms": [
+      40.41663240059279,
+      44.87167102051899
+    ],
+    "total_processed": 3144,
+    "total_dropped": 0,
+    "mean_named_rail_J_per_processed": 0.6753065850103551
+  },
+  {
+    "model": "yolo26n_ms",
+    "mode": "realtime",
+    "repetitions": 3,
+    "mean_service_ms": 43.22313619465786,
+    "mean_run_p95_ms": 54.41975370825579,
+    "run_p95_range_ms": [
+      53.97987120668404,
+      54.684066656045616
+    ],
+    "total_processed": 3144,
+    "total_dropped": 0,
+    "mean_named_rail_J_per_processed": 10.173847045258777
+  }
+]

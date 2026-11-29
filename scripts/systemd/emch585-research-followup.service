@@ -1,0 +1,13 @@
+[Unit]
+Description=Continue the authorized EMCH585 RGBT-Tiny research workflow
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/imsel/EMCH585_Workspace/Dynamic-Resolution-Control-for-Early-Fusion
+Environment=PATH=/home/imsel/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/home/imsel/EMCH585_Workspace/Dynamic-Resolution-Control-for-Early-Fusion/.venv/bin/python scripts/check_research_followup.py --repo /home/imsel/EMCH585_Workspace/Dynamic-Resolution-Control-for-Early-Fusion --state-dir /media/imsel/4TBSSD/EMCH585_Artifacts/research_automation_20261129
+TimeoutStartSec=3h
+KillMode=control-group

@@ -1,0 +1,11 @@
+[Unit]
+Description=Check EMCH585 training and continue research every 20 minutes
+
+[Timer]
+OnCalendar=*-*-* *:00,20,40:00
+Persistent=true
+AccuracySec=1s
+Unit=emch585-research-followup.service
+
+[Install]
+WantedBy=timers.target

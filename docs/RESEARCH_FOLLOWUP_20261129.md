@@ -3,7 +3,10 @@
 The completed RGBT-Tiny failure analysis leads into a staged detector,
 controller and resource study. These stages are authorized project work.
 Completed results, queued runs and work requiring physical input remain distinct.
-The fresh RGBT-Tiny holdout is not automatically unlocked by either queue.
+The fresh RGBT-Tiny holdout is not automatically unlocked by either development
+queue. On November 29 the user additionally authorized a separate scheduled
+follow-up to review completed development evidence, freeze the final protocol,
+and perform the one-time holdout evaluation without requesting another approval.
 
 ## Detector actions and refinement
 
@@ -136,3 +139,36 @@ summary. Camera replay status is
 The [conference research draft](deliverables/CONFERENCE_PAPER_DRAFT_20261129.md)
 contains completed findings and labels pending results. Instructor requirements,
 venue/authorship details and final claim review remain necessary before submission.
+
+## Twenty-minute automatic continuation
+
+The local user timer `emch585-research-followup.timer` checks the live remote
+queues at minutes 00, 20 and 40 each hour. It is enabled across user-manager
+restarts, with lingering enabled; the Jetson must stay powered and connected.
+Existing serial queues already start model scoring and controller development
+without waiting for this timer. While they are healthy and active, the check
+records status without starting another agent or GPU job.
+
+If either queue fails or its owner process disappears, the timer starts an
+authorized Codex follow-up to diagnose and resume missing work. Once both queues
+finish, it starts the evidence review, final protocol/evaluator preparation,
+single frozen holdout block, and final document updates. An exclusive file lock
+and systemd's single service prevent overlapping follow-ups. Holdout completion
+and create-only freeze/run records must prevent duplicate final evaluations.
+An agent turn can extend beyond an interval; the next turn cannot overlap it.
+
+The scheduled instructions are
+[RESEARCH_AUTOMATION_INSTRUCTIONS.md](RESEARCH_AUTOMATION_INSTRUCTIONS.md).
+Status, timestamped checks, agent logs and answers live in
+`/media/imsel/4TBSSD/EMCH585_Artifacts/research_automation_20261129`.
+The service uses the existing logged-in Codex CLI and its default model.
+It does not promise chat notifications. The timer stops after verified software
+completion; varied camera staging, verified human labels and other physical or
+external requirements stay open. Its installed units are under
+`~/.config/systemd/user/`; versioned templates are in `scripts/systemd/`.
+
+Five scheduler tests passed, verifying waiting for both queues, failure/dead-process
+handling and refusal to finalize with missing state. A live check verified both
+queue owner processes and returned `wait`. The first timer-triggered service
+invocation succeeded at 15:20 EST on November 29, with exit status 0 and both queue
+owners alive. The next scheduled check was confirmed for 15:40 EST.

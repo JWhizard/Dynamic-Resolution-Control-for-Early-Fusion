@@ -47,6 +47,10 @@ CURRENT WORK — RGBT-TINY AND M3FD
     Report: results/processed/rgbt_detail_20261129/REPORT.md.
 [~] Complete bounded stock/P2 detector-refinement comparisons on train/validation.
     Two seed42 arms, each capped at 12 epochs or 45 minutes, followed by exact scoring.
+[x] Enable 20-minute live queue checks and authorized automatic research continuation.
+    Local systemd timer checks at :00/:20/:40 while the Jetson stays on/connected.
+    Follow-up reviews/freezes the setup before a separate one-time holdout block;
+    physical camera staging and human labels remain open. See docs/RESEARCH_AUTOMATION_INSTRUCTIONS.md.
 [~] Validate the experimental probing controller and its no-probe/random controls.
     Prototype and targeted tests ready; eight development cases run after refinements.
 [ ] Freeze the final detector/controller/baselines/protocol before fresh holdout scoring.
@@ -88,7 +92,7 @@ REMAINING RESEARCH IMPLEMENTATION
     processes x three families. KAIST thread-count traces remain a separate study.
 [ ] Independent weather/location coverage and natural environment transitions.
     Separate day/night recordings and person-presence events are not these transitions.
-[~] Complete repeated camera replay trials with explicit source/wall-clock duration.
+[x] Complete repeated camera replay trials with explicit source/wall-clock duration.
     New ten-minute capture: nine full offline replays across three families and
     three ten-minute YOLO wall-clock replays. Same sparse scene; no stable-p99 claim.
 [~] Account for profiling/probing/reconfiguration lifecycle costs.
