@@ -176,8 +176,23 @@ mix. Distribution matching does not guarantee measured cost matching.
 
 A separate 54-case M3FD validation block measures actual CPU and GPU workloads
 across all three source detector families, with three fresh processes per
-condition. Its results are pending. The original 162-case KAIST block uses a
-4→1→4 preprocessing-thread trace, which is a different intervention.
+condition; contention is active only in the middle third of the 841 frames.
+Two busy CPU processes left middle-third service essentially unchanged
+(fixed576: 45.3→45.5 ms for YOLO26n, 49.7→49.7 ms for Faster R-CNN and
+51.1→51.2 ms for RetinaNet). An owned GPU matrix workload raised it to 48.6,
+63.4 and 68.0 ms respectively, so the two heavier families slowed by 28–33%
+while YOLO26n slowed by 7%. Service includes native image decoding and was
+45–51 ms even without contention, so the frozen 25 ms budget was exceeded on
+every middle-third frame. Under that infeasible budget the guarded control
+selected its smallest action almost throughout, lowering middle-third AP by
+1.13 (YOLO26n), 1.39 (Faster R-CNN) and 2.51 (RetinaNet) points relative to
+fixed576. Its middle-third service saving was at most 0.6 ms without contention
+and 2.4 ms under GPU contention, and YOLO26n was slightly slower. A budget-aware controller therefore needs
+a feasible budget and a cost model covering the whole pipeline, not only
+inference. GPU energy in this block includes the contender and is not isolated
+detector energy. The original 162-case KAIST block uses a 4→1→4
+preprocessing-thread trace, which is a different intervention.
+[Contention report](../../results/processed/contention_20261129/REPORT.md).
 
 ## Camera study and limits of current evidence
 
@@ -187,7 +202,17 @@ gating retains only 1,048 unique pairs within 50 ms, spanning 600.14 seconds.
 Timestamp proximity does not prove synchronized exposure; applying the existing
 calibration does not prove correct registration. This capture provides timing
 and replay inputs, without human ground truth or independent environment coverage.
-Repeated offline and wall-clock replays are running and are not yet results.
+
+Twelve fresh-process replays of the 1,048 retained pairs ran on the Jetson at
+fixed576: three offline runs per detector family and three wall-clock YOLO26n
+runs at the recorded arrival times. Offline mean service was 34.3 ms for
+YOLO26n, 76.5 ms for RetinaNet and 108.3 ms for Faster R-CNN (mean run p95
+43.3, 86.3 and 121.2 ms), with named-rail host energy of 0.68, 2.59 and 3.66 J
+per processed frame. The wall-clock YOLO26n replays skipped no arrivals, with
+43.2 ms mean service and 54.4 ms mean run p95. Their 10.2 J per frame includes
+idle waiting between sparse arrivals and is not comparable with offline energy.
+All runs reuse one scene, so they support no stable-p99 or accuracy claim.
+[Camera replay report](../../results/processed/camera_replays_20261129/REPORT.md).
 
 Current findings do not establish a universal adaptive advantage, detector
 state-of-the-art performance, stable tail latency, or faithful end-to-end
@@ -196,6 +221,19 @@ an isolated CPU compatibility check; its supplied case archive could not be
 retrieved. Its original TX2 performance models are not workstation profiles.
 Human-checked camera labels, diverse captures, complete published-baseline
 comparisons and the reserved final holdout remain necessary for stronger claims.
+
+## Code, data and AI assistance
+
+Code, result tables and figures:
+[github.com/JWhizard/Dynamic-Resolution-Control-for-Early-Fusion](https://github.com/JWhizard/Dynamic-Resolution-Control-for-Early-Fusion).
+`python run.py` rebuilds the result tables from the saved study summaries, checks
+the headline numbers in this paper and plots the figures; dataset and raw-artifact
+links are in `data/README.md`.
+
+OpenAI Codex and Anthropic Claude were used as coding assistants: writing and
+refactoring experiment, evaluation and plotting code, running and monitoring
+experiment queues, and drafting documentation. Every reported number comes from
+logged measurements on the project hardware.
 
 ## Evidence
 

@@ -1,0 +1,3 @@
+dataset,images,boxes,below_16px_pct,below_32px_pct
+M3FD,419,2958,8.248817,31.271129
+RGBT_Tiny,12590,136408,80.262888,97.674623

@@ -1,0 +1,8 @@
+{
+  "expected_cases": 54,
+  "completed_cases": 54,
+  "fresh_process_repetitions": 3,
+  "frames_per_case": 841,
+  "holdout_evaluated": false,
+  "paired_by": "model,policy,repetition; same validation frames and phase boundaries"
+}

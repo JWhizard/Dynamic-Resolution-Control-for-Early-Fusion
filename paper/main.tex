@@ -1,0 +1,654 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc,backgrounds}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{compat=1.16}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+% ---------------------------------------------------------------------------
+% All quoted numbers come from data/*.csv via src/reproduce/paper_data.py.
+\input{generated/numbers.tex}
+
+\definecolor{amber}{HTML}{E8833A}
+\definecolor{teal}{HTML}{2A9D8F}
+\definecolor{slate}{HTML}{5B6B7F}
+\definecolor{rust}{HTML}{B9473A}
+\definecolor{steel}{HTML}{8AA1B1}
+\definecolor{mist}{HTML}{F2F4F7}
+\definecolor{boxcar}{HTML}{22D3EE}
+\definecolor{boxbus}{HTML}{E879F9}
+\newcommand{\todo}[1]{\textcolor{red}{#1}}
+% \input inside tabular breaks \bottomrule; use the TeX primitive instead.
+\makeatletter\newcommand{\inputrows}[1]{\@@input #1 }\makeatother
+
+\pgfplotsset{
+  barstyle/.style={
+    ybar, area legend, width=\columnwidth, height=4.6cm,
+    enlarge x limits=0.22, ymin=0,
+    xtick=data, tick label style={font=\footnotesize},
+    label style={font=\footnotesize}, title style={font=\footnotesize},
+    legend style={font=\scriptsize, draw=none, fill=none, legend columns=-1, at={(0.5,1.02)}, anchor=south},
+    nodes near coords, every node near coord/.append style={font=\tiny, /pgf/number format/fixed, /pgf/number format/precision=1},
+    ymajorgrids, grid style={gray!20}, axis line style={gray!60}, tick style={gray!60},
+  },
+}
+
+\begin{document}
+
+\title{When Does Adaptive Resolution Pay Off? An Edge-Deployment Study of RGB--Thermal Early-Fusion Object Detection}
+
+\author{\IEEEauthorblockN{\todo{Author Name(s)}}
+\IEEEauthorblockA{\todo{Department, University of South Carolina}\\
+\todo{Columbia, SC, USA}\\
+\todo{email@email.sc.edu}}}
+
+\maketitle
+
+\begin{abstract}
+Robots and vehicles that fuse visible (RGB) and thermal cameras must run object detection under tight latency and energy limits on embedded GPUs. Changing the detector's input resolution at run time is an attractive control knob, but it is rarely evaluated end to end on real edge hardware across detector architectures and datasets. We build a reproducible four-channel RGB--thermal early-fusion detection system with a feedback controller that selects among four input resolutions, deploy three detector families (YOLO26n, Faster R-CNN and RetinaNet) on an NVIDIA Jetson AGX Orin with TensorRT, and evaluate it on M3FD, six full KAIST day/night sequences and RGBT-Tiny: \KaistCases{} long-video cases with \KaistFrameEvals{} frame evaluations, \RgbtEvals{} cross-dataset evaluations and \ContentionCases{} resource-contention runs. On the Jetson, a budget-guarded controller reduced mean service time by up to \KaistRetinaServiceCut\% and energy per inference by up to \KaistRetinaEnergyCut\% relative to a fixed 576\,px input, and it lowered dropped arrivals for every family. A single well-chosen fixed resolution remained the most accurate setting, and the study identifies why: when the detector's feedback is unreliable (person recall of \PedRecallQuarter\% on tiny targets) or the latency budget is infeasible, adaptation cannot recover accuracy. These findings give concrete design rules for budget-aware perception on edge devices. All code, result tables and figures are released and reproducible with one command.
+\end{abstract}
+
+\begin{IEEEkeywords}
+adaptive inference, RGB--thermal fusion, object detection, edge computing, TensorRT, Jetson, ML systems
+\end{IEEEkeywords}
+
+% ===========================================================================
+\section{Introduction}
+
+Autonomous platforms increasingly pair a visible camera with a long-wave infrared (thermal) camera: thermal imagery keeps people and vehicles visible at night, in glare and in smoke, while RGB carries texture and color. Running a detector on both streams, however, competes with every other workload on an embedded computer for a fixed power and latency envelope. A natural systems lever is the \emph{input resolution}: smaller inputs are cheaper, larger inputs resolve small objects. If a controller could pick the resolution per frame---cheap when the scene is easy or the GPU is busy, detailed when it matters---a deployment could save energy and meet deadlines without sacrificing useful accuracy~\cite{chin2019adascale,xu2020approxdet,ghosh2023chanakya}.
+
+Whether this promise holds for multimodal detection on real edge hardware is an empirical question. Answering it requires more than accuracy on a benchmark: it requires measuring latency, dropped frames and energy on the target device, under realistic resource contention, across detector architectures, and on data the models were not tuned on. This paper performs that study.
+
+We ask five research questions:
+\begin{itemize}
+  \item \textbf{RQ1:} How accurate are different detector families with four-channel RGB--thermal early fusion on the source data?
+  \item \textbf{RQ2:} Does adaptive resolution beat fixed resolution on long, labeled video when deployed on an edge GPU?
+  \item \textbf{RQ3:} How does accuracy transfer to new sensors and much smaller objects, and can more pixels compensate?
+  \item \textbf{RQ4:} What does deployment cost on an edge GPU versus a workstation GPU?
+  \item \textbf{RQ5:} How do actual CPU and GPU contention and the latency budget affect service time and the controller?
+\end{itemize}
+
+\noindent Our contributions are:
+\begin{enumerate}
+  \item An open, reproducible RGB--thermal early-fusion detection system with a pluggable detector adapter, four adaptive resolution policies and a live dashboard, deployed with numerically gated TensorRT engines for three detector families on a Jetson AGX Orin.
+  \item A large evaluation spanning three datasets, two physical platforms and real resource interventions, with frozen plans, input hashes and paired bootstrap comparisons.
+  \item Quantified tradeoffs: a budget-guarded controller cuts service time, energy and dropped frames on the edge device, while a well-chosen fixed resolution remains the accuracy reference.
+  \item Design rules explaining when adaptation pays off: detector reliability on the target data and a feasible, full-pipeline latency budget are prerequisites.
+\end{enumerate}
+
+% ===========================================================================
+\section{Related Work}
+
+\textbf{Adaptive inference.} AdaScale~\cite{chin2019adascale} learns to choose a per-frame input scale for video object detection and shows that downscaling can improve both speed and accuracy. ApproxDet~\cite{xu2020approxdet} adapts detector and tracker configurations to content and to resource contention on mobile GPUs. Chanakya~\cite{ghosh2023chanakya} learns run-time decisions for streaming perception under latency constraints. These systems target RGB video. We study the same control knob for four-channel RGB--thermal early fusion, deploy it across three detector families, and measure energy and contention directly on an edge GPU. Our local policies are transparent baselines; we verified compatibility of the ApproxDet and Chanakya releases but do not claim full reproductions.
+
+\textbf{RGB--thermal detection datasets.} M3FD~\cite{liu2022m3fd} provides aligned infrared/visible pairs across driving scenes with six object classes. KAIST~\cite{hwang2015kaist} provides aligned color--thermal pedestrian video recorded from a vehicle by day and night. RGBT-Tiny~\cite{ying2024rgbttiny} targets very small objects in drone-captured visible--thermal sequences. Together they cover source training, long-video transfer and extreme object scale.
+
+\textbf{Detectors and metrics.} We use YOLO26n~\cite{jocher2026yolo26} (one-stage, end-to-end), Faster R-CNN~\cite{ren2015fasterrcnn} (two-stage, region proposals) and RetinaNet~\cite{lin2017retinanet} (one-stage, focal loss), implemented in PyTorch~\cite{paszke2019pytorch} and deployed with TensorRT~\cite{nvidia_tensorrt}. Accuracy follows the COCO protocol~\cite{lin2014coco}.
+
+% ===========================================================================
+\section{System Design}
+
+Fig.~\ref{fig:system} shows the system. Paired RGB and thermal frames are stacked into a four-channel B,G,R,IR tensor (early fusion), so a single backbone sees both modalities from the first layer. Each detector's first convolution is widened to four channels: its RGB filters start from pretrained weights and the thermal filters are learned during training on M3FD. A resolution controller chooses the input long side from $\mathcal{A}=\{480,544,576,640\}$ before each inference, and the detections and measured service time of that inference feed the next decision.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  node distance=0.55cm and 0.55cm,
+  box/.style={draw=none, rounded corners=3pt, fill=mist, minimum height=1.05cm, align=center, font=\footnotesize, inner sep=4pt},
+  dark/.style={box, fill=black!85, text=white},
+  rgb/.style={box, fill=teal, text=white, minimum height=0.6cm, minimum width=1.9cm},
+  ir/.style={box, fill=amber, text=black, minimum height=0.6cm, minimum width=1.9cm},
+  ctrl/.style={box, fill=amber!85, minimum width=8.6cm},
+  arr/.style={-{Stealth[length=2.2mm]}, thick, slate},
+]
+\node[rgb] (rgb) {RGB frame};
+\node[ir, below=0.25cm of rgb] (ir) {Thermal frame};
+\node[box, anchor=west, minimum width=2.2cm] (fuse) at ($(rgb.east)!0.5!(ir.east)+(0.7,0)$) {\textbf{Early fusion}\\4-ch B,G,R,IR};
+\node[box, right=of fuse, minimum width=2.5cm] (resize) {\textbf{Resize}\\long side $r\in\mathcal{A}$};
+\node[dark, right=of resize, minimum width=3.3cm] (det) {\textbf{Detector adapter}\\YOLO26n $\cdot$ Faster R-CNN $\cdot$ RetinaNet\\PyTorch or TensorRT FP32};
+\node[box, right=of det, minimum width=2.3cm] (out) {\textbf{Output}\\boxes, scores,\\service time};
+\node[draw=none, rounded corners=3pt, fill=amber!85, inner sep=0pt,
+  fit={($(resize.south west)+(0,-0.8)$) ($(out.south east)+(0,-1.85)$)}] (ctrl) {};
+\node[align=center, font=\footnotesize] at (ctrl.center) {\textbf{Resolution controller:} previous detections $\cdot$ EMA cost per resolution $\cdot$\\latency budget with 10\% reserve $\cdot$ switch cost $\cdot$ 4-frame hysteresis};
+\draw[arr] (rgb.east) -- (fuse.west);
+\draw[arr] (ir.east) -- (fuse.west);
+\draw[arr] (fuse) -- (resize);
+\draw[arr] (resize) -- (det);
+\draw[arr] (det) -- (out);
+\draw[arr] (out.south) -- (out.south |- ctrl.north);
+\draw[arr] (resize.south |- ctrl.north) -- (resize.south);
+\node[font=\scriptsize\itshape, text=slate, left=0.3cm of ctrl, align=right] {feedback from the\\previous inference};
+\end{tikzpicture}
+\caption{System overview. RGB and thermal frames are fused into one four-channel tensor; the controller picks the input resolution from the previous frame's detections and measured costs; a common adapter runs any of three detector families on PyTorch or TensorRT. The same loop runs offline, in timed replay and on the live camera dashboard.}
+\label{fig:system}
+\end{figure*}
+
+\textbf{Policies.} We compare four fixed resolutions with four adaptive policies that use only past information. The \emph{sequence} controller is a small decision tree, fitted on cross-fitted M3FD training labels, that maps a summary of the preceding frame's detections to a preferred resolution. The \emph{guarded} controller caps the sequence preference by feasibility: it keeps an exponential moving average (EMA) of service time per resolution, projects unobserved resolutions by pixel ratio, accepts a resolution only if its cost plus a switch penalty fits within 90\% of the budget (a 10\% reserve), and holds a choice for at least four frames (hysteresis); Fig.~\ref{fig:alg} gives the exact rule. The \emph{deadline} policy explores all resolutions and then runs the largest whose EMA cost fits the reserved budget. The \emph{AIMD} policy steps down one resolution after a budget miss and steps up after four consecutive frames below 80\% of the budget.
+
+\begin{figure}[t]
+\centering
+\fbox{\begin{minipage}{0.94\columnwidth}
+\footnotesize
+\textbf{Algorithm 1:} Guarded resolution choice for frame $t$\par\vspace{2pt}
+\hrule\vspace{3pt}
+\begin{tabular}{@{}r@{\hspace{6pt}}p{0.86\linewidth}@{}}
+1: & $r^{*} \leftarrow$ \textsc{Sequence}(detections of frame $t{-}1$) \\
+2: & $F \leftarrow \{ r \in \mathcal{A} : r \le r^{*},\; \hat{c}_r + s\,[r \ne r_{t-1}] \le 0.9\,B \}$ \\
+3: & $r_t \leftarrow \max F$ if $F \neq \emptyset$, else $\min \mathcal{A}$ \\
+4: & \textbf{if} $r_{t-1} \in F$ and dwell $< 4$ \textbf{then} $r_t \leftarrow r_{t-1}$ \\
+5: & run the detector at $r_t$; measure service time $c$ \\
+6: & $\hat{c}_{r_t} \leftarrow 0.25\,c + 0.75\,\hat{c}_{r_t}$ \\
+7: & \textbf{for} $r \ne r_t$: $\hat{c}_r \leftarrow 0.1\,c\,(r/r_t)^2 + 0.9\,\hat{c}_r$ \\
+\end{tabular}
+\vspace{2pt}
+\end{minipage}}
+\caption{Guarded controller. $\hat{c}_r$ is the EMA service-time estimate for resolution $r$, $B$ the budget, $s$ a 1\,ms switch penalty. Lines 2--3 enforce a 10\% budget reserve; line 4 adds hysteresis; line 7 propagates observed contention to unobserved resolutions.}
+\label{fig:alg}
+\end{figure}
+
+\textbf{Adapter and deployment.} A single adapter interface hides each detector's pre- and post-processing, so policies, scoring and timing code are shared across families. For the Jetson, each model is exported to ONNX and built into TensorRT 10.3 FP32 engines. Before any measurement, every engine must pass a frozen numerical gate against its PyTorch reference: class-aware identical detection counts at confidence 0.10, box IoU $\geq 0.90$, score differences $\leq 0.02$, and validation-subset AP within 0.5 points. Timing covers host-to-device transfer, inference, coordinate conversion and synchronization; energy integrates the Orin's named power rails.
+
+\textbf{Reproducibility.} Each study has a frozen plan, randomized case order, and saved code, checkpoint and input hashes, per-frame predictions and costs, and reproduction commands. A single command, \texttt{python run.py}, rebuilds every result table and figure in this paper from the saved summaries and checks the quoted numbers.
+
+% ===========================================================================
+\section{Experimental Methodology}
+
+Table~\ref{tab:doe} summarizes the design of experiments.
+
+\begin{table}[t]
+\caption{Design of experiments}
+\label{tab:doe}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}p{0.23\columnwidth}p{0.69\columnwidth}@{}}
+\toprule
+\textbf{Independent} & Resolution policy (4 fixed, 4 adaptive); detector family (3); dataset (M3FD, KAIST, RGBT-Tiny, own camera); platform (Jetson AGX Orin, RTX 6000 Ada); resource condition (quiet, CPU load, GPU load); input detail (640--1280\,px, tiling) \\
+\midrule
+\textbf{Dependent} & COCO AP, AP-small, person recall (IoU 0.5, confidence 0.25); mean/p95 service time; completion age; dropped arrivals; energy per arrival and per completed inference \\
+\midrule
+\textbf{Controlled} & Frozen checkpoints and thresholds; same frames and order per comparison; batch size 1; fixed CPU thread count and affinity; fresh processes for timing; warm-up excluded; plans frozen before inference \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Datasets and how each is used}
+\label{tab:data}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.24\columnwidth}>{\raggedright\arraybackslash}p{0.45\columnwidth}@{}}
+\toprule
+Dataset & Size & Role in this study \\
+\midrule
+M3FD~\cite{liu2022m3fd} & \MthreefdPairs{} pairs, 6 classes & Source training; held-out test of all three families \\
+KAIST~\cite{hwang2015kaist} & 6 sequences, \KaistPairs{} pairs & Frozen transfer as 20\,Hz causal video; day vs.\ night \\
+RGBT-Tiny~\cite{ying2024rgbttiny} & \RgbtPairs{} pairs, 7 classes & Frozen transfer (3 shared classes); target training on a group-disjoint split \\
+Own camera & \ReplayPairs{} paired frames, 10\,min & Unlabeled timing and energy replay on the Jetson \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}
+\input{generated/gallery.tex}
+\end{tikzpicture}\\[3pt]
+{\footnotesize
+\tikz\draw[amber, line width=1pt] (0,0) rectangle (0.3,0.2); person \quad
+\tikz\draw[boxcar, line width=1pt] (0,0) rectangle (0.3,0.2); car \quad
+\tikz\draw[boxbus, line width=1pt] (0,0) rectangle (0.3,0.2); bus/truck \quad
+\tikz{\fill[gray!60] (0,0) rectangle (0.3,0.2); \draw[white, line width=1pt] (0.04,0.03) rectangle (0.26,0.17);} other class}
+\caption{Example RGB--thermal pairs from every data source, with ground-truth boxes drawn by TikZ from the original annotations. M3FD test image with \GalleryMtfObjects{} objects; KAIST set08/V000 by day (\GalleryKaistDayPeople{} people; the same frame is marked in Fig.~\ref{fig:trace}) and set11/V000 by night (\GalleryKaistNightPeople{} people); an RGBT-Tiny drone frame with \GalleryRgbtObjects{} objects, most only a few pixels wide (boxes shown on the visible image, whose coordinates the annotations use); and our own unlabeled indoor recording. KAIST images: Hwang et al.~\cite{hwang2015kaist}, CC BY-NC-SA 4.0.}
+\label{fig:gallery}
+\end{figure*}
+
+\textbf{Datasets.} Table~\ref{tab:data} lists the data and Fig.~\ref{fig:gallery} shows an example pair from each source. The contrast between them is the central difficulty of the study: KAIST pedestrians span tens of pixels, while RGBT-Tiny objects seen from a drone are often only a few pixels wide. M3FD~\cite{liu2022m3fd}: \MthreefdPairs{} pairs split by capture sequence into \MthreefdSplit{} train/validation/test, so frames from one sequence never cross splits. KAIST~\cite{hwang2015kaist}: six full test sequences (three day, three night), \KaistPairs{} unique pairs, replayed as 20\,Hz video. RGBT-Tiny~\cite{ying2024rgbttiny}: \RgbtPairs{} pairs; the official test split for frozen transfer on the shared classes (bus, car, person), and a capture-group-disjoint split of \RgbtTrain{}/\RgbtVal{}/\RgbtHoldout{} pairs for target training, whose holdout remains sealed. We also recorded a ten-minute session with our own RGB--thermal camera.
+
+\textbf{Platforms.} An NVIDIA Jetson AGX Orin (TensorRT 10.3, FP32) is the edge target. A workstation with four RTX 6000 Ada GPUs and a Xeon w9-3495X CPU (PyTorch 2.10, CUDA 12.8, Ultralytics 8.4.14, Torchvision 0.25) trains the models and serves as the reference platform. Timing on both platforms uses batch size one, a fixed set of CPU cores, fresh processes and excluded warm-up calls. The Orin reports energy from its named power rails; the workstation reports the NVML GPU energy counter.
+
+\textbf{Metrics.} Accuracy uses COCO AP over IoU 0.50--0.95, AP-small and person recall at IoU 0.5 and confidence 0.25~\cite{lin2014coco}. Service time is the time from frame availability to finished detections; completion age adds queueing; a drop is an arrival that is never served because a newer frame arrived first. We report energy both per source arrival and per completed inference, since a policy can look efficient per inference simply by skipping frames.
+
+\textbf{Streaming protocol.} KAIST video arrives at 20\,Hz (a 50\,ms period). The replay always serves the latest due frame, counts skipped arrivals as drops, and scores each arrival \emph{causally} against the most recent completed detections, so slow models are penalized for stale output. Service is budgeted at 100\,ms; a 4$\to$1$\to$4 preprocessing-thread trace perturbs the host during each sequence. AP is averaged with equal weight across the six sequences, and paired comparisons use 1{,}000 sequence-level bootstrap resamples.
+
+\textbf{Resource interventions.} The contention study runs all 841 M3FD validation pairs per case, three fresh processes per condition, and applies load only during the middle third: two busy CPU processes on the inference cores, or a $2048{\times}2048$ FP32 matrix workload on the same GPU. Service in this study includes native image decoding, and the 25\,ms budget is frozen in advance.
+
+% ===========================================================================
+\section{Results}
+
+\subsection{RQ1: Early fusion yields accurate source detectors in all three families}
+
+Fig.~\ref{fig:m3fd} shows accuracy on the held-out M3FD test split. YOLO26n reaches \MtfYoloAP\% AP and Faster R-CNN \MtfFrcnnAP\%, while Faster R-CNN is best on small objects (\MtfFrcnnAPs\% AP-small). The four-channel inflation therefore works for one-stage, two-stage and focal-loss detectors alike, which gives the rest of the study three genuinely different cost and accuracy profiles to control.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[barstyle, bar width=11pt, ylabel={COCO AP (\%)}, ymax=50,
+  xticklabels={YOLO26n,Faster R-CNN,RetinaNet}]
+\addplot[fill=amber, draw=none] table[x expr=\coordindex, y=AP] {generated/m3fd.dat};
+\addplot[fill=teal, draw=none] table[x expr=\coordindex, y=APs] {generated/m3fd.dat};
+\legend{AP, AP-small}
+\end{axis}
+\end{tikzpicture}
+\caption{Source accuracy on the 419-pair M3FD test split at a fixed 576\,px input. All three families exceed 30\% AP with four-channel fusion; YOLO26n leads overall and Faster R-CNN on small objects. Training recipes differ, so this compares checkpoints rather than architectures.}
+\label{fig:m3fd}
+\end{figure}
+
+\subsection{RQ2: On the edge GPU, guarded adaptation cuts cost and drops; a well-chosen fixed input stays most accurate}
+
+Fig.~\ref{fig:kaist} compares all eight policies on the six full KAIST sequences. For YOLO26n, the best fixed setting (480\,px) reaches \KaistYoloFixedFourEightyAP\% macro person AP, while the four adaptive policies land between \KaistYoloAdaptiveMinAP\% and \KaistYoloAdaptiveMaxAP\%. The best fixed resolution differs per family (480, 576 and 544\,px), and no adaptive policy was most accurate for any family. Absolute AP is low because these are frozen M3FD models applied to a new sensor without any fitting (Section~\ref{sec:rq3}).
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=3 by 1, horizontal sep=1.25cm},
+  width=0.355\textwidth, height=4.3cm, ybar, area legend, /pgf/bar width=7pt, ymin=0,
+  xtick={0,...,7}, xticklabels={480,544,576,640,Seq.,Guard.,AIMD,Dead.},
+  x tick label style={rotate=45, anchor=east, font=\scriptsize},
+  y tick label style={font=\scriptsize, /pgf/number format/fixed},
+  title style={font=\footnotesize}, ylabel style={font=\footnotesize},
+  ymajorgrids, grid style={gray!20}, axis line style={gray!60}, tick style={gray!60},
+  enlarge x limits=0.08,
+]
+\nextgroupplot[title={YOLO26n}, ylabel={Macro person AP (\%)}, ymax=3.2,
+  legend style={font=\scriptsize, draw=none, fill=white, fill opacity=0.85, text opacity=1, at={(0.98,0.98)}, anchor=north east}]
+\addplot[fill=slate, draw=none, bar shift=0pt] table[x=x, y=AP] {generated/kaist_yolo_fixed.dat};
+\addplot[fill=amber, draw=none, bar shift=0pt] table[x=x, y=AP] {generated/kaist_yolo_adaptive.dat};
+\legend{Fixed input (px), Adaptive policy}
+\nextgroupplot[title={Faster R-CNN}, ymax=0.55]
+\addplot[fill=slate, draw=none, bar shift=0pt] table[x=x, y=AP] {generated/kaist_frcnn_fixed.dat};
+\addplot[fill=amber, draw=none, bar shift=0pt] table[x=x, y=AP] {generated/kaist_frcnn_adaptive.dat};
+\nextgroupplot[title={RetinaNet}, ymax=0.8]
+\addplot[fill=slate, draw=none, bar shift=0pt] table[x=x, y=AP] {generated/kaist_retina_fixed.dat};
+\addplot[fill=amber, draw=none, bar shift=0pt] table[x=x, y=AP] {generated/kaist_retina_adaptive.dat};
+\end{groupplot}
+\end{tikzpicture}
+\caption{Causal macro person AP on six full KAIST sequences (\KaistPairs{} pairs, 20\,Hz replay) for four fixed resolutions (slate) and four adaptive policies (amber), with frozen M3FD models on the Jetson AGX Orin. Adaptive policies stay within the range of the fixed settings; the most accurate setting is a fixed resolution that differs per family.}
+\label{fig:kaist}
+\end{figure*}
+
+The systems picture is more favorable to adaptation (Table~\ref{tab:kaist}). Relative to fixed 576\,px, the guarded controller lowered mean service time by \KaistYoloServiceCut\%, \KaistFrcnnServiceCut\% and \KaistRetinaServiceCut\% and energy per completed inference by \KaistYoloEnergyCut\%, \KaistFrcnnEnergyCut\% and \KaistRetinaEnergyCut\% for YOLO26n, Faster R-CNN and RetinaNet, and it reduced dropped arrivals for every family. For RetinaNet this came with no accuracy loss. The heavier two-stage and focal-loss models cannot keep up with 20\,Hz on the Orin and drop half or more of the arrivals at any setting, which is exactly where a cost-aware controller has the most room to help.
+
+\begin{table}[t]
+\caption{KAIST on the Jetson AGX Orin: fixed 576\,px vs.\ guarded controller (six sequences, 20\,Hz arrivals, 100\,ms budget)}
+\label{tab:kaist}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Model & Policy & AP (\%) & Service (ms) & Drops (\%) & J/inf. \\
+\midrule
+\inputrows{generated/table_kaist.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{The controller in action.} Fig.~\ref{fig:trace} follows two complete KAIST sequences frame by frame. With YOLO26n, service never approached the 100\,ms budget (maximum \TraceYoloMaxService\,ms), so the guarded controller was free to follow scene content: it made \TraceYoloSwitches{} switches across all \TraceYoloResolutions{} resolutions over \TraceYoloFrames{} frames and served \TraceYoloShareSixForty\% of them at 640\,px. Frames served at 640\,px contained \TraceYoloPeopleSixForty{} labeled people on average, compared with \TraceYoloPeopleFiveFortyFour--\TraceYoloPeopleFiveSeventySix{} at 544--576\,px, so detail was spent where people were present. Cutting the preprocessing threads from four to one (shaded) did not raise service time (\TraceYoloServiceLowThreads{} vs.\ \TraceYoloServiceHighThreads\,ms), consistent with GPU-bound inference. RetinaNet, in contrast, runs at the budget. The AIMD policy stepped down to 480\,px after misses and back up to 544 or 576\,px whenever service fell below 80\% of the budget, making \TraceRetinaSwitches{} switches and serving \TraceRetinaShareFourEighty\% of frames at 480\,px. Even at its smallest input RetinaNet averaged \TraceRetinaServiceFourEighty\,ms, so \TraceRetinaMisses\% of frames still missed the budget---the controller does what the budget allows, which is why drops stay high for the heavy families (Fig.~\ref{fig:drops}).
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 3, horizontal sep=1.5cm, vertical sep=0.32cm, x descriptions at=edge bottom},
+  width=0.5\textwidth, height=2.75cm, scale only axis=false,
+  tick label style={font=\scriptsize}, label style={font=\footnotesize}, title style={font=\footnotesize},
+  axis line style={gray!60}, tick style={gray!60}, ymajorgrids, grid style={gray!18},
+  xlabel={Time in sequence (s)}, enlarge x limits=false,
+  legend style={font=\scriptsize, draw=none, fill=white, fill opacity=0.85, text opacity=1, legend columns=-1},
+]
+% ---- row 1: people
+\nextgroupplot[title={YOLO26n, guarded controller (KAIST set08/V000, day)}, ylabel={People}, ymin=0, ymax=11, xmin=0, xmax=\TraceYoloEnd]
+\addplot[fill=gray!14, draw=none, forget plot] coordinates {(\TraceYoloLowStart,0) (\TraceYoloLowStart,11) (\TraceYoloLowEnd,11) (\TraceYoloLowEnd,0)} -- cycle;
+\addplot[slate, line width=0.5pt, const plot] table[x=t, y=labeled] {generated/trace_yolo.dat};
+\addplot[amber, line width=0.5pt, const plot] table[x=t, y=detected] {generated/trace_yolo.dat};
+\draw[rust, densely dashed, line width=0.7pt] (axis cs:\TraceExampleTime,0) -- (axis cs:\TraceExampleTime,11);
+\node[font=\tiny, text=rust, anchor=south east, fill=white, inner sep=1pt] at (axis cs:\TraceExampleTime,8.4) {Fig.~\ref{fig:gallery} frame};
+\nextgroupplot[title={RetinaNet, AIMD controller (KAIST set07/V000, day)}, ymin=0, ymax=15, xmin=0, xmax=\TraceRetinaEnd]
+\addplot[fill=gray!14, draw=none, forget plot] coordinates {(\TraceRetinaLowStart,0) (\TraceRetinaLowStart,15) (\TraceRetinaLowEnd,15) (\TraceRetinaLowEnd,0)} -- cycle;
+\addplot[slate, line width=0.5pt, const plot] table[x=t, y=labeled] {generated/trace_retina.dat};
+\addplot[amber, line width=0.5pt, const plot] table[x=t, y=detected] {generated/trace_retina.dat};
+% ---- row 2: chosen resolution
+\nextgroupplot[ylabel={Input (px)}, height=3.6cm, ymin=455, ymax=665, ytick={480,544,576,640}, xmin=0, xmax=\TraceYoloEnd]
+\addplot[fill=gray!14, draw=none, forget plot] coordinates {(\TraceYoloLowStart,455) (\TraceYoloLowStart,665) (\TraceYoloLowEnd,665) (\TraceYoloLowEnd,455)} -- cycle;
+\addplot[teal, line width=0.9pt, const plot] table[x=t, y=res] {generated/trace_yolo_res.dat};
+\draw[rust, densely dashed, line width=0.7pt] (axis cs:\TraceExampleTime,455) -- (axis cs:\TraceExampleTime,665);
+\nextgroupplot[height=3.6cm, ymin=455, ymax=665, ytick={480,544,576,640}, xmin=0, xmax=\TraceRetinaEnd]
+\addplot[fill=gray!14, draw=none, forget plot] coordinates {(\TraceRetinaLowStart,455) (\TraceRetinaLowStart,665) (\TraceRetinaLowEnd,665) (\TraceRetinaLowEnd,455)} -- cycle;
+\addplot[teal, line width=0.9pt, const plot] table[x=t, y=res] {generated/trace_retina_res.dat};
+% ---- row 3: service time vs budget
+\nextgroupplot[ylabel={Service (ms)}, ymin=0, ymax=195, xmin=0, xmax=\TraceYoloEnd]
+\addplot[fill=gray!14, draw=none, forget plot] coordinates {(\TraceYoloLowStart,0) (\TraceYoloLowStart,195) (\TraceYoloLowEnd,195) (\TraceYoloLowEnd,0)} -- cycle;
+\addplot[slate, line width=0.25pt] table[x=t, y=service] {generated/trace_yolo.dat};
+\addplot[rust, line width=0.9pt, dashed, domain=0:\TraceYoloEnd, samples=2] {100};
+\draw[rust, densely dashed, line width=0.7pt] (axis cs:\TraceExampleTime,0) -- (axis cs:\TraceExampleTime,195);
+\nextgroupplot[ymin=0, ymax=195, xmin=0, xmax=\TraceRetinaEnd]
+\addplot[fill=gray!14, draw=none, forget plot] coordinates {(\TraceRetinaLowStart,0) (\TraceRetinaLowStart,195) (\TraceRetinaLowEnd,195) (\TraceRetinaLowEnd,0)} -- cycle;
+\addplot[slate, line width=0.25pt] table[x=t, y=service] {generated/trace_retina.dat};
+\addplot[rust, line width=0.9pt, dashed, domain=0:\TraceRetinaEnd, samples=2] {100};
+\addplot[rust, line width=0.7pt, dotted, domain=0:\TraceRetinaEnd, samples=2] {80};
+\end{groupplot}
+\end{tikzpicture}\\[2pt]
+{\footnotesize
+\tikz\draw[slate, line width=1pt] (0,0.07) -- (0.4,0.07); labeled people \quad
+\tikz\draw[amber, line width=1pt] (0,0.07) -- (0.4,0.07); detected people \quad
+\tikz\draw[teal, line width=1.2pt] (0,0.07) -- (0.4,0.07); chosen input \quad
+\tikz\draw[slate, line width=0.4pt] (0,0.07) -- (0.4,0.07); service time \quad
+\tikz\draw[rust, dashed, line width=1pt] (0,0.07) -- (0.4,0.07); 100\,ms budget \quad
+\tikz\draw[rust, dotted, line width=1pt] (0,0.07) -- (0.4,0.07); 80\% step-up \quad
+\tikz\fill[gray!14] (0,0) rectangle (0.4,0.2); 1 thread}
+\caption{The controller adjusting resolution on the Jetson AGX Orin, frame by frame over two full KAIST sequences. Top: labeled and detected people; middle: input resolution chosen for each frame; bottom: measured service time against the 100\,ms budget. Shading marks the interval in which preprocessing threads drop from four to one. Left: with headroom, the guarded controller follows scene content (\TraceYoloSwitches{} switches, no budget misses). Right: at the budget, AIMD steps down to 480\,px after misses and back up when service falls below 80\% of the budget.}
+\label{fig:trace}
+\end{figure*}
+
+Fig.~\ref{fig:delta} places every policy on one accuracy--energy map relative to the common 576\,px default. For RetinaNet, the three cost-reactive policies (guarded, AIMD and deadline) sit in the favorable upper-left region, cutting energy per completed inference by \KaistRetinaBudgetedEnergyCutMin--\KaistRetinaBudgetedEnergyCutMax\% with slightly higher AP. For YOLO26n every adaptive policy improves on 576\,px in both accuracy and energy. For Faster R-CNN the same policies save about 14\% energy but lose 8--13\% of an already small AP, so the benefit depends on the family. A fixed 480\,px input reaches similar points, so the practical value of the controller is that it finds such operating points on line, without a per-deployment sweep, and re-finds them when conditions change.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\columnwidth, height=5.4cm,
+  xlabel={Energy per completed inference vs.\ fixed 576 (\%)}, ylabel={Person AP vs.\ fixed 576 (\%)},
+  xmin=-27, xmax=8, ymin=-22, ymax=125,
+  tick label style={font=\footnotesize}, label style={font=\footnotesize},
+  legend style={font=\scriptsize, draw=none, fill=none, at={(0.5,-0.3)}, anchor=north, legend columns=2},
+  ymajorgrids, xmajorgrids, grid style={gray!20}, axis line style={gray!60}, tick style={gray!60}]
+\fill[teal!8] (axis cs:-27,0) rectangle (axis cs:0,125);
+\node[font=\scriptsize\itshape, text=teal!70!black, anchor=north west] at (axis cs:-26.5,124) {less energy, more AP};
+\draw[gray!70, dashed] (axis cs:-27,0) -- (axis cs:8,0);
+\draw[gray!70, dashed] (axis cs:0,-22) -- (axis cs:0,125);
+\addplot[only marks, mark=*, mark size=2.2pt, color=amber] table[x=dE, y=dAP] {generated/kaist_yolo_delta_adaptive.dat};
+\addplot[only marks, mark=o, mark size=2.2pt, thick, color=amber] table[x=dE, y=dAP] {generated/kaist_yolo_delta_fixed.dat};
+\addplot[only marks, mark=square*, mark size=2.1pt, color=teal] table[x=dE, y=dAP] {generated/kaist_frcnn_delta_adaptive.dat};
+\addplot[only marks, mark=square, mark size=2.1pt, thick, color=teal] table[x=dE, y=dAP] {generated/kaist_frcnn_delta_fixed.dat};
+\addplot[only marks, mark=triangle*, mark size=2.6pt, color=rust] table[x=dE, y=dAP] {generated/kaist_retina_delta_adaptive.dat};
+\addplot[only marks, mark=triangle, mark size=2.6pt, thick, color=rust] table[x=dE, y=dAP] {generated/kaist_retina_delta_fixed.dat};
+\legend{YOLO26n adaptive, YOLO26n fixed, F.\ R-CNN adaptive, F.\ R-CNN fixed, RetinaNet adaptive, RetinaNet fixed}
+\end{axis}
+\end{tikzpicture}
+\caption{Accuracy--energy map on KAIST (Jetson AGX Orin). Each point is one policy, plotted as the change in energy per completed inference and in macro person AP relative to fixed 576\,px for the same family (filled: adaptive policies; open: other fixed resolutions). Points in the shaded region save energy without losing accuracy; seven of the twelve adaptive points fall there.}
+\label{fig:delta}
+\end{figure}
+
+Fig.~\ref{fig:drops} shows the streaming side. YOLO26n keeps up with the 20\,Hz source under every policy, dropping at most a few percent of arrivals. The two heavier families drop roughly half or more at any setting, and the cost-reactive policies consistently sit at the low end of their range, because they shift toward cheaper resolutions when the measured service time approaches the budget.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\columnwidth, height=4.5cm, ybar, area legend, bar width=3.2pt, ymin=0, ymax=80,
+  xtick={0,...,7}, xticklabels={480,544,576,640,Seq.,Guard.,AIMD,Dead.},
+  tick label style={font=\scriptsize}, label style={font=\footnotesize}, ylabel={Dropped arrivals (\%)},
+  legend style={font=\scriptsize, draw=none, fill=none, legend columns=-1, at={(0.5,1.02)}, anchor=south},
+  enlarge x limits=0.07, ymajorgrids, grid style={gray!20}, axis line style={gray!60}, tick style={gray!60}]
+\addplot[fill=amber, draw=none] table[x=x, y=yolo] {generated/kaist_drops.dat};
+\addplot[fill=teal, draw=none] table[x=x, y=frcnn] {generated/kaist_drops.dat};
+\addplot[fill=rust, draw=none] table[x=x, y=retina] {generated/kaist_drops.dat};
+\legend{YOLO26n, Faster R-CNN, RetinaNet}
+\end{axis}
+\end{tikzpicture}
+\caption{Dropped 20\,Hz arrivals on the Jetson for every policy over six KAIST sequences. YOLO26n serves almost every frame; for the heavier families the guarded, AIMD and deadline policies drop fewer arrivals than every fixed setting except, in some cases, 480\,px, showing the controller trading resolution for throughput.}
+\label{fig:drops}
+\end{figure}
+
+Lighting is a second axis of variation (Fig.~\ref{fig:daynight}): daytime AP exceeds nighttime AP in all \KaistDayBeatsNight{} of \KaistDayNightCases{} family--policy combinations.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=3 by 1, horizontal sep=1.25cm},
+  width=0.355\textwidth, height=4.1cm, ybar, area legend, /pgf/bar width=4pt, ymin=0,
+  xtick={0,...,7}, xticklabels={480,544,576,640,Seq.,Guard.,AIMD,Dead.},
+  x tick label style={rotate=45, anchor=east, font=\scriptsize},
+  y tick label style={font=\scriptsize, /pgf/number format/fixed},
+  title style={font=\footnotesize}, ylabel style={font=\footnotesize},
+  ymajorgrids, grid style={gray!20}, axis line style={gray!60}, tick style={gray!60}, enlarge x limits=0.08]
+\nextgroupplot[title={YOLO26n}, ylabel={Person AP (\%)}, ymax=4.6,
+  legend style={font=\scriptsize, draw=none, fill=none, at={(0.98,0.98)}, anchor=north east}]
+\addplot[fill=amber, draw=none] table[x=x, y=day] {generated/kaist_yolo_daynight.dat};
+\addplot[fill=slate, draw=none] table[x=x, y=night] {generated/kaist_yolo_daynight.dat};
+\legend{Day (3 seq.), Night (3 seq.)}
+\nextgroupplot[title={Faster R-CNN}, ymax=1.0]
+\addplot[fill=amber, draw=none] table[x=x, y=day] {generated/kaist_frcnn_daynight.dat};
+\addplot[fill=slate, draw=none] table[x=x, y=night] {generated/kaist_frcnn_daynight.dat};
+\nextgroupplot[title={RetinaNet}, ymax=1.25]
+\addplot[fill=amber, draw=none] table[x=x, y=day] {generated/kaist_retina_daynight.dat};
+\addplot[fill=slate, draw=none] table[x=x, y=night] {generated/kaist_retina_daynight.dat};
+\end{groupplot}
+\end{tikzpicture}
+\caption{KAIST person AP by lighting condition for every family and policy. Daytime accuracy is higher in all \KaistDayBeatsNight{} combinations, so lighting is a strong context signal that a future controller could use in addition to detection feedback.}
+\label{fig:daynight}
+\end{figure*}
+
+\subsection{RQ3: Transfer to tiny objects is the dominant accuracy bottleneck}
+\label{sec:rq3}
+
+Fig.~\ref{fig:transfer} applies the same frozen weights to RGBT-Tiny on the shared classes. AP drops from \TrYoloMtfAP--\TrFrcnnMtfAP\% on M3FD to about 0.1\% on RGBT-Tiny. The dataset audit explains why: \ScaleRgbt\% of shared-class objects in RGBT-Tiny are smaller than $16{\times}16$ native pixels, compared with \ScaleMtf\% in M3FD. This scale shift, not the resolution policy, determines accuracy, and it sets a ceiling on what any input-resolution controller can recover.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[barstyle, bar width=11pt, ymode=log, log origin=infty, ymin=0.005, ymax=400,
+  ylabel={Shared-class AP (\%), log scale}, xticklabels={YOLO26n,Faster R-CNN,RetinaNet},
+  point meta=rawy, every node near coord/.append style={/pgf/number format/precision=3},
+  log ticks with fixed point]
+\addplot[fill=teal, draw=none] table[x expr=\coordindex, y=M3FD] {generated/transfer.dat};
+\addplot[fill=rust, draw=none] table[x expr=\coordindex, y=RGBT] {generated/transfer.dat};
+\legend{M3FD (source), RGBT-Tiny (frozen transfer)}
+\end{axis}
+\end{tikzpicture}
+\caption{Frozen cross-dataset transfer on bus, car and person at 576\,px (\RgbtEvals{} model/input evaluations). AP falls by more than two orders of magnitude, because \ScaleRgbt\% of RGBT-Tiny objects are smaller than $16{\times}16$\,px versus \ScaleMtf\% in M3FD.}
+\label{fig:transfer}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[barstyle, height=4.0cm, bar width=14pt, ylabel={Share of objects (\%)}, ymax=115, enlarge x limits=0.5,
+  xticklabels={{Smaller than $16{\times}16$\,px},{Smaller than $32{\times}32$\,px}}]
+\addplot[fill=teal, draw=none] table[x expr=\coordindex, y=M3FD] {generated/scale.dat};
+\addplot[fill=rust, draw=none] table[x expr=\coordindex, y=RGBT] {generated/scale.dat};
+\legend{M3FD test, RGBT-Tiny test}
+\end{axis}
+\end{tikzpicture}
+\caption{Object scale on the shared classes, from the original annotations at native resolution. \ScaleRgbtThirtyTwo\% of RGBT-Tiny objects are smaller than $32{\times}32$\,px, versus \ScaleMtfThirtyTwo\% in M3FD, which explains the transfer gap in Fig.~\ref{fig:transfer}.}
+\label{fig:scale}
+\end{figure}
+
+Fig.~\ref{fig:scale} makes the scale shift concrete. Training on RGBT-Tiny itself helps but does not remove the problem. A YOLO26n trained on the group-disjoint split reaches \DetailSixFortyAP\% seven-class validation AP at 640\,px, yet matches only \PedTpQuarter{} of \PedGt{} pedestrians (\PedRecallQuarter\% recall) at confidence 0.25. Fig.~\ref{fig:pedestrian} shows that lowering the threshold to 0.001 raises recall to \PedRecallLow\% at the price of \PedFpLow{} false positives, so threshold tuning alone is not a fix.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\columnwidth, height=4.3cm, xmode=log, xlabel={Confidence threshold}, ylabel={Pedestrian (\%)},
+  ymin=0, ymax=34, tick label style={font=\footnotesize}, label style={font=\footnotesize},
+  legend style={font=\scriptsize, draw=none, fill=none, at={(0.5,0.97)}, anchor=north, legend columns=-1},
+  ymajorgrids, grid style={gray!20}, axis line style={gray!60}, tick style={gray!60}, log ticks with fixed point]
+\addplot[slate, thick, mark=*, mark size=1.6pt] table[x=conf, y=recall] {generated/pedestrian.dat};
+\addplot[amber, thick, mark=square*, mark size=1.6pt] table[x=conf, y=precision] {generated/pedestrian.dat};
+\legend{Recall, Precision}
+\end{axis}
+\end{tikzpicture}
+\caption{Pedestrian recall and precision of the target-trained YOLO26n versus confidence threshold (IoU 0.5, 640\,px, \RgbtVal{} validation pairs). Recall never exceeds \PedRecallLow\%, so the detector's feedback is too unreliable for a controller to act on.}
+\label{fig:pedestrian}
+\end{figure}
+
+A controller's natural fallback is to add detail. Fig.~\ref{fig:detail} tests that directly: 960\,px more than doubles pedestrian recall (\DetailNineSixtyRecall\% vs.\ \DetailSixFortyRecall\%) but lowers overall AP to \DetailNineSixtyAP\%, 1280\,px collapses to \DetailTwelveEightyAP\%, and four overlapping tiles reach \DetailTilesAP\% while raising p95 latency from \DetailSixFortyPninetyfive{} to \DetailTilesPninetyfive\,ms. More pixels are therefore not a safe fallback for a checkpoint trained at 640\,px.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[barstyle, bar width=10pt, ylabel={\%}, ymax=19,
+  xticklabels={Fixed 640,Fixed 960,Fixed 1280,4 tiles @640}]
+\addplot[fill=amber, draw=none] table[x expr=\coordindex, y=AP] {generated/detail.dat};
+\addplot[fill=slate, draw=none] table[x expr=\coordindex, y=recall] {generated/detail.dat};
+\legend{Overall AP, Pedestrian recall}
+\end{axis}
+\end{tikzpicture}
+\caption{Higher input detail on all \RgbtVal{} RGBT-Tiny validation pairs with the same target-trained checkpoint. Fixed 640\,px keeps the best overall AP; larger inputs and tiling trade overall accuracy (and, for tiling, latency) for small recall gains.}
+\label{fig:detail}
+\end{figure}
+
+\subsection{RQ4: The edge GPU meets real-time rates for the compact model}
+
+Fig.~\ref{fig:platform} compares the two platforms on the same 120 recorded indoor pairs (\PlatformFrames{} timed frames). On the Orin, YOLO26n needs \OrinYoloMs\,ms per frame---fast enough for 30\,Hz---at \OrinYoloJ\,J per frame, while Faster R-CNN needs \OrinFrcnnMs\,ms. The workstation is \PlatformRatioMin--\PlatformRatioMax$\times$ faster. Because hardware and backend both differ (TensorRT vs.\ PyTorch), we compare deployment stacks rather than chips, and because Orin rail energy and workstation GPU energy have different measurement scopes, we do not compute an efficiency ratio.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[barstyle, bar width=11pt, ylabel={Mean service (ms)}, ymax=115,
+  xticklabels={YOLO26n,Faster R-CNN,RetinaNet}]
+\addplot[fill=amber, draw=none] table[x expr=\coordindex, y=orin] {generated/platform.dat};
+\addplot[fill=slate, draw=none] table[x expr=\coordindex, y=ws] {generated/platform.dat};
+\legend{Jetson AGX Orin (TensorRT), RTX 6000 Ada (PyTorch)}
+\end{axis}
+\end{tikzpicture}
+\caption{Matched-input service time at 576\,px, three fresh processes per model and platform. The Orin runs YOLO26n in \OrinYoloMs\,ms, within a 30\,Hz frame period; the heavier families need 2--4$\times$ longer, which motivates resolution control on the edge device.}
+\label{fig:platform}
+\end{figure}
+
+\begin{table}[t]
+\caption{Matched-input deployment cost at 576\,px (mean over three fresh processes). Energy scopes differ between platforms.}
+\label{tab:platform}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Jetson AGX Orin} & \multicolumn{2}{c}{RTX 6000 Ada} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Model & ms & J/frame$^{a}$ & ms & J/frame$^{b}$ \\
+\midrule
+YOLO26n & \OrinYoloMs & \OrinYoloJ & \WsYoloMs & \WsYoloJ \\
+Faster R-CNN & \OrinFrcnnMs & \OrinFrcnnJ & \WsFrcnnMs & \WsFrcnnJ \\
+RetinaNet & \OrinRetinaMs & \OrinRetinaJ & \WsRetinaMs & \WsRetinaJ \\
+\bottomrule
+\multicolumn{5}{@{}l}{\scriptsize $^{a}$Named host power rails, shared services included. $^{b}$NVML GPU device energy.}
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:platform} lists the corresponding energy. On the Orin, YOLO26n needs \OrinYoloJ\,J per frame, about $5.8{\times}$ less than Faster R-CNN, so family choice matters more for edge energy than any resolution setting.
+
+\subsection{RQ5: GPU contention slows heavy models, and budgets must cover the whole pipeline}
+
+Fig.~\ref{fig:contention} shows the contention study (\ContentionCases{} runs). Two busy CPU processes left service time essentially unchanged for all three families. A competing GPU workload slowed Faster R-CNN by \CtFrcnnGpuSlow\% and RetinaNet by \CtRetinaGpuSlow\%, but YOLO26n by only \CtYoloGpuSlow\%. GPU sharing, not CPU load, is therefore the interference a deployed controller must sense, and compact models are the most robust to it.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[barstyle, bar width=8pt, ylabel={Mean service (ms)}, ymax=82,
+  every node near coord/.append style={/pgf/number format/precision=0},
+  xticklabels={YOLO26n,Faster R-CNN,RetinaNet}]
+\addplot[fill=steel, draw=none] table[x expr=\coordindex, y=quiet] {generated/contention.dat};
+\addplot[fill=teal, draw=none] table[x expr=\coordindex, y=cpu] {generated/contention.dat};
+\addplot[fill=rust, draw=none] table[x expr=\coordindex, y=gpu] {generated/contention.dat};
+\legend{Quiet, CPU load, GPU load}
+\end{axis}
+\end{tikzpicture}
+\caption{Service time during the contention window (middle third of 841 M3FD validation pairs, fixed 576\,px, three fresh processes per condition). GPU load slows the two heavier families by \CtFrcnnGpuSlow--\CtRetinaGpuSlow\%; CPU load has no measurable effect.}
+\label{fig:contention}
+\end{figure}
+
+The same study exposes a design rule (Table~\ref{tab:contention}). Service including image decoding was \CtQuietMin--\CtQuietMax\,ms even without load, so the frozen 25\,ms budget was exceeded on every frame. Facing an infeasible budget, the guarded controller correctly fell back to its smallest resolution, which cost \CtYoloAPDrop--\CtRetinaAPDrop{} AP points while saving at most a few milliseconds, because decoding and fixed overheads dominate. A budget-aware controller needs a feasible budget and a cost model of the full pipeline, not only of inference.
+
+\begin{table}[t]
+\caption{Contention window: AP and service of fixed 576\,px vs.\ guarded under a frozen 25\,ms budget (M3FD validation, middle third)}
+\label{tab:contention}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrcc@{}}
+\toprule
+ & \multicolumn{3}{c}{AP (\%)} & \multicolumn{2}{c}{Service fixed / guarded (ms)} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-6}
+Model & Fixed & Guarded & $\Delta$ & Quiet & GPU load \\
+\midrule
+\inputrows{generated/table_contention.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Own camera.} Finally, we replayed \ReplayPairs{} timestamp-paired frames from a ten-minute recording of our own RGB--thermal camera on the Jetson in \ReplayTrials{} fresh-process trials (Fig.~\ref{fig:camera}). Offline service was \CamYoloMs, \CamRetinaMs{} and \CamFrcnnMs\,ms for YOLO26n, RetinaNet and Faster R-CNN, at \CamYoloJ, \CamRetinaJ{} and \CamFrcnnJ\,J of host-rail energy per frame. Wall-clock replays of YOLO26n at the recorded arrival times skipped \CamRealtimeSkipped{} arrivals, with \CamRealtimeMs\,ms mean service. The full pipeline therefore runs live on our sensor at the recorded rate.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[barstyle, bar width=11pt, ylabel={Service (ms)}, ymax=140,
+  xticklabels={YOLO26n,RetinaNet,Faster R-CNN}]
+\addplot[fill=amber, draw=none] table[x expr=\coordindex, y=service] {generated/camera.dat};
+\addplot[fill=slate, draw=none] table[x expr=\coordindex, y=p95] {generated/camera.dat};
+\legend{Mean, Mean run p95}
+\end{axis}
+\end{tikzpicture}
+\caption{Jetson replay of our own ten-minute RGB--thermal recording (\ReplayPairs{} pairs, three fresh processes per family, 576\,px). YOLO26n serves frames in \CamYoloMs\,ms on average, and mean run p95 stays within 12--26\% of the mean for all families. The scene is unannotated, so this measures timing and energy only.}
+\label{fig:camera}
+\end{figure}
+
+% ===========================================================================
+\section{Discussion}
+
+\textbf{Adaptation pays off in cost, especially for heavy models.} On the edge GPU, the guarded controller delivered consistent savings in service time, energy and dropped frames for all three families. The gains were largest for RetinaNet, the model under the most pressure, where accuracy was unchanged. Resolution control is therefore most valuable exactly where a deployment is struggling to keep up.
+
+\textbf{Accuracy is set by detector reliability, not by the controller.} Every adaptive policy in this study reacts to the detector's own outputs. When those outputs are unreliable---frozen models on a new sensor, or tiny pedestrians with about 1\% recall---the controller receives too little signal to steer toward the right resolution, and a well-chosen fixed setting is the stronger accuracy baseline. The practical rule is to validate detector reliability on the target data first, then add adaptation.
+
+\textbf{Budgets must be feasible and cover the full pipeline.} The contention study shows that a controller faithfully obeying an infeasible budget sacrifices accuracy for negligible savings. Budgets should be set from measured end-to-end costs, including decoding and transfer, and controllers should detect infeasibility rather than silently degrade.
+
+\textbf{Sense GPU contention.} CPU load had no measurable effect on the GPU detectors, while GPU sharing slowed the heavier models by about a third. Contention signals for an edge controller should come from the GPU.
+
+\textbf{Negative results are informative.} Weak transfer and the failure of higher resolution to rescue tiny objects are not artifacts of the pipeline: scores reproduce exactly, inputs are hash-verified and plans were frozen before inference. They define the operating region in which adaptive resolution is useful and point to the next experiments.
+
+% ===========================================================================
+\subsection*{Lessons for practitioners}
+\begin{enumerate}
+  \item Profile the end-to-end pipeline (decode, transfer, inference, post-processing) on the target device before choosing a budget.
+  \item Sweep fixed resolutions once per detector and platform; the best fixed setting is a strong, cheap baseline and differs by family.
+  \item Add a cost-reactive controller where the model struggles to keep up; this is where energy and drop savings are largest.
+  \item Measure detector recall on the target data before trusting detection feedback as a control signal.
+  \item Monitor GPU sharing, which dominated the interference we measured, rather than CPU load.
+\end{enumerate}
+
+\section{Limitations and Threats to Validity}
+
+\textbf{Internal validity.} Plans, checkpoints, thresholds and budgets were frozen before inference; every case records input, code and checkpoint hashes; and RGBT-Tiny scores reproduce exactly from saved predictions. Each long KAIST case ran once, so per-case timing noise is not averaged out, although timing studies elsewhere use three fresh processes.
+
+\textbf{External validity.} KAIST provides six full test sequences, so bootstrap intervals are wide and per-sequence effects matter. All transfer experiments use frozen source models; accuracy after target adaptation may change which policy is best. We evaluate two physical platforms, and the backends differ between them. Energy on the Orin integrates shared host rails, while workstation energy is GPU-only; we report them separately. The camera study covers one indoor scene without labels, and separate day and night recordings are not natural lighting transitions. ApproxDet and Chanakya were verified for compatibility only: ApproxDet's graph and scheduler run in an isolated environment but its original case data could not be retrieved, and Chanakya was exercised through its policy interface on synthetic states. Our local policies are transparent baselines rather than reproductions. The RGBT-Tiny holdout is deliberately sealed until the final configuration is frozen, so RGBT-Tiny results here are development results.
+
+\textbf{Construct validity.} Causal streaming AP penalizes stale output, which is the right construct for real-time use but is not comparable to offline benchmark AP. Energy per completed inference can reward skipping frames, which is why we also report energy per source arrival and drops.
+
+\textbf{Broader impact.} Lower energy per inference extends battery life for search-and-rescue, wildlife and driver-assistance platforms that use thermal sensing. The same sensing can be used for surveillance; our own recording shows an indoor lab without people, and we link the public datasets under their original licenses rather than redistributing them.
+
+% ===========================================================================
+\section{Future Work}
+
+Three extensions follow directly. First, a reliability-aware controller that probes a higher resolution periodically or after sustained empty feedback, with explicit no-probe and random controls; a prototype is implemented and under validation. Second, detector refinement for tiny objects, including a stride-4 (P2) detection head, followed by a single confirmatory evaluation on the sealed holdout. Third, broader deployment evidence: multiple camera sessions with people, varied distance and lighting, human-verified labels, synchronized acquisition, and an external power meter.
+
+% ===========================================================================
+\section{Conclusion}
+
+We built and deployed an RGB--thermal early-fusion detection system with run-time resolution control across three detector families on an edge GPU, and evaluated it at scale on three datasets, two platforms and real resource contention. Adaptive resolution delivered measurable savings in service time, energy and dropped frames on the Jetson, with the largest benefit for the heaviest models, while a well-chosen fixed resolution remained the accuracy reference. The study turns these results into design rules: make detector feedback reliable on the target data, set feasible end-to-end budgets, and sense GPU contention. More broadly, the released system and its one-command reproduction offer a practical testbed for energy-aware multimodal perception on embedded platforms, where lower energy per inference translates directly into longer missions and smaller power budgets.
+
+% ===========================================================================
+\section*{Artifact Availability}
+
+Code, configuration, result tables, figures and reproduction scripts: \url{https://github.com/JWhizard/Dynamic-Resolution-Control-for-Early-Fusion}. Running \texttt{python run.py} rebuilds every table and figure in this paper from the saved study summaries and checks the quoted numbers; \texttt{data/README.md} links the datasets and the raw experiment artifacts (\todo{raw-artifact archive link}). Presentation slides: \todo{slides link}. Video presentation: \todo{YouTube link}.
+
+\section*{Acknowledgment}
+
+OpenAI Codex and Anthropic Claude were used as coding assistants for writing and refactoring experiment, evaluation and plotting code, running and monitoring experiment queues, and drafting documentation. Every reported number comes from logged measurements on the project hardware.
+
+\bibliographystyle{IEEEtran}
+\bibliography{../references}
+
+\end{document}

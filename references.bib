@@ -1,0 +1,99 @@
+% References for "Dynamic Resolution Control for RGB-Thermal Detection".
+% Datasets, detectors, adaptive-inference baselines, and tools used in the project.
+
+% ---------- Datasets ----------
+@inproceedings{liu2022m3fd,
+  title     = {Target-aware Dual Adversarial Learning and a Multi-scenario Multi-Modality Benchmark to Fuse Infrared and Visible for Object Detection},
+  author    = {Liu, Jinyuan and Fan, Xin and Huang, Zhanbo and Wu, Guanyao and Liu, Risheng and Zhong, Wei and Luo, Zhongxuan},
+  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  year      = {2022},
+  note      = {{M3FD} dataset. arXiv:2203.16220. Code and data: https://github.com/JinyuanLiu-CV/TarDAL}
+}
+
+@inproceedings{hwang2015kaist,
+  title     = {Multispectral Pedestrian Detection: Benchmark Dataset and Baselines},
+  author    = {Hwang, Soonmin and Park, Jaesik and Kim, Namil and Choi, Yukyung and Kweon, In So},
+  booktitle = {Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)},
+  year      = {2015},
+  note      = {{KAIST} dataset, {CC BY-NC-SA} 4.0. https://github.com/SoonminHwang/rgbt-ped-detection}
+}
+
+@article{ying2024rgbttiny,
+  title   = {Visible-Thermal Tiny Object Detection: A Benchmark Dataset and Baselines},
+  author  = {Ying, Xinyi and Xiao, Chao and Li, Ruojing and He, Xu and Li, Boyang and Cao, Xu and Li, Zhaoxu and Wang, Yingqian and Hu, Mingyuan and Xu, Qingyu and Lin, Zaiping and Li, Miao and Zhou, Shilin and An, Wei and Sheng, Weidong and Liu, Li},
+  journal = {arXiv preprint arXiv:2406.14482},
+  year    = {2024},
+  note    = {{RGBT-Tiny} dataset. https://github.com/XinyiYing/RGBT-Tiny}
+}
+
+@inproceedings{lin2014coco,
+  title     = {Microsoft {COCO}: Common Objects in Context},
+  author    = {Lin, Tsung-Yi and Maire, Michael and Belongie, Serge and Hays, James and Perona, Pietro and Ramanan, Deva and Doll{\'a}r, Piotr and Zitnick, C. Lawrence},
+  booktitle = {European Conference on Computer Vision (ECCV)},
+  year      = {2014},
+  note      = {{COCO} evaluation protocol ({AP}, {AP-small}) via pycocotools}
+}
+
+% ---------- Detectors ----------
+@article{jocher2026yolo26,
+  title   = {Ultralytics {YOLO26}: Unified Real-Time End-to-End Vision Models},
+  author  = {Jocher, Glenn and Qiu, Jing and Liu, Mengyu and Lyu, Shuai and Akyon, Fatih Cagatay and Kalfaoglu, Muhammet Esat},
+  journal = {arXiv preprint arXiv:2606.03748},
+  year    = {2026}
+}
+
+@inproceedings{ren2015fasterrcnn,
+  title     = {Faster {R-CNN}: Towards Real-Time Object Detection with Region Proposal Networks},
+  author    = {Ren, Shaoqing and He, Kaiming and Girshick, Ross and Sun, Jian},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  volume    = {28},
+  year      = {2015}
+}
+
+@inproceedings{lin2017retinanet,
+  title     = {Focal Loss for Dense Object Detection},
+  author    = {Lin, Tsung-Yi and Goyal, Priya and Girshick, Ross and He, Kaiming and Doll{\'a}r, Piotr},
+  booktitle = {Proceedings of the IEEE International Conference on Computer Vision (ICCV)},
+  year      = {2017}
+}
+
+% ---------- Adaptive inference ----------
+@inproceedings{chin2019adascale,
+  title     = {{AdaScale}: Towards Real-time Video Object Detection Using Adaptive Scaling},
+  author    = {Chin, Ting-Wu and Ding, Ruizhou and Marculescu, Diana},
+  booktitle = {Proceedings of Machine Learning and Systems (MLSys)},
+  volume    = {1},
+  year      = {2019}
+}
+
+@inproceedings{xu2020approxdet,
+  title     = {{ApproxDet}: Content and Contention-Aware Approximate Object Detection for Mobiles},
+  author    = {Xu, Ran and Zhang, Chen-lin and Wang, Pengcheng and Lee, Jayoung and Mitra, Subrata and Chaterji, Somali and Li, Yin and Bagchi, Saurabh},
+  booktitle = {Proceedings of the 18th ACM Conference on Embedded Networked Sensor Systems (SenSys)},
+  year      = {2020},
+  note      = {arXiv:2010.10754}
+}
+
+@inproceedings{ghosh2023chanakya,
+  title     = {Chanakya: Learning Runtime Decisions for Adaptive Real-Time Perception},
+  author    = {Ghosh, Anurag and Balloli, Vaibhav and Nambi, Akshay and Singh, Aditya and Ganu, Tanuja},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  volume    = {36},
+  year      = {2023}
+}
+
+% ---------- Tools ----------
+@misc{nvidia_tensorrt,
+  title        = {{NVIDIA TensorRT}},
+  author       = {{NVIDIA Corporation}},
+  howpublished = {\url{https://developer.nvidia.com/tensorrt}},
+  note         = {Version 10.3 used for {Jetson AGX Orin} deployment}
+}
+
+@inproceedings{paszke2019pytorch,
+  title     = {{PyTorch}: An Imperative Style, High-Performance Deep Learning Library},
+  author    = {Paszke, Adam and Gross, Sam and Massa, Francisco and Lerer, Adam and Bradbury, James and Chanan, Gregory and Killeen, Trevor and Lin, Zeming and Gimelshein, Natalia and Antiga, Luca and Desmaison, Alban and K{\"o}pf, Andreas and Yang, Edward and DeVito, Zachary and Raison, Martin and Tejani, Alykhan and Chilamkurthy, Sasank and Steiner, Benoit and Fang, Lu and Bai, Junjie and Chintala, Soumith},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  volume    = {32},
+  year      = {2019}
+}

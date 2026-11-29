@@ -1,0 +1,5 @@
+model,mode,repetitions,mean_service_ms,mean_run_p95_ms,processed,skipped,host_rail_J_per_frame
+fasterrcnn,offline,3,108.308,121.244,3144,0,3.6582
+retinanet,offline,3,76.477,86.319,3144,0,2.5904
+yolo26n_ms,offline,3,34.278,43.267,3144,0,0.6753
+yolo26n_ms,realtime,3,43.223,54.42,3144,0,10.1738

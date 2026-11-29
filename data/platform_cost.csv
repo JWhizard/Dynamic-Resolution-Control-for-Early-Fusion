@@ -1,0 +1,7 @@
+platform,model,backend,runs,mean_service_ms,mean_run_p95_ms,J_per_frame,energy_scope
+orin,fasterrcnn,tensorrt,3,95.645,115.643,2.9423,Orin named-rail host sum; shared services included
+orin,retinanet,tensorrt,3,58.146,75.544,2.0094,Orin named-rail host sum; shared services included
+orin,yolo26n_ms,tensorrt,3,26.194,30.19,0.5109,Orin named-rail host sum; shared services included
+workstation,fasterrcnn,pytorch,3,8.89,9.648,2.3117,GPU device NVML total-energy delta
+workstation,retinanet,pytorch,3,14.644,15.388,3.8964,GPU device NVML total-energy delta
+workstation,yolo26n_ms,pytorch,3,4.187,5.525,0.4467,GPU device NVML total-energy delta

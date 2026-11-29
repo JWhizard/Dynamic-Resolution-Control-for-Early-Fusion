@@ -47,6 +47,8 @@ CURRENT WORK — RGBT-TINY AND M3FD
     Report: results/processed/rgbt_detail_20261129/REPORT.md.
 [~] Complete bounded stock/P2 detector-refinement comparisons on train/validation.
     Two seed42 arms, each capped at 12 epochs or 45 minutes, followed by exact scoring.
+    20:41 UTC recovery: stock checkpoint verified/reused after completion-report error;
+    src_v4 resumes exact scoring and P2, with original failure evidence retained.
 [x] Enable 20-minute live queue checks and authorized automatic research continuation.
     Local systemd timer checks at :00/:20/:40 while the Jetson stays on/connected.
     Follow-up reviews/freezes the setup before a separate one-time holdout block;
@@ -69,14 +71,73 @@ CURRENT WORK — MATCHED DEPLOYMENT COSTS
     do not claim a cross-platform energy ratio from these sources.
 
 REPORT AND PRESENTATION
+Course requirements: instructions/ (instructions_project_rubric.md, instructions_final_submission.md,
+instructions_final_report.md, instructions_project_readme_template.md,
+instructions_project_proposals_and_presentations.md). Final milestone P2 = 60 points:
+rigor 20, analysis 15, limitations 5, report quality 10, presentation/demo 10; bonus up to +10.
+No page limit is stated in these files. The rubric file is titled CSCE 585 Fall 2025.
 [x] Update review report/slides with M3FD, three-family deployment, KAIST analysis
     and completed RGBT-Tiny results; export readable PDF/Word versions.
     Dated review drafts: docs/deliverables/*REVIEW_20261123*.
+[x] Build final presentation deck (23 slides, speaker notes) including the contention
+    study and camera replay results.
+    docs/deliverables/EMCH585_FINAL_PRESENTATION_20261129.pptx (+ .pdf).
 [~] Review claims, figures, references and final instructor-required formatting.
     Claim audit and readable five-page conference research draft prepared November 29.
     Draft: docs/deliverables/CONFERENCE_PAPER_DRAFT_20261129.pdf.
     Final results, venue/authorship and instructor formatting remain pending.
-[ ] Submit final report/paper and presentation after requirements are confirmed.
+
+Ask the instructor
+[ ] Get the "provided template" for the final report PDF; it is not in instructions/.
+[ ] Confirm the report page limit (none given in instructions/).
+[ ] Confirm the rubric is current: the file says CSCE 585 Fall 2025.
+[ ] Confirm the final presentation date (Week 15; announced in class) and the video deadline.
+
+Final report (report quality 10 pts; analysis 15 pts)
+[~] Final report written as an 8-page IEEE conference paper (LaTeX, TikZ/pgfplots): paper/main.tex,
+    PDF at docs/deliverables/EMCH585_IEEE_PAPER.pdf. Still needed: confirm the course template matches
+    IEEE format, and replace the red placeholders (authors, slides link, YouTube link, raw-data link).
+[x] Add the completed contention (54 runs) and camera replay (12 trials) results to the draft
+    (done Nov 29 in CONFERENCE_PAPER_DRAFT_20261129.md/.pdf; the .docx export is now out of date).
+[x] Add captioned figures with legends and interpretation (IEEE paper: 14 figures, 5 tables, all
+    generated from data/ by src/reproduce/paper_data.py).
+[x] Add a Conclusion section (IEEE paper; plus broader impact and lessons for practitioners).
+[x] Replace inline links with a formal reference list (IEEE paper uses references.bib); cite M3FD, KAIST, RGBT-Tiny, YOLO,
+    Faster R-CNN, RetinaNet, TensorRT, ApproxDet, Chanakya and AdaScale.
+[~] Replace local-path "Evidence" links (IEEE paper links the GitHub repo; slides/video/raw-data links are red placeholders) with links to the GitHub repo, hosted slides,
+    YouTube video and hosted data/logs.
+[x] Add an acknowledgment that Codex and Claude assisted with coding (README and paper draft).
+[x] Final pass: consistent terminology, figure/table numbering, and a motivation → method
+    → results → discussion → conclusion structure.
+
+Presentation and video (10 pts)
+[ ] Trim the deck to about 12–15 main slides for a 10–12 minute talk; move the rest to backup slides.
+[ ] Add the repository link or a QR code to the final slide; add the presenter name to the title slide.
+[ ] Host the slides PDF on GitHub, SlideShare or SpeakerDeck.
+[ ] Record a 5-minute video presentation; publish it on YouTube as Unlisted or Public.
+[ ] Rehearse with a timer.
+
+GitHub repository (README template and submission checklist)
+[x] Add run.py at the repository root: rebuilds data/ tables, checks 18 headline numbers,
+    plots figures; `run.py study NAME` launches the full pipelines.
+[x] Add result.py at the repository root: writes 8 figures to data/figures/.
+[x] Add data/ (8 small result tables + figures + README with dataset links) and src/reproduce/.
+[ ] Switch to uv: commit pyproject.toml and uv.lock (currently pip requirements files).
+[x] Add references.bib (12 entries; authors/venues checked online). The paper draft still
+    needs a formal reference list built from it.
+[ ] Rewrite the README to the template: group info, abstract, problem/motivation/challenges
+    (at most 3 bullets each), contribution tags, dependencies, directory structure,
+    how to run, demo. The current README opening describes the early YOLO-only
+    320/480/640 scope.
+[ ] Put the YouTube video link in the README.
+[~] Host or link the datasets, metadata, experiment logs and raw artifacts. Dataset source links
+    are in data/README.md; the ~37 GB raw-artifact archive still needs an upload and its link. They are
+    currently on local drives (/media/imsel/4TBSSD, workstation /mnt/12TB_Drive).
+[ ] Verify that someone outside the project can reproduce at least one principal result from the README.
+
+Submission
+[ ] Submit the single PDF report with links to the repo, slides, video and data.
+    No late work is accepted.
 [ ] Incorporate camera results only after actual acquisition and verified labeling.
 
 REMAINING RESEARCH IMPLEMENTATION
@@ -87,7 +148,7 @@ REMAINING RESEARCH IMPLEMENTATION
     Chanakya policy API passes a synthetic-state CPU check; trained policy assets,
     original cases, full comparable integration and hardware reprofiling remain open.
     These are compatibility checks, not full published-system reproductions.
-[~] Complete actual CPU/GPU contention tests across all three detector families.
+[x] Complete actual CPU/GPU contention tests across all three detector families.
     54 M3FD validation cases: two local controls x three conditions x three fresh
     processes x three families. KAIST thread-count traces remain a separate study.
 [ ] Independent weather/location coverage and natural environment transitions.
@@ -113,6 +174,7 @@ REQUIRES USER INPUT OR PHYSICAL EQUIPMENT
     Existing calibration is applied; registration and synchronization flags stay false.
 [ ] Human-check selected camera segment labels if accuracy is required.
     Twenty review pairs and empty annotation/landmark templates are ready locally.
+    Procedure: docs/CAMERA_CAPTURE_REVIEW_20261129.md; physical review remains open.
 [ ] Cross-check onboard power with an external meter if one is available.
 
 INTERPRETATION

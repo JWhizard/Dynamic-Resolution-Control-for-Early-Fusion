@@ -1,0 +1,4 @@
+model,test_pairs,input_px,AP_pct,AP50_pct,AP_small_pct
+yolo26n_ms,419,576,41.212302,63.583955,14.580221
+fasterrcnn,419,576,40.164484,65.181055,18.3781
+retinanet,419,576,30.37044,49.020374,4.061369

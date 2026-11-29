@@ -1,0 +1,9 @@
+# LaTeX build intermediates
+*.aux
+*.log
+*.blg
+*.bbl
+*.fls
+*.fdb_latexmk
+*.out
+build.out

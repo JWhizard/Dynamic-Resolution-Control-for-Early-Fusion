@@ -1,0 +1,134 @@
+[
+  {
+    "model": "fasterrcnn",
+    "policy": "fixed:576",
+    "condition": "cpu",
+    "paired_p95_delta_mean_ms": 0.16666402419408163,
+    "paired_p95_delta_range_ms": [
+      -0.040470343083143234,
+      0.3945654258131981
+    ],
+    "paired_AP_delta_mean_pp": 0.0
+  },
+  {
+    "model": "fasterrcnn",
+    "policy": "fixed:576",
+    "condition": "gpu",
+    "paired_p95_delta_mean_ms": 16.5970239477853,
+    "paired_p95_delta_range_ms": [
+      16.415131371468306,
+      16.862373799085617
+    ],
+    "paired_AP_delta_mean_pp": 0.0
+  },
+  {
+    "model": "fasterrcnn",
+    "policy": "guarded",
+    "condition": "cpu",
+    "paired_p95_delta_mean_ms": 0.08416636846959591,
+    "paired_p95_delta_range_ms": [
+      -0.16910559497773647,
+      0.24448037147521973
+    ],
+    "paired_AP_delta_mean_pp": 0.0
+  },
+  {
+    "model": "fasterrcnn",
+    "policy": "guarded",
+    "condition": "gpu",
+    "paired_p95_delta_mean_ms": 15.269952469194928,
+    "paired_p95_delta_range_ms": [
+      15.003860648721457,
+      15.657228091731668
+    ],
+    "paired_AP_delta_mean_pp": 0.0
+  },
+  {
+    "model": "retinanet",
+    "policy": "fixed:576",
+    "condition": "cpu",
+    "paired_p95_delta_mean_ms": -0.027916658048828442,
+    "paired_p95_delta_range_ms": [
+      -0.45434487983584404,
+      0.19335364922881126
+    ],
+    "paired_AP_delta_mean_pp": 0.0
+  },
+  {
+    "model": "retinanet",
+    "policy": "fixed:576",
+    "condition": "gpu",
+    "paired_p95_delta_mean_ms": 18.684915266931057,
+    "paired_p95_delta_range_ms": [
+      18.484731996431947,
+      18.874196568503976
+    ],
+    "paired_AP_delta_mean_pp": 0.0
+  },
+  {
+    "model": "retinanet",
+    "policy": "guarded",
+    "condition": "cpu",
+    "paired_p95_delta_mean_ms": 0.09589674882590771,
+    "paired_p95_delta_range_ms": [
+      -0.2230755053460598,
+      0.4224255681037903
+    ],
+    "paired_AP_delta_mean_pp": 0.0
+  },
+  {
+    "model": "retinanet",
+    "policy": "guarded",
+    "condition": "gpu",
+    "paired_p95_delta_mean_ms": 19.15830586416026,
+    "paired_p95_delta_range_ms": [
+      18.991126073524356,
+      19.42506395280361
+    ],
+    "paired_AP_delta_mean_pp": 0.0
+  },
+  {
+    "model": "yolo26n_ms",
+    "policy": "fixed:576",
+    "condition": "cpu",
+    "paired_p95_delta_mean_ms": 0.18675434403121471,
+    "paired_p95_delta_range_ms": [
+      -0.26582120917737484,
+      0.7949644699692726
+    ],
+    "paired_AP_delta_mean_pp": 0.0
+  },
+  {
+    "model": "yolo26n_ms",
+    "policy": "fixed:576",
+    "condition": "gpu",
+    "paired_p95_delta_mean_ms": 3.9608316496014595,
+    "paired_p95_delta_range_ms": [
+      3.303295373916626,
+      4.473601607605815
+    ],
+    "paired_AP_delta_mean_pp": 0.0
+  },
+  {
+    "model": "yolo26n_ms",
+    "policy": "guarded",
+    "condition": "cpu",
+    "paired_p95_delta_mean_ms": -0.08034498120347659,
+    "paired_p95_delta_range_ms": [
+      -0.21723839454352856,
+      0.045783258974552155
+    ],
+    "paired_AP_delta_mean_pp": 0.0
+  },
+  {
+    "model": "yolo26n_ms",
+    "policy": "guarded",
+    "condition": "gpu",
+    "paired_p95_delta_mean_ms": 2.93688738408188,
+    "paired_p95_delta_range_ms": [
+      2.7853914070874453,
+      3.2094350084662437
+    ],
+    "paired_AP_delta_mean_pp": 0.0
+  }
+]

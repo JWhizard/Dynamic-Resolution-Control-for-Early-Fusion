@@ -1,0 +1,4 @@
+model quiet cpu gpu
+YOLO26n 45.273 45.455 48.595
+Faster-R-CNN 49.692 49.696 63.374
+RetinaNet 51.06 51.206 67.963

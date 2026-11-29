@@ -5,10 +5,45 @@ input resolution of 320, 480 or 640 px. A cheap Scene Analyzer and a depth-3 dec
 controller choose that resolution. The project measures accuracy, latency and energy against fixed
 resolutions, a matched random control and a per-image oracle. See [`PROPOSAL.md`](PROPOSAL.md).
 
+## Quick start: reproduce the results tables and figures
+
+Needs only Python 3.10+, NumPy and Matplotlib. No datasets or GPU are required.
+
+```bash
+python run.py        # rebuild data/*.csv from results/processed/, check 18 headline numbers, plot figures
+python result.py     # plot the accuracy, latency and energy figures into data/figures/
+python run.py studies                      # list the full experiment pipelines
+python run.py study rgbt-transfer -- ARGS  # run one full pipeline (needs datasets/hardware)
+```
+
+The IEEE-format paper is in [`paper/`](paper/). Every number and plot in it comes from
+`paper/generated/`, which `python run.py` writes from `data/`. To rebuild the PDF:
+
+```bash
+python run.py paper && cd paper && latexmk -pdf main.tex   # needs pdflatex, TikZ, pgfplots
+```
+
+Result tables and figures are in [`data/`](data/). The datasets and the ~37 GB of raw
+experiment artifacts are linked from [`data/README.md`](data/README.md). References are in
+[`references.bib`](references.bib).
+
+## AI assistance
+
+OpenAI Codex and Anthropic Claude were used as coding assistants in this project: writing and
+refactoring experiment, evaluation and plotting code, running and monitoring experiment queues,
+and drafting documentation. Every reported number comes from logged measurements on the project
+hardware (Jetson AGX Orin and the RTX 6000 Ada workstation), traceable through the hashes and
+reports in `results/processed/`.
+
 ## Layout
 
 | Path | What it is |
 |---|---|
+| `run.py`, `result.py` | Project entry point (rebuild tables, check headline numbers, run studies) and figure plotting |
+| `src/reproduce/` | Code behind `run.py`/`result.py`: table export, headline-number checks, plots |
+| `data/` | Small result tables and figures; links to datasets and raw artifacts |
+| `experiments/` | Full study pipelines: training, KAIST video, RGBT-Tiny, Jetson TensorRT, contention, camera replay |
+| `results/processed/` | Per-study summaries with a `REPORT.md` each |
 | `prepare_m3fd_fourchannel.py` | 4-channel TIFFs + **sequence-grouped** 70/20/10 split (`splits/`) |
 | `fusion/stem.py`, `fusion/trainer.py` | COCO stem inflation to B,G,R,IR; Ultralytics trainer with colour aug on 4-ch input and discrete {320,480,640} multi-scale |
 | `train_early_fusion.py`, `configs/*.yaml` | One entry point per configuration (B0, B1, B2, specialists, MS) |
