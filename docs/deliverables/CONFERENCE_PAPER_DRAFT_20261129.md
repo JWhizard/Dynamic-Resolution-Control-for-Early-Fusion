@@ -1,8 +1,8 @@
 # Failure Modes of Resolution Control for RGB Thermal Object Detection
 
 Research draft, November 29, 2026. Venue, authorship, submission format and final
-experimental claims remain to be confirmed. New controller results and fresh
-holdout evaluation are pending.
+experimental claims remain to be confirmed. The frozen six-case fresh holdout
+evaluation and integrity review are complete; this remains an unsubmitted draft.
 
 ## Abstract
 
@@ -18,8 +18,10 @@ groups, and increasing input resolution does not consistently improve accuracy.
 The existing adaptive controls show no clear advantage over the strongest fixed
 reference in this workload. These results motivate a study of failure detection
 and budget-aware probing, evaluated against fixed policies and transparent cost
-accounting. Current findings are developmental; a reserved group-disjoint holdout
-will support confirmation after the method and protocol are frozen.
+accounting. The frozen six-case evaluation on 4,294 fresh holdout pairs changes AP by -1.314
+percentage points and mean service by +30.81% for the validation-selected probe
+candidate relative to fixed640. Single-seed training, ten conservative groups and
+single-run timing limit generalization.
 
 ## Introduction
 
@@ -39,8 +41,8 @@ native-coordinate scoring, causal streaming alignment where arrival times exist,
 and explicit separation of profiling, service and energy scopes.
 
 The evidence currently supports an empirical study of these dependencies. A
-novel-controller contribution requires the additional validation, ablations and
-untouched-data evaluation now planned; novelty and superiority are not assumed.
+novel-controller contribution is not established by the completed validation,
+ablations and fresh holdout block; novelty and general superiority are not assumed.
 
 ## Related work
 
@@ -165,14 +167,45 @@ It checks measured cost estimates against a budget, records unserved probes and
 resets state at sequence boundaries. Probes replace the normal inference action
 for that frame; their inference and feature costs remain in service time.
 Tests verify periodic behavior, empty-feedback recovery attempts, budget
-infeasibility and the no-probing ablation. Effectiveness remains unmeasured.
+infeasibility and the no-probing ablation. Development and frozen holdout outcomes
+are reported below; probe requests alone do not establish missed-target recovery.
 
-The queued detector study compares a stock continuation and a stride-four P2
-candidate from the same seven-class checkpoint, each capped at 12 epochs or
-45 minutes. A subsequent development-only study selects the detector by fixed640
-validation AP and compares three probe intervals, fixed alternatives, a
-no-probing ablation and random actions matching the selected validation action
-mix. Distribution matching does not guarantee measured cost matching.
+### Bounded detector refinement
+
+| Checkpoint | AP % | AP-small % | Pedestrian recall % | Mean ms | p95 ms | NVML GPU J/frame |
+|---|---:|---:|---:|---:|---:|---:|
+| original | 15.511 | 16.569 | 1.046 | 9.04 | 10.06 | 0.873 |
+| stock | 15.286 | 16.306 | 0.939 | 9.30 | 10.13 | 0.825 |
+| p2 | 6.458 | 6.818 | 0.909 | 10.37 | 11.23 | 1.131 |
+
+The original model wins the frozen fixed640 validation-AP rule. Stock continuation
+and stride-four P2 both lower overall AP. These are exploratory seed42 arms, each
+capped at 12 epochs or 45 minutes; this is not architecture-only causal evidence.
+Original costs come from controller development; refinement costs are separate
+exact-scoring runs. All three use the same validation inputs and native scorer.
+
+### Probing development controls
+
+| Policy | Seven-class AP % | Pedestrian AP % | Pedestrian recall % | Mean service ms | p95 ms | GPU J/frame | Unserved probes |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| fixed:480 | 10.088 | 0.124 | 0.137 | 8.99 | 9.91 | 0.844 | 0 |
+| fixed:640 | 15.511 | 0.372 | 1.046 | 9.04 | 10.06 | 0.873 | 0 |
+| fixed:960 | 12.020 | 0.644 | 2.620 | 9.05 | 10.27 | 1.055 | 0 |
+| no-probe | 15.145 | 0.372 | 1.046 | 11.05 | 11.96 | 1.049 | 0 |
+| probe:16 | 16.259 | 0.377 | 1.193 | 11.25 | 12.10 | 1.136 | 0 |
+| probe:4 | 12.019 | 0.436 | 1.036 | 10.81 | 11.76 | 1.044 | 0 |
+| probe:8 | 14.960 | 0.415 | 1.281 | 11.16 | 12.17 | 1.106 | 0 |
+| validation-mix-random | 11.854 | 0.562 | 1.867 | 9.63 | 10.63 | 1.013 | 0 |
+
+The frozen rule selects probe period 16 using validation AP among p95≤25 ms
+cases, breaking ties by mean service. Development AP rises 0.748 points relative
+to fixed640, while mean service rises 24.42%. No-probe and seeded random controls
+remain reported. Random probabilities match the validation-selected action mix;
+this is not measured cost matching. The existing online cost update can carry
+detail-action use beyond requested probe frames through its fallback/dwell
+behavior; requested-probe counts are not an action-frequency claim.
+
+### Actual resource contention
 
 A separate 54-case M3FD validation block measures actual CPU and GPU workloads
 across all three source detector families, with three fresh processes per
@@ -193,6 +226,40 @@ inference. GPU energy in this block includes the contender and is not isolated
 detector energy. The original 162-case KAIST block uses a 4→1→4
 preprocessing-thread trace, which is a different intervention.
 [Contention report](../../results/processed/contention_20261129/REPORT.md).
+
+## Frozen fresh holdout evaluation
+
+Six predeclared cases each evaluated all **4,294 pairs in ten capture groups**. Detector: **original**; probing candidate: **probe:16**. The strongest fixed reference **fixed:640** was selected on validation before holdout access. All comparisons use the same frozen checkpoint. No policy or setting was selected from holdout scores.
+
+| Policy | AP % | AP-small % | Pedestrian AP % | Pedestrian recall % | Mean ms | p95 ms | GPU J/frame |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| fixed:480 | 10.217 | 8.720 | 1.075 | 1.049 | 9.20 | 9.91 | 0.844 |
+| fixed:640 | 11.223 | 10.051 | 0.908 | 1.121 | 9.37 | 10.06 | 0.869 |
+| fixed:960 | 7.609 | 7.810 | 0.643 | 1.072 | 9.35 | 10.21 | 1.027 |
+| no-probe | 10.901 | 9.437 | 0.908 | 1.063 | 10.96 | 11.77 | 1.003 |
+| probe:16 | 9.909 | 8.726 | 0.874 | 1.135 | 12.26 | 13.26 | 1.087 |
+| validation-mix-random | 8.716 | 8.272 | 0.900 | 1.224 | 9.41 | 10.20 | 0.967 |
+
+The frozen probe candidate changes pooled seven-class AP by **-1.314 percentage points** and mean service by **+30.81%** relative to fixed:640. All seven per-class AP values and small-person recall remain in summary.json.
+
+### Paired capture-group uncertainty
+
+| Policy vs validation reference | Macro group AP delta pp [95% interval] | Mean service delta ms [95% interval] | Group p95 delta ms [95% interval] |
+|---|---:|---:|---:|
+| probe:16 | -1.599 [-2.632, -0.679] | +2.889 [+2.666, +3.111] | +3.243 [+3.036, +3.530] |
+| fixed:960 | -2.128 [-5.765, +1.982] | -0.043 [-0.185, +0.054] | +0.136 [+0.074, +0.204] |
+| no-probe | +0.022 [-0.707, +0.774] | +1.536 [+1.325, +1.763] | +1.596 [+1.489, +1.738] |
+| fixed:480 | -1.296 [-2.697, -0.010] | -0.214 [-0.414, -0.050] | -0.134 [-0.170, -0.091] |
+| validation-mix-random | -2.075 [-4.353, +0.184] | +0.073 [-0.047, +0.235] | +0.203 [+0.117, +0.292] |
+
+Intervals use 1,000 paired resamples of the same ten conservative capture groups with replacement (seed 20261129), treating groups as exchangeable units. Each group is equally weighted; within each group COCO AP averages only categories with ground truth. Thus macro group AP and its difference/interval are different estimands from pooled seven-class AP above. Intervals are descriptive group-mix sensitivity, without multiplicity correction; ten groups do not establish geographic/weather independence. Group p95 differences are means of group-specific p95 differences, not a CI for pooled p95. They omit training-seed and repeated-timing variability.
+
+Service includes decode, novelty, transfers, inference, synchronization and policy updates. Ten warmups/action use a training frame, with profiling wall cost separately recorded. NVML GPU-device energy excludes host/CPU power; no cross-platform energy ratio is supported. Single-run timing does not establish stable tails or streaming drops/age. Random seed42 action probabilities come from validation and are not guaranteed cost matching. Negative outcomes are retained; no further tuning follows these results.
+
+All output hashes, ordered input IDs, six complete summaries, finite predictions and frozen split hashes passed integrity checks. Raw evidence stays outside Git under `/media/imsel/4TBSSD/EMCH585_Artifacts/final_holdout_20261129/frozen`. The create-only final run and exclusive launcher/evaluation locks forbid routine duplicate runs.
+
+
+![Frozen holdout accuracy and offline service](figures_20261129/final_holdout.png)
 
 ## Camera study and limits of current evidence
 
@@ -219,8 +286,9 @@ state-of-the-art performance, stable tail latency, or faithful end-to-end
 ApproxDet/Chanakya reproduction. The original ApproxDet graph and scheduler pass
 an isolated CPU compatibility check; its supplied case archive could not be
 retrieved. Its original TX2 performance models are not workstation profiles.
-Human-checked camera labels, diverse captures, complete published-baseline
-comparisons and the reserved final holdout remain necessary for stronger claims.
+Human-checked camera labels, diverse captures and complete published-baseline
+comparisons remain necessary for stronger claims. The fresh holdout is now scored
+under an immutable protocol; no additional method tuning follows these scores.
 
 ## Code, data and AI assistance
 
@@ -243,6 +311,12 @@ logged measurements on the project hardware.
 - [Research follow-up protocol](../RESEARCH_FOLLOWUP_20261129.md)
 - [Current project checklist](../EMCH585_PROJECT_TODO.txt)
 
-The final manuscript should integrate completed resource, refinement and probing
-results, then add the single frozen holdout evaluation. Instructor/venue
-requirements, author details and final claim review precede submission.
+Completed resource, refinement, controller and final holdout evidence is integrated
+here. Physical capture/review, ApproxDet original case data (unavailable to the user),
+trained published-policy assets and hardware reprofiling remain open. Instructor
+template/page-limit/current-rubric/date clarification, venue/authorship, presenter,
+video and final submission decisions remain pending. No submission is authorized.
+
+Primary research descriptions were rechecked November 29 against the linked
+AdaScale (MLSys 2019), ApproxDet (SenSys 2020), Chanakya (NeurIPS 2023) and
+RGBT-Tiny author/proceedings pages. Local controls are not faithful reproductions.

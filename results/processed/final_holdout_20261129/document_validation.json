@@ -1,0 +1,65 @@
+{
+  "passed": true,
+  "guard_scheduler_tests_passed": 9,
+  "headline_checks_passed": 25,
+  "html_tables": 6,
+  "embedded_charts": 2,
+  "portable_links_verified": true,
+  "word_roundtrip": {
+    "pdf": "/tmp/emch585-word-final-check-njjvs4aw/CONFERENCE_PAPER_DRAFT_20261129.pdf",
+    "final_values_verified": true,
+    "images_present": true
+  },
+  "files": {
+    "docs/deliverables/CONFERENCE_PAPER_DRAFT_20261129.pdf": {
+      "sha256": "af250cccd8d4fb4d23bb689d76822f553c893edf08f1019563e4e89b7624dedd",
+      "bytes": 212865,
+      "pages": 10
+    },
+    "docs/deliverables/CONFERENCE_PAPER_DRAFT_20261129.docx": {
+      "sha256": "3f02ca2f6c1ba49c74b9b174498f7f380aea6efd5a2f27662b01b150e2a7fb2b",
+      "bytes": 126658
+    },
+    "docs/deliverables/CONFERENCE_PAPER_DRAFT_20261129.html": {
+      "sha256": "c4af2ab890fa2b8821e949dcad8cb13b5e7bb8cae10f5c2cc811e11af833d9c4",
+      "bytes": 200596
+    },
+    "docs/deliverables/EMCH585_IEEE_PAPER.pdf": {
+      "sha256": "4c3e673235db343cac26c2d78336803eaaea8f9ca8fd128c1b381a2cd830ac87",
+      "bytes": 758960,
+      "pages": 9
+    },
+    "docs/deliverables/EMCH585_FINAL_PRESENTATION_20261129.pptx": {
+      "sha256": "a8cd0624607ba04c0a70d7990dda037e31700ad54774b2e89452efb2cb63d58a",
+      "bytes": 44722563
+    },
+    "docs/deliverables/EMCH585_FINAL_PRESENTATION_20261129.pdf": {
+      "sha256": "e6b2190703be791e50fb85f45faaa707662383cd266258020bd0ee1f8c510300",
+      "bytes": 697076,
+      "pages": 28
+    },
+    "docs/deliverables/EMCH585_PROGRESS_REVIEW_20261129.pptx": {
+      "sha256": "194549a43ba843b8a6e026b5469a5a10b531ce792a71d266892aeb00f8d412ee",
+      "bytes": 44502104
+    },
+    "docs/deliverables/EMCH585_PROGRESS_REVIEW_20261129.pdf": {
+      "sha256": "8c8e18357c125549fca17a64336cbf052a189ee3c84c907a7a8a9c499f606646",
+      "bytes": 481516,
+      "pages": 25
+    }
+  },
+  "slide_counts": {
+    "EMCH585_FINAL_PRESENTATION_20261129": 28,
+    "EMCH585_PROGRESS_REVIEW_20261129": 25
+  },
+  "original_GIFs_verified": {
+    "EMCH585_FINAL_PRESENTATION_20261129": [
+      "cf183efc20a5d100a3bfa99e7078a6f200b66663faffb00e89ee1bb446b6dad6",
+      "d9759bcf0fd23624f806c6979738840d4b3c4b47f22f715addf77b478ab89150"
+    ],
+    "EMCH585_PROGRESS_REVIEW_20261129": [
+      "cf183efc20a5d100a3bfa99e7078a6f200b66663faffb00e89ee1bb446b6dad6",
+      "d9759bcf0fd23624f806c6979738840d4b3c4b47f22f715addf77b478ab89150"
+    ]
+  }
+}

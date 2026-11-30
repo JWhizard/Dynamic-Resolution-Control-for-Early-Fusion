@@ -19,6 +19,11 @@ REMOTE_ROOTS = {
 
 def next_action(snapshot):
     """Never start finalization while either queue could still be active."""
+    if snapshot.get('final_started'):
+        final=snapshot.get('final',{})
+        if final.get('stage')=='completed':return 'finish_deliverables'
+        if final.get('stage')=='failed' or not snapshot.get('final_alive'):return 'investigate_final'
+        return 'wait'
     for name in ['research', 'controller']:
         queue = snapshot.get(name, {})
         if not queue or queue.get('stage') in {'failed', 'dependency_failed'}:
@@ -60,6 +65,13 @@ for name,root in json.loads(sys.argv[1]).items():
  state=json.loads(p.read_text());out[name]=state
  pid=state.get('pid');cmd=pathlib.Path('/proc')/str(pid)/'cmdline'
  out[name+'_alive']=bool(pid and cmd.exists() and b'run_research_queue' in cmd.read_bytes())
+root=pathlib.Path('/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/frozen')
+out['final_started']=(root/'LAUNCH_STARTED.json').exists() or (root/'final/RUN_STARTED.json').exists()
+if (root/'launcher_status.json').exists():
+ state=json.loads((root/'launcher_status.json').read_text());out['final']=state
+ pid=state.get('pid');cmd=pathlib.Path('/proc')/str(pid)/'cmdline'
+ out['final_alive']=bool(pid and cmd.exists() and b'run_final_holdout' in cmd.read_bytes())
+if (root/'final/status.json').exists():out['final_evaluation']=json.loads((root/'final/status.json').read_text())
 print(json.dumps(out))
 '''
     command = ['ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10', HOST,
@@ -99,6 +111,8 @@ print(json.dumps(out))
     record.update(agent_returncode=result.returncode, answer=str(answer), events=str(events),
                   finished_utc=datetime.now(timezone.utc).isoformat())
     atomic_json(args.state_dir / 'status.json', record)
+    if result.returncode:
+        raise SystemExit(result.returncode)
 
 
 if __name__ == '__main__':

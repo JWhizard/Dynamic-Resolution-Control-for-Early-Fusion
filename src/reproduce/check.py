@@ -55,6 +55,11 @@ CHECKS = [
      dict(model="retinanet", policy="fixed:576", condition="gpu"), 68.0, 1),
     ("Camera replay YOLO26n offline service", "camera_replay", "mean_service_ms",
      dict(model="yolo26n_ms", mode="offline"), 34.28, 2),
+    ("Stock refinement validation AP", "rgbt_refinement", "AP_pct", dict(case="stock"), 15.286, 3),
+    ("P2 refinement validation AP", "rgbt_refinement", "AP_pct", dict(case="p2"), 6.458, 3),
+    ("Frozen probe16 development AP", "rgbt_controller_development", "AP_pct", dict(case="probe:16"), 16.259, 3),
+    ("Frozen holdout fixed640 AP", "rgbt_final_holdout", "AP_pct", dict(case="fixed:640"), 11.223, 3),
+    ("Frozen holdout probe16 AP", "rgbt_final_holdout", "AP_pct", dict(case="probe:16"), 9.909, 3),
 ]
 
 

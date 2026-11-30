@@ -172,3 +172,32 @@ handling and refusal to finalize with missing state. A live check verified both
 queue owner processes and returned `wait`. The first timer-triggered service
 invocation succeeded at 15:20 EST on November 29, with exit status 0 and both queue
 owners alive. The next scheduled check was confirmed for 15:40 EST.
+
+## Finalization evidence — November 29, 2026
+
+Both development queues completed. The separate internal review verified eight
+unique 4,419-frame development cases, checkpoint/source hashes and split
+membership. Original fixed640 validation AP 15.511% exceeds stock 15.286% and
+P2 6.458%; the frozen detector rule retains the original. Probe16 is selected
+with its +0.748 AP-point / +24.42% mean-service development tradeoff retained.
+
+The [internal review](FINAL_PROTOCOL_REVIEW_20261129.md) links the create-only
+[final protocol](../results/processed/final_holdout_20261129/FINAL_PROTOCOL.json)
+and SHA-256 freeze manifest. Its separate durable launcher first passed six
+24-frame validation smoke cases, then opened the six-case one-time holdout block.
+Raw evidence stays outside Git at the remote `final_holdout_20261129/frozen`
+root. The final job is monitored without relaunch; results and exports must pass
+integrity checks before the software completion record can be written.
+
+The final block subsequently completed all six cases. Local archive:
+`/media/imsel/4TBSSD/EMCH585_Artifacts/final_holdout_20261129`. The complete output,
+ordered input and split-hash audit passed. The final report includes all controls
+and 1,000 paired capture-group resamples. Probe16 loses 1.314 pooled AP points
+and increases mean service 30.81% versus the validation-selected fixed640
+reference. No further method tuning follows the heldout result.
+
+All requested research-document formats have been updated. The current branch is
+`final-report-ieee-paper`; exports link to that branch's published files. The
+20-minute timer is retired after this scheduled research scope is verified and
+pushed. Physical camera staging/review, joint-pair acquisition improvements,
+published-baseline prerequisites and course/submission requirements stay open.

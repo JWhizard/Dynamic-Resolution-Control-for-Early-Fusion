@@ -1,0 +1,9 @@
+{
+  "candidate": "probe:16",
+  "strongest_fixed": "fixed:640",
+  "detector": "original",
+  "AP_delta_pp": 0.7478821606208774,
+  "pedestrian_recall_delta_pp": 0.1466419004790302,
+  "mean_service_change_pct": 24.42073515923411,
+  "holdout_evaluated": false
+}

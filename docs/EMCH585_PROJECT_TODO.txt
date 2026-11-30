@@ -36,7 +36,7 @@ CURRENT WORK — RGBT-TINY AND M3FD
     Finished November 23: 29 epochs, best checkpoint at epoch 9.
     Capture/content audit: 20,218 train / 4,419 validation / 4,294 fresh holdout
     pairs in 46/10/10 groups; 5,180 old-test-related training pairs excluded.
-    Plan: docs/RGBT_TINY_TRAINING_PROTOCOL.md. Holdout remains unscored.
+    Plan: docs/RGBT_TINY_TRAINING_PROTOCOL.md. Separate frozen holdout block completed.
 [x] Analyze target-trained results by class, sequence, object size and confidence.
     Fixed640: 15.511% AP; pedestrian recall 1.046% at confidence 0.25.
     Exact score reproduction passed. Low confidence, localization/class failures
@@ -45,18 +45,25 @@ CURRENT WORK — RGBT-TINY AND M3FD
 [x] Compare larger inputs and overlapping tiles on all 4,419 validation pairs.
     Fixed640 remains strongest overall; larger inputs/tiles do not fix this checkpoint.
     Report: results/processed/rgbt_detail_20261129/REPORT.md.
-[~] Complete bounded stock/P2 detector-refinement comparisons on train/validation.
+[x] Complete bounded stock/P2 detector-refinement comparisons on train/validation.
     Two seed42 arms, each capped at 12 epochs or 45 minutes, followed by exact scoring.
-    20:41 UTC recovery: stock checkpoint verified/reused after completion-report error;
-    src_v4 resumes exact scoring and P2, with original failure evidence retained.
+    Completed exact scoring: original 15.511%, stock 15.286%, P2 6.458% AP.
+    Original detector retained by the frozen validation rule. Failed evidence preserved.
+    Report: results/processed/rgbt_refinement_20261129/REPORT.md.
 [x] Enable 20-minute live queue checks and authorized automatic research continuation.
     Local systemd timer checks at :00/:20/:40 while the Jetson stays on/connected.
     Follow-up reviews/freezes the setup before a separate one-time holdout block;
     physical camera staging and human labels remain open. See docs/RESEARCH_AUTOMATION_INSTRUCTIONS.md.
-[~] Validate the experimental probing controller and its no-probe/random controls.
-    Prototype and targeted tests ready; eight development cases run after refinements.
-[ ] Freeze the final detector/controller/baselines/protocol before fresh holdout scoring.
-    Validation candidates are not final confirmation; no queue automatically unlocks it.
+[x] Complete development validation of the probing controller and its controls.
+    Eight cases completed; inspect the candidate/tradeoffs in the local archive.
+    Candidate probe16: AP +0.748 points vs fixed640, mean service +24.42%.
+    Separate final protocol frozen; six one-time holdout cases completed and audited.
+    Holdout probe16 AP 9.909% vs fixed640 11.223%; mean service +30.81%.
+[x] Freeze the final detector/controller/baselines/protocol before fresh holdout scoring.
+    Separate reviewed protocol frozen; original detector, probe16, fixed640 reference.
+    Six create-only final cases completed after six validation-smoke cases passed.
+    All six output/input/split audits passed; 1,000 paired capture-group resamples.
+    Freeze: results/processed/final_holdout_20261129/FINAL_PROTOCOL.json.
     Execution protocol: docs/RESEARCH_FOLLOWUP_20261129.md.
     Live state: TODO/RESEARCH_QUEUE_STATUS.json.
 
@@ -79,13 +86,13 @@ No page limit is stated in these files. The rubric file is titled CSCE 585 Fall 
 [x] Update review report/slides with M3FD, three-family deployment, KAIST analysis
     and completed RGBT-Tiny results; export readable PDF/Word versions.
     Dated review drafts: docs/deliverables/*REVIEW_20261123*.
-[x] Build final presentation deck (23 slides, speaker notes) including the contention
+[x] Update final presentation deck (28 slides, speaker notes) including the contention
     study and camera replay results.
     docs/deliverables/EMCH585_FINAL_PRESENTATION_20261129.pptx (+ .pdf).
 [~] Review claims, figures, references and final instructor-required formatting.
-    Claim audit and readable five-page conference research draft prepared November 29.
+    Claim review and all research drafts updated with audited final holdout evidence.
     Draft: docs/deliverables/CONFERENCE_PAPER_DRAFT_20261129.pdf.
-    Final results, venue/authorship and instructor formatting remain pending.
+    Final research results are integrated; venue/authorship and instructor formatting remain pending.
 
 Ask the instructor
 [ ] Get the "provided template" for the final report PDF; it is not in instructions/.
@@ -94,12 +101,12 @@ Ask the instructor
 [ ] Confirm the final presentation date (Week 15; announced in class) and the video deadline.
 
 Final report (report quality 10 pts; analysis 15 pts)
-[~] Final report written as an 8-page IEEE conference paper (LaTeX, TikZ/pgfplots): paper/main.tex,
+[~] Final report updated as a 9-page IEEE conference paper (LaTeX, TikZ/pgfplots): paper/main.tex,
     PDF at docs/deliverables/EMCH585_IEEE_PAPER.pdf. Still needed: confirm the course template matches
     IEEE format, and replace the red placeholders (authors, slides link, YouTube link, raw-data link).
 [x] Add the completed contention (54 runs) and camera replay (12 trials) results to the draft
-    (done Nov 29 in CONFERENCE_PAPER_DRAFT_20261129.md/.pdf; the .docx export is now out of date).
-[x] Add captioned figures with legends and interpretation (IEEE paper: 14 figures, 5 tables, all
+    (all dated draft formats now also include refinement, controller and final holdout results).
+[x] Add captioned figures with legends and interpretation (IEEE paper: 16 figures, 6 tables, all
     generated from data/ by src/reproduce/paper_data.py).
 [x] Add a Conclusion section (IEEE paper; plus broader impact and lessons for practitioners).
 [x] Replace inline links with a formal reference list (IEEE paper uses references.bib); cite M3FD, KAIST, RGBT-Tiny, YOLO,
@@ -112,13 +119,13 @@ Final report (report quality 10 pts; analysis 15 pts)
 
 Presentation and video (10 pts)
 [ ] Trim the deck to about 12–15 main slides for a 10–12 minute talk; move the rest to backup slides.
-[ ] Add the repository link or a QR code to the final slide; add the presenter name to the title slide.
-[ ] Host the slides PDF on GitHub, SlideShare or SpeakerDeck.
+[~] Repository link added to final results slides; presenter name on title slide remains pending.
+[x] Slides PDF is included on the GitHub final-report-ieee-paper branch.
 [ ] Record a 5-minute video presentation; publish it on YouTube as Unlisted or Public.
 [ ] Rehearse with a timer.
 
 GitHub repository (README template and submission checklist)
-[x] Add run.py at the repository root: rebuilds data/ tables, checks 18 headline numbers,
+[x] Add run.py at the repository root: rebuilds data/ tables, checks 25 headline numbers,
     plots figures; `run.py study NAME` launches the full pipelines.
 [x] Add result.py at the repository root: writes 8 figures to data/figures/.
 [x] Add data/ (8 small result tables + figures + README with dataset links) and src/reproduce/.
@@ -159,7 +166,9 @@ REMAINING RESEARCH IMPLEMENTATION
 [~] Account for profiling/probing/reconfiguration lifecycle costs.
     New action/probe runners charge crop/merge/features/inference and save warmup costs;
     original published-system tracking/profile lifecycle remains unfinished.
-[ ] Test any new reliability-aware probing/fallback controller on untouched data.
+[x] Test the frozen probing controller once on the fresh holdout.
+    Six cases x 4,294 pairs, ten groups; no subsequent method tuning.
+    Report: results/processed/final_holdout_20261129/REPORT.md.
 
 REQUIRES USER INPUT OR PHYSICAL EQUIPMENT
 [ ] Instructor/advisor: agree scope, deadline, required claims/platforms and success margins.
@@ -181,7 +190,8 @@ INTERPRETATION
 - Weak frozen cross-dataset transfer and mixed adaptive-policy results are retained.
 - No broad robustness, state-of-the-art accuracy or universal adaptive advantage is established.
 - RGBT-Tiny target YOLO training and nine development comparisons completed November 23.
-  Failure analysis completed November 29. No fresh-holdout result is available.
+  Failure analysis and frozen fresh-holdout evaluation completed November 29.
+  Original detector retained; probing validation gain did not carry over to holdout.
   Completion records are in TODO/TRAINING_QUEUE_STATUS.json under target_training.
 - Remaining software stages run in serialized workstation queues and a local replay queue;
   see TODO/RESEARCH_QUEUE_STATUS.json and docs/RESEARCH_FOLLOWUP_20261129.md.

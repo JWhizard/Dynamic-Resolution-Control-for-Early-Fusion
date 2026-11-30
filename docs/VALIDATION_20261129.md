@@ -5,7 +5,7 @@ AP50 and pedestrian recall exactly. Five resolution caches support confidence,
 size and sequence checks, with a separate maxDets sensitivity check. The
 higher-detail follow-up completes four cases on all 4,419 validation pairs and
 again reproduces fixed640 AP. Run-source snapshots preserve the entry-point and
-tile-engine hashes. The holdout remains unscored.
+tile-engine hashes. The initial diagnostic stage did not score holdout; the separate final audit below is now complete.
 
 Command:
 
@@ -48,10 +48,10 @@ strictly increasing per-stream clocks. One-to-one pairing within 50 ms retains
 tests verify matching, crop geometry and the C++ integer grayscale coefficients.
 Camera image overlays were visually inspected, without claiming a registration
 or synchronized-exposure pass. Empty review templates are not attached as ground
-truth. Timing replays, resource tests and detector/controller refinement are
-running or queued, so their final outcomes are not asserted here.
+truth. These checks preceded the completed replay/resource/refinement stages; their
+subsequent final results and integrity checks are recorded below.
 
-The five-page conference draft PDF and 19-slide review PDF were exported and
+The initial five-page conference draft PDF and 19-slide review PDF were exported and
 sample pages visually inspected. The editable Word file embeds its chart instead
 of linking to a host-local image; a PDF round trip confirms the embedded image
 renders. Both original GIF media payloads remain byte-identical in the updated
@@ -63,3 +63,34 @@ until timed workstation stages finish, generate result reports and mark only
 finite completed comparisons in the checklist. Final protocol freeze, fresh
 holdout scoring, original-case baseline reproduction, human camera labels,
 diverse captures and instructor/venue requirements remain open.
+
+## Final evaluation and export audit
+
+The six-case frozen holdout block completed once, with 4,294 ordered inputs per
+case and ten conservative capture groups. The archived FINAL_PROTOCOL and FREEZE
+bytes exactly match the repository copies. All declared output SHA-256 values,
+ordered trace IDs, finite predictions, counts and native split hashes passed the
+final audit. Ten group scores per policy support 1,000 paired group resamples.
+No inference or method selection was repeated during this reporting audit.
+
+The final comparison is probe16 AP 9.909% versus fixed640 11.223%, a -1.314 point
+pooled AP change and +30.81% mean service. The paired macro group AP change is
+-1.599 points [95% descriptive interval -2.632, -0.679]; macro group and pooled AP
+are distinct estimands. These intervals omit training-seed and repeat-run timing
+variation. Full results and audit proof are in results/processed/final_holdout_20261129/.
+
+Additional checks: `pytest -q tests/test_final_holdout.py
+tests/test_research_followup_schedule.py` passes **9 tests**. `python run.py`
+rebuilds all twelve small study tables and eight figures and reproduces **25/25**
+headline numbers, including both final AP values. New Python entry points compile.
+A regression check verifies that a failed scheduled agent exits nonzero and saves
+its return code, instead of reporting systemd success after a usage-limit failure.
+
+The IEEE paper rebuilds successfully with latexmk (nine pages). The dated research
+draft, Word file, portable HTML and both decks are re-exported from completed
+results. Word embeds both charts with no file: image or document-link targets;
+HTML embeds its images and uses repository links. Both original animated GIF
+payloads remain unchanged. Final decks contain 28 and 25 slides, with stale
+sealed-holdout speaker notes corrected. Final result pages and slides were rendered
+and visually checked. The instructor template, author/presenter details, talk
+trimming/video, raw-data hosting, submission and physical camera checks remain open.

@@ -1,0 +1,17 @@
+# Internal evidence review and final freeze — November 29, 2026
+
+The separate final protocol was frozen at 2026-11-29T21:44:11.862312+00:00 before any final holdout pixels, annotation contents or model performance were read. Split-manifest metadata and SHA-256 of sealed split references were used for membership/provenance checks, without method selection from test data.
+
+Protocol SHA-256: `85d15ee48c217f8fb13985a03ceba7aa60185ed898691a312261eb1f21ca69b1`.
+
+Eight unique development cases each have exactly 4,419 ordered validation trace IDs. The candidate plan/source/policy/engine hashes match the immutable development snapshot. Original/stock/P2 checkpoint hashes, four-channel stems, seven-class order and 8/16/32 or 4/8/16/32 strides passed CPU preflight. Refinement plan/checkpoint references, exact-scoring source and validation split hashes match. The 20,218/4,419/4,294 input counts and 46/10/10 conservative groups are verified, with no cross-partition image ID, group or decoded-pair hash overlap.
+
+The original detector wins fixed640 validation AP (15.511% versus stock 15.286% and P2 6.458%). All eight controller cases are preserved. Probe16 wins the predeclared feasible-validation-AP rule; fixed640 is both the strongest fixed AP reference and the budget-feasible reference. Random seed42 probabilities are frozen from the validation action mix: {'fixed:480': 0.19167232405521611, 'fixed:640': 0.23353699932111338, 'fixed:960': 0.5747906766236706}. They do not guarantee measured cost matching.
+
+The frozen six-case order is `['probe:16', 'fixed:640', 'fixed:960', 'no-probe', 'fixed:480', 'validation-mix-random']`. Budget is 25 ms. Profiling uses ten warmups per action on one training frame, with median last-five costs. No-probe, random, and all three fixed comparisons use the same chosen checkpoint and native-coordinate scorer. Full settings, split/source/checkpoint hashes, timing/energy scope, bootstrap unit/seed and failure policy are in FINAL_PROTOCOL.json and FREEZE.json. One exploratory training seed and single-run timing limit inference.
+
+The evaluation module has an exclusive lock, create-only output directory/RUN_STARTED and per-case records, hash rejection and ordered-input validation. The durable launcher also has an exclusive lock and create-only LAUNCH_STARTED. Existing final output directories, including partial runs, refuse ordinary restarts. Three reserved-GPU idle observations preceded a six-case validation-only smoke run (24 frames/case). All smoke cases completed before the separate final process opened holdout. Seven remote guard/policy tests passed. No development queue unlocked holdout.
+
+Source packaging preparation initially omitted root-level imported modules; src_v1 failed before freeze creation or holdout access. Immutable src_v2 preserves the full src_v4 dependency snapshot plus the new evaluator/launcher. PREPARATION_REVIEW.json records this repair outside Git. The local policy had a historical trailing-whitespace cleanup; the final snapshot deliberately retains the exact development policy bytes/hash, with no method change.
+
+No checkpoint, policy, threshold, period, reference, random mix, metric or input was chosen from holdout results. No further method tuning follows this final block. The scheduled checker recognizes the durable final job and waits instead of launching it again. Completion requires final count/hash audit, archived raw evidence, paired-group summaries, all requested exports and GitHub update; training completion alone is insufficient.

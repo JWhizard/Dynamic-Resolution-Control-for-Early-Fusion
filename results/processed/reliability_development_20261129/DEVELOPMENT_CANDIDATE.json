@@ -1,0 +1,72 @@
+{
+  "checkpoint": {
+    "checkpoint": "/mnt/12TB_Drive/whisenaj/EMCH585_training/rgbt_tiny_yolo_20261123/study/training/best_frozen.pt",
+    "sha256": "be71223fe0c705c007aeb4febf075c57cb34247aa5651e18732a221e8261b5b6",
+    "classes": [
+      "ship",
+      "car",
+      "cyclist",
+      "pedestrian",
+      "bus",
+      "drone",
+      "plane"
+    ],
+    "channels": 4,
+    "selection": "Ultralytics validation mAP50-95 fitness at640; no holdout inference",
+    "plan_sha256": "479318439b9fc6d2870af042d68aaad53ce151d30b7967e0f661aec07d10081f",
+    "original_best": "/mnt/12TB_Drive/whisenaj/EMCH585_training/rgbt_tiny_yolo_20261123/study/training/yolo26n_target/weights/best.pt"
+  },
+  "policy": "probe:16",
+  "development_result": {
+    "policy": "probe:16",
+    "metrics": {
+      "AP": 0.16258923229692498,
+      "AP50": 0.3172034195994003,
+      "AP75": 0.1473695730561074,
+      "AP_small": 0.17007120531608744,
+      "AP_medium": 0.15029805610951588,
+      "AP_large": null,
+      "AR1": 0.12250549053203387,
+      "AR10": 0.20473875257308125,
+      "AR100": 0.24400847683220825,
+      "AR_small": 0.2512779977979578,
+      "AR_medium": 0.19625398709294561,
+      "AR_large": null,
+      "AP_per_class": {
+        "ship": 0.23737591326924726,
+        "car": 0.19980252051864153,
+        "cyclist": 0.019038918769890337,
+        "pedestrian": 0.0037723833713767213,
+        "bus": 0.4832794757185297,
+        "drone": 0.0009315438725204329,
+        "plane": 0.19392387055826885
+      },
+      "person_recall50_conf25": 0.011926874572294457,
+      "small_person_recall50_conf25": 0.011926874572294457
+    },
+    "mean_ms": 11.25180397943947,
+    "p95_ms": 12.098615989089012,
+    "p99_ms": 12.46872132644057,
+    "over_budget_fraction": 0.00045259108395564606,
+    "J_per_frame": 1.1364487440614686,
+    "seconds": 50.29967312235385,
+    "frames": 4419,
+    "action_mix": {
+      "fixed:960": 2540,
+      "fixed:640": 1032,
+      "fixed:480": 847
+    },
+    "requested_probes": 538,
+    "unserved_probes": 0
+  },
+  "random_probabilities": {
+    "fixed:480": 0.19167232405521611,
+    "fixed:640": 0.23353699932111338,
+    "fixed:960": 0.5747906766236706
+  },
+  "plan_sha256": "70a5cff3306ea3fd0cf8c930dfd3833f82eed263ce414dccd824bc84064c5475",
+  "source_sha256": "aaaaf1ae7cd7c066b5cae9259d957026d7ee9c83d08ca0e929fc81db812e88e4",
+  "policy_sha256": "3bf26e529f0b21a2b6d48b0290318a319c8e56061e32eb4cdbcd59d4540ea817",
+  "holdout_evaluated": false,
+  "next_step": "Review development tradeoffs, freeze the final protocol/source/baselines, then run fresh holdout once. No automatic holdout access."
+}

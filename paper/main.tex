@@ -55,7 +55,7 @@
 \maketitle
 
 \begin{abstract}
-Robots and vehicles that fuse visible (RGB) and thermal cameras must run object detection under tight latency and energy limits on embedded GPUs. Changing the detector's input resolution at run time is an attractive control knob, but it is rarely evaluated end to end on real edge hardware across detector architectures and datasets. We build a reproducible four-channel RGB--thermal early-fusion detection system with a feedback controller that selects among four input resolutions, deploy three detector families (YOLO26n, Faster R-CNN and RetinaNet) on an NVIDIA Jetson AGX Orin with TensorRT, and evaluate it on M3FD, six full KAIST day/night sequences and RGBT-Tiny: \KaistCases{} long-video cases with \KaistFrameEvals{} frame evaluations, \RgbtEvals{} cross-dataset evaluations and \ContentionCases{} resource-contention runs. On the Jetson, a budget-guarded controller reduced mean service time by up to \KaistRetinaServiceCut\% and energy per inference by up to \KaistRetinaEnergyCut\% relative to a fixed 576\,px input, and it lowered dropped arrivals for every family. A single well-chosen fixed resolution remained the most accurate setting, and the study identifies why: when the detector's feedback is unreliable (person recall of \PedRecallQuarter\% on tiny targets) or the latency budget is infeasible, adaptation cannot recover accuracy. These findings give concrete design rules for budget-aware perception on edge devices. All code, result tables and figures are released and reproducible with one command.
+Robots and vehicles that fuse visible (RGB) and thermal cameras must run object detection under tight latency and energy limits on embedded GPUs. Changing the detector's input resolution at run time is an attractive control knob, but it is rarely evaluated end to end on real edge hardware across detector architectures and datasets. We build a reproducible four-channel RGB--thermal early-fusion detection system with a feedback controller that selects among four input resolutions, deploy three detector families (YOLO26n, Faster R-CNN and RetinaNet) on an NVIDIA Jetson AGX Orin with TensorRT, and evaluate it on M3FD, six full KAIST day/night sequences and RGBT-Tiny: \KaistCases{} long-video cases with \KaistFrameEvals{} frame evaluations, \RgbtEvals{} cross-dataset evaluations and \ContentionCases{} resource-contention runs. On the Jetson, a budget-guarded controller reduced mean service time by up to \KaistRetinaServiceCut\% and energy per inference by up to \KaistRetinaEnergyCut\% relative to a fixed 576\,px input, and it lowered dropped arrivals for every family. In a separately frozen target-domain holdout, periodic probing scores \FinalProbeAP\% AP versus \FinalFixedAP\% for the validation-selected fixed640 reference while increasing mean service by \FinalServiceIncrease\%. A well-chosen fixed resolution remains a strong reference; when the detector's feedback is unreliable (person recall of \PedRecallQuarter\% on tiny targets) or the latency budget is infeasible, adaptation need not recover accuracy. These findings provide measured tradeoffs and testable guidance for budget-aware perception on edge devices. The repository rebuilds the saved-summary tables and figures with one command; full experiment reruns additionally require the documented datasets, checkpoints and hardware.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -65,7 +65,7 @@ adaptive inference, RGB--thermal fusion, object detection, edge computing, Tenso
 % ===========================================================================
 \section{Introduction}
 
-Autonomous platforms increasingly pair a visible camera with a long-wave infrared (thermal) camera: thermal imagery keeps people and vehicles visible at night, in glare and in smoke, while RGB carries texture and color. Running a detector on both streams, however, competes with every other workload on an embedded computer for a fixed power and latency envelope. A natural systems lever is the \emph{input resolution}: smaller inputs are cheaper, larger inputs resolve small objects. If a controller could pick the resolution per frame---cheap when the scene is easy or the GPU is busy, detailed when it matters---a deployment could save energy and meet deadlines without sacrificing useful accuracy~\cite{chin2019adascale,xu2020approxdet,ghosh2023chanakya}.
+Autonomous platforms increasingly pair a visible camera with a long-wave infrared (thermal) camera: thermal imagery keeps people and vehicles visible at night, in glare and in smoke, while RGB carries texture and color. Running a detector on both streams, however, competes with every other workload on an embedded computer for a fixed power and latency envelope. A natural systems lever is the \emph{input resolution}: smaller inputs can cost less, while larger inputs may help resolve small objects. If a controller could pick the resolution per frame---cheap when the scene is easy or the GPU is busy, detailed when it matters---a deployment could save energy and meet deadlines without sacrificing useful accuracy~\cite{chin2019adascale,xu2020approxdet,ghosh2023chanakya}.
 
 Whether this promise holds for multimodal detection on real edge hardware is an empirical question. Answering it requires more than accuracy on a benchmark: it requires measuring latency, dropped frames and energy on the target device, under realistic resource contention, across detector architectures, and on data the models were not tuned on. This paper performs that study.
 
@@ -215,7 +215,7 @@ Own camera & \ReplayPairs{} paired frames, 10\,min & Unlabeled timing and energy
 \label{fig:gallery}
 \end{figure*}
 
-\textbf{Datasets.} Table~\ref{tab:data} lists the data and Fig.~\ref{fig:gallery} shows an example pair from each source. The contrast between them is the central difficulty of the study: KAIST pedestrians span tens of pixels, while RGBT-Tiny objects seen from a drone are often only a few pixels wide. M3FD~\cite{liu2022m3fd}: \MthreefdPairs{} pairs split by capture sequence into \MthreefdSplit{} train/validation/test, so frames from one sequence never cross splits. KAIST~\cite{hwang2015kaist}: six full test sequences (three day, three night), \KaistPairs{} unique pairs, replayed as 20\,Hz video. RGBT-Tiny~\cite{ying2024rgbttiny}: \RgbtPairs{} pairs; the official test split for frozen transfer on the shared classes (bus, car, person), and a capture-group-disjoint split of \RgbtTrain{}/\RgbtVal{}/\RgbtHoldout{} pairs for target training, whose holdout remains sealed. We also recorded a ten-minute session with our own RGB--thermal camera.
+\textbf{Datasets.} Table~\ref{tab:data} lists the data and Fig.~\ref{fig:gallery} shows an example pair from each source. The contrast between them is the central difficulty of the study: KAIST pedestrians span tens of pixels, while RGBT-Tiny objects seen from a drone are often only a few pixels wide. M3FD~\cite{liu2022m3fd}: \MthreefdPairs{} pairs split by capture sequence into \MthreefdSplit{} train/validation/test, so frames from one sequence never cross splits. KAIST~\cite{hwang2015kaist}: six full test sequences (three day, three night), \KaistPairs{} unique pairs, replayed as 20\,Hz video. RGBT-Tiny~\cite{ying2024rgbttiny}: \RgbtPairs{} pairs; the official test split for frozen transfer on the shared classes (bus, car, person), and a capture-group-disjoint split of \RgbtTrain{}/\RgbtVal{}/\RgbtHoldout{} pairs for target training, whose holdout is evaluated once after the detector, policies and comparison protocol are frozen. We also recorded a ten-minute session with our own RGB--thermal camera.
 
 \textbf{Platforms.} An NVIDIA Jetson AGX Orin (TensorRT 10.3, FP32) is the edge target. A workstation with four RTX 6000 Ada GPUs and a Xeon w9-3495X CPU (PyTorch 2.10, CUDA 12.8, Ultralytics 8.4.14, Torchvision 0.25) trains the models and serves as the reference platform. Timing on both platforms uses batch size one, a fixed set of CPU cores, fresh processes and excluded warm-up calls. The Orin reports energy from its named power rails; the workstation reports the NVML GPU energy counter.
 
@@ -435,7 +435,7 @@ Lighting is a second axis of variation (Fig.~\ref{fig:daynight}): daytime AP exc
 \subsection{RQ3: Transfer to tiny objects is the dominant accuracy bottleneck}
 \label{sec:rq3}
 
-Fig.~\ref{fig:transfer} applies the same frozen weights to RGBT-Tiny on the shared classes. AP drops from \TrYoloMtfAP--\TrFrcnnMtfAP\% on M3FD to about 0.1\% on RGBT-Tiny. The dataset audit explains why: \ScaleRgbt\% of shared-class objects in RGBT-Tiny are smaller than $16{\times}16$ native pixels, compared with \ScaleMtf\% in M3FD. This scale shift, not the resolution policy, determines accuracy, and it sets a ceiling on what any input-resolution controller can recover.
+Fig.~\ref{fig:transfer} applies the same frozen weights to RGBT-Tiny on the shared classes. AP drops from \TrYoloMtfAP--\TrFrcnnMtfAP\% on M3FD to about 0.1\% on RGBT-Tiny. The dataset audit explains why: \ScaleRgbt\% of shared-class objects in RGBT-Tiny are smaller than $16{\times}16$ native pixels, compared with \ScaleMtf\% in M3FD. Scale, viewpoint, sensor characteristics, scene content and annotation conventions change together. These results do not isolate object size as the cause of the transfer gap.
 
 \begin{figure}[t]
 \centering
@@ -449,7 +449,7 @@ Fig.~\ref{fig:transfer} applies the same frozen weights to RGBT-Tiny on the shar
 \legend{M3FD (source), RGBT-Tiny (frozen transfer)}
 \end{axis}
 \end{tikzpicture}
-\caption{Frozen cross-dataset transfer on bus, car and person at 576\,px (\RgbtEvals{} model/input evaluations). AP falls by more than two orders of magnitude, because \ScaleRgbt\% of RGBT-Tiny objects are smaller than $16{\times}16$\,px versus \ScaleMtf\% in M3FD.}
+\caption{Frozen cross-dataset transfer on bus, car and person at 576\,px (\RgbtEvals{} model/input evaluations). AP falls by more than two orders of magnitude; concurrently, \ScaleRgbt\% of RGBT-Tiny objects are smaller than $16{\times}16$\,px versus \ScaleMtf\% in M3FD.}
 \label{fig:transfer}
 \end{figure}
 
@@ -463,7 +463,7 @@ Fig.~\ref{fig:transfer} applies the same frozen weights to RGBT-Tiny on the shar
 \legend{M3FD test, RGBT-Tiny test}
 \end{axis}
 \end{tikzpicture}
-\caption{Object scale on the shared classes, from the original annotations at native resolution. \ScaleRgbtThirtyTwo\% of RGBT-Tiny objects are smaller than $32{\times}32$\,px, versus \ScaleMtfThirtyTwo\% in M3FD, which explains the transfer gap in Fig.~\ref{fig:transfer}.}
+\caption{Object scale on the shared classes, from the original annotations at native resolution. \ScaleRgbtThirtyTwo\% of RGBT-Tiny objects are smaller than $32{\times}32$\,px, versus \ScaleMtfThirtyTwo\% in M3FD, which accompanies the transfer gap in Fig.~\ref{fig:transfer}; other dataset differences are confounded with scale.}
 \label{fig:scale}
 \end{figure}
 
@@ -481,7 +481,7 @@ Fig.~\ref{fig:scale} makes the scale shift concrete. Training on RGBT-Tiny itsel
 \legend{Recall, Precision}
 \end{axis}
 \end{tikzpicture}
-\caption{Pedestrian recall and precision of the target-trained YOLO26n versus confidence threshold (IoU 0.5, 640\,px, \RgbtVal{} validation pairs). Recall never exceeds \PedRecallLow\%, so the detector's feedback is too unreliable for a controller to act on.}
+\caption{Pedestrian recall and precision of the target-trained YOLO26n versus confidence threshold (IoU 0.5, 640\,px, \RgbtVal{} validation pairs). Recall reaches only \PedRecallLow\% at the lowest reported threshold; confidence reduction retains many false positives.}
 \label{fig:pedestrian}
 \end{figure}
 
@@ -500,6 +500,54 @@ A controller's natural fallback is to add detail. Fig.~\ref{fig:detail} tests th
 \caption{Higher input detail on all \RgbtVal{} RGBT-Tiny validation pairs with the same target-trained checkpoint. Fixed 640\,px keeps the best overall AP; larger inputs and tiling trade overall accuracy (and, for tiling, latency) for small recall gains.}
 \label{fig:detail}
 \end{figure}
+
+\subsection{Target refinement and frozen holdout confirmation}
+
+Two bounded seed42 continuations start from the target-trained checkpoint: stock
+and a stride-four P2 variant, each capped at 12 epochs or 45 optimization minutes.
+Exact scoring on the same 4,419 validation pairs gives 15.286\% AP for stock and
+6.458\% for P2 versus 15.511\% for the original. The original wins the predeclared
+highest-fixed640-validation-AP rule. Different transfer structures prevent an
+architecture-only causal interpretation.
+
+The controller development block compares fixed480/640/960, probe periods 4/8/16,
+no-probe and a seed42 random action mix. Probe16 wins the frozen feasible-AP rule:
+16.259\% AP versus 15.511\% for fixed640, at 24.42\% higher mean service.
+The policy charges current-frame novelty features and uses only current pixels
+and past detections/costs. Empty-feedback and periodic probe requests remain
+budget guarded; requested-probe counts do not equal detail-action frequency.
+Random probabilities are frozen from validation; they do not ensure cost matching.
+
+Before accessing holdout, the final checkpoint, source, settings, metrics, seeds,
+comparison cases and split hashes were locked. Six validation smoke cases passed
+before one create-only final block evaluated all 4,294 pairs in ten capture groups
+per case. Table~\ref{tab:final} retains every predeclared comparison. Probe16 scores
+\FinalProbeAP\% AP versus \FinalFixedAP\% for the validation-selected fixed640
+reference, a \FinalAPDelta{} percentage-point change with
+\FinalServiceIncrease\% higher mean service. The development gain does not carry
+over to this holdout. No further model or policy tuning follows these results.
+
+\begin{table*}[t]
+\centering\small
+\caption{Frozen final RGBT-Tiny holdout: 4,294 pairs, ten capture groups, original
+target-trained detector, one run per case. Recall uses pedestrian IoU 0.5 and
+confidence 0.25. Service includes decode, features, transfers, inference and policy
+updates. NVML energy is GPU-device energy; it excludes CPU/host power.}
+\label{tab:final}
+\begin{tabular}{lrrrrrr}
+\toprule
+Policy & AP (\%) & AP-small (\%) & Ped. recall (\%) & Mean ms & p95 ms & GPU J/frame \\
+\midrule
+\inputrows{generated/table_final_holdout.tex}
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The paired uncertainty analysis resamples ten conservative capture groups 1,000
+times. Its equal-weight group AP differs from pooled seven-class AP, because
+per-group category availability differs. Intervals describe group-mix sensitivity,
+not geographic independence, training-seed variation or repeat-run timing noise.
+Full group estimates, intervals and integrity proofs accompany the final report.
 
 \subsection{RQ4: The edge GPU meets real-time rates for the compact model}
 
@@ -543,7 +591,7 @@ Table~\ref{tab:platform} lists the corresponding energy. On the Orin, YOLO26n ne
 
 \subsection{RQ5: GPU contention slows heavy models, and budgets must cover the whole pipeline}
 
-Fig.~\ref{fig:contention} shows the contention study (\ContentionCases{} runs). Two busy CPU processes left service time essentially unchanged for all three families. A competing GPU workload slowed Faster R-CNN by \CtFrcnnGpuSlow\% and RetinaNet by \CtRetinaGpuSlow\%, but YOLO26n by only \CtYoloGpuSlow\%. GPU sharing, not CPU load, is therefore the interference a deployed controller must sense, and compact models are the most robust to it.
+Fig.~\ref{fig:contention} shows the contention study (\ContentionCases{} runs). Two busy CPU processes left service time essentially unchanged for all three families. A competing GPU workload slowed Faster R-CNN by \CtFrcnnGpuSlow\% and RetinaNet by \CtRetinaGpuSlow\%, but YOLO26n by only \CtYoloGpuSlow\%. Under these declared workloads, GPU interference changes mean service more than the two-worker CPU intervention; this does not rule out sensitivity to other CPU loads.
 
 \begin{figure}[t]
 \centering
@@ -580,7 +628,7 @@ Model & Fixed & Guarded & $\Delta$ & Quiet & GPU load \\
 \end{tabular}
 \end{table}
 
-\textbf{Own camera.} Finally, we replayed \ReplayPairs{} timestamp-paired frames from a ten-minute recording of our own RGB--thermal camera on the Jetson in \ReplayTrials{} fresh-process trials (Fig.~\ref{fig:camera}). Offline service was \CamYoloMs, \CamRetinaMs{} and \CamFrcnnMs\,ms for YOLO26n, RetinaNet and Faster R-CNN, at \CamYoloJ, \CamRetinaJ{} and \CamFrcnnJ\,J of host-rail energy per frame. Wall-clock replays of YOLO26n at the recorded arrival times skipped \CamRealtimeSkipped{} arrivals, with \CamRealtimeMs\,ms mean service. The full pipeline therefore runs live on our sensor at the recorded rate.
+\textbf{Own camera.} Finally, we replayed \ReplayPairs{} timestamp-paired frames from a ten-minute recording of our own RGB--thermal camera on the Jetson in \ReplayTrials{} fresh-process trials (Fig.~\ref{fig:camera}). Offline service was \CamYoloMs, \CamRetinaMs{} and \CamFrcnnMs\,ms for YOLO26n, RetinaNet and Faster R-CNN, at \CamYoloJ, \CamRetinaJ{} and \CamFrcnnJ\,J of host-rail energy per frame. Wall-clock replays of YOLO26n at the recorded arrival times skipped \CamRealtimeSkipped{} arrivals, with \CamRealtimeMs\,ms mean service. These sparse-timeline replays do not establish live full-rate sensor throughput or detection accuracy.
 
 \begin{figure}[t]
 \centering
@@ -599,15 +647,15 @@ Model & Fixed & Guarded & $\Delta$ & Quiet & GPU load \\
 % ===========================================================================
 \section{Discussion}
 
-\textbf{Adaptation pays off in cost, especially for heavy models.} On the edge GPU, the guarded controller delivered consistent savings in service time, energy and dropped frames for all three families. The gains were largest for RetinaNet, the model under the most pressure, where accuracy was unchanged. Resolution control is therefore most valuable exactly where a deployment is struggling to keep up.
+\textbf{Adaptation pays off in cost, especially for heavy models.} On the edge GPU, the guarded controller delivered consistent savings in service time, energy and dropped frames for all three families. The gains were largest for RetinaNet, the model under the most pressure, where accuracy was unchanged. The largest observed cost reductions occurred for the heavier models in these cases.
 
 \textbf{Accuracy is set by detector reliability, not by the controller.} Every adaptive policy in this study reacts to the detector's own outputs. When those outputs are unreliable---frozen models on a new sensor, or tiny pedestrians with about 1\% recall---the controller receives too little signal to steer toward the right resolution, and a well-chosen fixed setting is the stronger accuracy baseline. The practical rule is to validate detector reliability on the target data first, then add adaptation.
 
-\textbf{Budgets must be feasible and cover the full pipeline.} The contention study shows that a controller faithfully obeying an infeasible budget sacrifices accuracy for negligible savings. Budgets should be set from measured end-to-end costs, including decoding and transfer, and controllers should detect infeasibility rather than silently degrade.
+\textbf{Budgets must be feasible and cover the full pipeline.} The contention study shows that a controller falling back under an infeasible budget can sacrifice accuracy for negligible savings. Budgets should be set from measured end-to-end costs, including decoding and transfer, and controllers should detect infeasibility rather than silently degrade.
 
-\textbf{Sense GPU contention.} CPU load had no measurable effect on the GPU detectors, while GPU sharing slowed the heavier models by about a third. Contention signals for an edge controller should come from the GPU.
+\textbf{Sense GPU contention.} The two-worker CPU intervention changed mean service little in these runs, while the GPU workload slowed the heavier models by about a third. GPU telemetry is therefore relevant here; other CPU loads and pipelines remain untested.
 
-\textbf{Negative results are informative.} Weak transfer and the failure of higher resolution to rescue tiny objects are not artifacts of the pipeline: scores reproduce exactly, inputs are hash-verified and plans were frozen before inference. They define the operating region in which adaptive resolution is useful and point to the next experiments.
+\textbf{Negative results are informative.} Weak transfer and the failure of higher resolution to rescue tiny objects remain after saved-score reproduction, input-hash verification and frozen plans. These checks reduce specific implementation risks but do not rule out every pipeline defect. They define the operating region in which adaptive resolution is useful and point to the next experiments.
 
 % ===========================================================================
 \subsection*{Lessons for practitioners}
@@ -616,33 +664,33 @@ Model & Fixed & Guarded & $\Delta$ & Quiet & GPU load \\
   \item Sweep fixed resolutions once per detector and platform; the best fixed setting is a strong, cheap baseline and differs by family.
   \item Add a cost-reactive controller where the model struggles to keep up; this is where energy and drop savings are largest.
   \item Measure detector recall on the target data before trusting detection feedback as a control signal.
-  \item Monitor GPU sharing, which dominated the interference we measured, rather than CPU load.
+  \item Monitor GPU sharing alongside full-pipeline CPU costs; GPU interference dominated this particular intervention.
 \end{enumerate}
 
 \section{Limitations and Threats to Validity}
 
 \textbf{Internal validity.} Plans, checkpoints, thresholds and budgets were frozen before inference; every case records input, code and checkpoint hashes; and RGBT-Tiny scores reproduce exactly from saved predictions. Each long KAIST case ran once, so per-case timing noise is not averaged out, although timing studies elsewhere use three fresh processes.
 
-\textbf{External validity.} KAIST provides six full test sequences, so bootstrap intervals are wide and per-sequence effects matter. All transfer experiments use frozen source models; accuracy after target adaptation may change which policy is best. We evaluate two physical platforms, and the backends differ between them. Energy on the Orin integrates shared host rails, while workstation energy is GPU-only; we report them separately. The camera study covers one indoor scene without labels, and separate day and night recordings are not natural lighting transitions. ApproxDet and Chanakya were verified for compatibility only: ApproxDet's graph and scheduler run in an isolated environment but its original case data could not be retrieved, and Chanakya was exercised through its policy interface on synthetic states. Our local policies are transparent baselines rather than reproductions. The RGBT-Tiny holdout is deliberately sealed until the final configuration is frozen, so RGBT-Tiny results here are development results.
+\textbf{External validity.} KAIST provides six full test sequences, so bootstrap intervals are wide and per-sequence effects matter. Frozen transfer uses source-trained models; the separate seven-class target study includes train/validation fitting and a frozen final holdout. We evaluate two physical platforms, and the backends differ between them. Energy on the Orin integrates shared host rails, while workstation energy is GPU-only; we report them separately. The camera study covers one indoor scene without labels, and separate day and night recordings are not natural lighting transitions. ApproxDet and Chanakya were verified for compatibility only: ApproxDet's graph and scheduler run in an isolated environment but its original case data could not be retrieved, and Chanakya was exercised through its policy interface on synthetic states. Our local policies are transparent baselines rather than reproductions. The separate RGBT-Tiny final holdout was opened only after protocol freeze and contains ten conservative capture groups. Single-seed training and one timing run per final policy limit confirmation; no tuning follows these scores.
 
 \textbf{Construct validity.} Causal streaming AP penalizes stale output, which is the right construct for real-time use but is not comparable to offline benchmark AP. Energy per completed inference can reward skipping frames, which is why we also report energy per source arrival and drops.
 
-\textbf{Broader impact.} Lower energy per inference extends battery life for search-and-rescue, wildlife and driver-assistance platforms that use thermal sensing. The same sensing can be used for surveillance; our own recording shows an indoor lab without people, and we link the public datasets under their original licenses rather than redistributing them.
+\textbf{Broader impact.} Lower device energy per inference may benefit search-and-rescue, wildlife and driver-assistance applications, but does not by itself establish reduced whole-mission energy. The same sensing can be used for surveillance; our own recording shows an indoor lab without people, and we link the public datasets under their original licenses rather than redistributing them.
 
 % ===========================================================================
 \section{Future Work}
 
-Three extensions follow directly. First, a reliability-aware controller that probes a higher resolution periodically or after sustained empty feedback, with explicit no-probe and random controls; a prototype is implemented and under validation. Second, detector refinement for tiny objects, including a stride-4 (P2) detection head, followed by a single confirmatory evaluation on the sealed holdout. Third, broader deployment evidence: multiple camera sessions with people, varied distance and lighting, human-verified labels, synchronized acquisition, and an external power meter.
+The completed stock/P2 refinements and probing ablations motivate further detector and feedback studies, but the final holdout must not be reused for selecting another method. Future work requires a new confirmation partition, multiple training seeds, repeated target-policy timing and actual contention tests for the probing controller. Broader deployment evidence requires multiple camera sessions with varied distance and lighting, human-verified labels, synchronized acquisition, landmark checks and an external power meter.
 
 % ===========================================================================
 \section{Conclusion}
 
-We built and deployed an RGB--thermal early-fusion detection system with run-time resolution control across three detector families on an edge GPU, and evaluated it at scale on three datasets, two platforms and real resource contention. Adaptive resolution delivered measurable savings in service time, energy and dropped frames on the Jetson, with the largest benefit for the heaviest models, while a well-chosen fixed resolution remained the accuracy reference. The study turns these results into design rules: make detector feedback reliable on the target data, set feasible end-to-end budgets, and sense GPU contention. More broadly, the released system and its one-command reproduction offer a practical testbed for energy-aware multimodal perception on embedded platforms, where lower energy per inference translates directly into longer missions and smaller power budgets.
+We built and deployed an RGB--thermal early-fusion detection system with run-time resolution control across three detector families on an edge GPU, and evaluated it at scale on three datasets, two platforms and real resource contention. Adaptive resolution delivered measurable savings in service time, energy and dropped frames on the Jetson, with the largest benefit for the heaviest models, while a well-chosen fixed resolution remained the accuracy reference. The study turns these results into design rules: make detector feedback reliable on the target data, set feasible end-to-end budgets, and sense GPU contention. More broadly, the released system and its one-command reproduction offer a practical testbed for energy-aware multimodal perception on embedded platforms, where mission energy must also account for host power, acquisition, waiting and skipped inputs.
 
 % ===========================================================================
 \section*{Artifact Availability}
 
-Code, configuration, result tables, figures and reproduction scripts: \url{https://github.com/JWhizard/Dynamic-Resolution-Control-for-Early-Fusion}. Running \texttt{python run.py} rebuilds every table and figure in this paper from the saved study summaries and checks the quoted numbers; \texttt{data/README.md} links the datasets and the raw experiment artifacts (\todo{raw-artifact archive link}). Presentation slides: \todo{slides link}. Video presentation: \todo{YouTube link}.
+Code, configuration, result tables, figures and reproduction scripts: \url{https://github.com/JWhizard/Dynamic-Resolution-Control-for-Early-Fusion}. Running \texttt{python run.py} rebuilds every table and figure in this paper from the saved study summaries and checks the quoted numbers; \texttt{data/README.md} links the datasets and the raw experiment artifacts (\todo{raw-artifact archive link}). Presentation slides: \href{https://github.com/JWhizard/Dynamic-Resolution-Control-for-Early-Fusion/blob/final-report-ieee-paper/docs/deliverables/EMCH585_FINAL_PRESENTATION_20261129.pdf}{repository PDF}. Video presentation: \todo{YouTube link}.
 
 \section*{Acknowledgment}
 

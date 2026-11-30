@@ -21,6 +21,9 @@ SOURCES = {
     "platform_cost": RESULTS / "platform_comparison_20261123" / "summary.csv",
     "contention": RESULTS / "contention_20261129" / "summary.json",
     "camera_replay": RESULTS / "camera_replays_20261129" / "summary.json",
+    "rgbt_refinement": RESULTS / "rgbt_refinement_20261129" / "summary.json",
+    "rgbt_controller_development": RESULTS / "reliability_development_20261129" / "summary.json",
+    "rgbt_final_holdout": RESULTS / "final_holdout_20261129" / "summary.json",
 }
 
 
@@ -130,8 +133,26 @@ def camera_replay():
     return _write_csv("camera_replay", rows, list(rows[0]))
 
 
+def target_table(name, split):
+    rows=[]
+    for r in json.loads(SOURCES[name].read_text()):
+        row=dict(case=r.get('name',r.get('policy')),split=split,frames=r['frames'],
+                 AP_pct=_pct(r['metrics']['AP']),AP_small_pct=_pct(r['metrics']['AP_small']),
+                 pedestrian_recall_pct=_pct(r['metrics']['person_recall50_conf25']),
+                 mean_ms=round(r['mean_ms'],6),p95_ms=round(r['p95_ms'],6),GPU_J_per_frame=round(r['J_per_frame'],6))
+        for cls,ap in r['metrics']['AP_per_class'].items():row['AP_'+cls+'_pct']=_pct(ap) if ap is not None else ''
+        rows.append(row)
+    return _write_csv(name,rows,list(rows[0]))
+
+
+def rgbt_refinement():return target_table('rgbt_refinement','validation')
+def rgbt_controller_development():return target_table('rgbt_controller_development','validation')
+def rgbt_final_holdout():return target_table('rgbt_final_holdout','fresh_holdout')
+
+
 EXPORTS = [m3fd_heldout, kaist_policies, rgbt_tiny_transfer, rgbt_tiny_scale, rgbt_tiny_detail,
-           rgbt_tiny_pedestrian, platform_cost, contention, camera_replay]
+           rgbt_tiny_pedestrian, platform_cost, contention, camera_replay,
+           rgbt_refinement, rgbt_controller_development, rgbt_final_holdout]
 
 
 def main():

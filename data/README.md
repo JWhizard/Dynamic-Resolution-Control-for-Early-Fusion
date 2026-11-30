@@ -17,6 +17,9 @@ are linked below instead of stored here.
 | `contention.csv` | Service time, p95 and AP in the contention window under quiet/CPU/GPU load | `results/processed/contention_20261129/` |
 | `camera_replay.csv` | Service time, p95, skipped arrivals and energy for replays of the M364C recording | `results/processed/camera_replays_20261129/` |
 | `rgbt_tiny_pedestrian.csv` | Pedestrian matches, false positives, recall and precision vs confidence (fixed 640) | `results/processed/rgbt_tiny_diagnostics_20261129/` |
+| `rgbt_refinement.csv` | Original/stock/P2 fixed640 validation AP, per-class AP, pedestrian recall and scoped costs | `results/processed/rgbt_refinement_20261129/` |
+| `rgbt_controller_development.csv` | All eight validation cases, including three probe periods, no-probe and random | `results/processed/reliability_development_20261129/` |
+| `rgbt_final_holdout.csv` | Six frozen cases on 4,294 fresh holdout pairs, same selected detector | `results/processed/final_holdout_20261129/` |
 | `controller_traces/*.csv` | Per-frame chosen resolution, service time, thread count and labeled/detected people for two full KAIST runs (YOLO26n guarded, RetinaNet AIMD) | raw KAIST run files, via `src/reproduce/export_paper_media.py` |
 | `figures/` | Plots of the tables above, written by `python result.py` | — |
 
@@ -54,3 +57,10 @@ camera recording.
 
 Each study's `raw_index.json` under `results/processed/` lists the artifact files and their
 hashes, so a downloaded copy can be checked against the summaries in this repository.
+
+The November 29 final holdout has a create-only protocol/freeze and output SHA-256
+manifest, plus paired uncertainty over ten conservative capture groups. Its raw
+archive is private/local; the completed evaluator must not be rerun as a routine
+reproduction step. `python run.py export` rebuilds its small table from the committed
+summary without accessing holdout images or labels. Camera frames and empty human
+review templates are never distributed as verified ground truth.

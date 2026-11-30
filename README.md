@@ -1,16 +1,26 @@
 # Dynamic-Resolution Control for RGB/IR Early-Fusion Object Detection (M³FD)
 
-CSCE 585 course project. A four-channel (B,G,R,LWIR) early-fusion YOLO26n is served at a per-image
-input resolution of 320, 480 or 640 px. A cheap Scene Analyzer and a depth-3 decision-tree
-controller choose that resolution. The project measures accuracy, latency and energy against fixed
-resolutions, a matched random control and a per-image oracle. See [`PROPOSAL.md`](PROPOSAL.md).
+Course research project on four-channel (B,G,R,IR) detection and causal input-resolution
+control. The current study compares YOLO26n, Faster R-CNN and RetinaNet across M3FD,
+KAIST, RGBT-Tiny and an unannotated indoor camera pilot. It measures accuracy, service,
+streaming delivery where arrivals exist, and explicitly scoped energy. Fixed, adaptive,
+no-probe and random controls preserve mixed and negative findings; the early
+[`PROPOSAL.md`](PROPOSAL.md) describes the initial YOLO-only scope.
+
+The November 29 research draft is in
+[`docs/deliverables/CONFERENCE_PAPER_DRAFT_20261129.md`](docs/deliverables/CONFERENCE_PAPER_DRAFT_20261129.md).
+The final RGBT-Tiny evaluation has a separate
+[`frozen protocol and evidence review`](docs/FINAL_PROTOCOL_REVIEW_20261129.md).
+Its raw inputs, predictions and weights stay outside Git. Existing final run records
+must be monitored and audited; routine reproduction must not launch the holdout again.
+The camera pilot provides timing evidence without human-verified accuracy.
 
 ## Quick start: reproduce the results tables and figures
 
 Needs only Python 3.10+, NumPy and Matplotlib. No datasets or GPU are required.
 
 ```bash
-python run.py        # rebuild data/*.csv from results/processed/, check 18 headline numbers, plot figures
+python run.py        # rebuild data/*.csv from results/processed/, check headline numbers, plot figures
 python result.py     # plot the accuracy, latency and energy figures into data/figures/
 python run.py studies                      # list the full experiment pipelines
 python run.py study rgbt-transfer -- ARGS  # run one full pipeline (needs datasets/hardware)
@@ -335,7 +345,7 @@ but eight DJI filename prefixes occur in both partitions. The later target study
 quarantines related prefixes and exact duplicates before making its new split.
 No target fitting ran in this frozen-transfer comparison.
 
-### November 29 target diagnosis and remaining research queues
+### November 29 completed target and resource studies
 
 Target-trained YOLO26n and its nine development comparisons completed after the
 frozen-transfer study. Fixed 640 achieves 15.511% seven-class validation AP, but
@@ -343,16 +353,21 @@ pedestrian recall remains 1.046% at confidence 0.25. Confidence sweeps and seque
 diagnostics show that reducing thresholds alone does not fix the failures.
 Larger inputs and overlapping tiles do not improve overall AP for this checkpoint.
 
-The remaining software work is serialized: 54 actual CPU/GPU resource cases across
-three detector families, two bounded stock/P2 refinement arms, then probing-policy
-development. Each refinement is capped at 12 epochs or 45 minutes. The new M364C
+The serialized software studies completed: 54 actual CPU/GPU resource cases across
+three detector families, two bounded stock/P2 refinement arms, and eight probing-policy
+development cases. Each refinement used a 12-epoch/45-minute optimization cap. The new M364C
 ten-minute pilot preserves hardware timestamp provenance, but its sparse retained
 pairs do not establish synchronized exposure, registration or camera accuracy.
-Repeated camera timing replays are running separately. The fresh target holdout
-remains sealed until the final method and evaluation protocol are locked.
+All 12 camera timing replays completed. The final target protocol was then frozen
+before six one-time holdout cases: fixed640 AP 11.223%, selected probe16 AP 9.909%.
+The development improvement did not carry over; no further tuning follows holdout.
+See [final results](results/processed/final_holdout_20261129/REPORT.md).
 
 - [Failure analysis and figures](results/processed/rgbt_tiny_diagnostics_20261129/REPORT.md)
 - [Higher-detail action results](results/processed/rgbt_detail_20261129/REPORT.md)
+- [Model refinement comparison](results/processed/rgbt_refinement_20261129/REPORT.md)
+- [Controller development](results/processed/reliability_development_20261129/REPORT.md)
+- [Frozen holdout results](results/processed/final_holdout_20261129/REPORT.md)
 - [Research execution and monitoring protocol](docs/RESEARCH_FOLLOWUP_20261129.md)
 - [Camera recording and pairing report](results/processed/camera_session_20261129/REPORT.md)
 - [Conference research draft PDF](docs/deliverables/CONFERENCE_PAPER_DRAFT_20261129.pdf)

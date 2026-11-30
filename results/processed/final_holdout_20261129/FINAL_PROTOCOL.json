@@ -1,0 +1,303 @@
+{
+  "created_utc": "2026-11-29T21:44:11.862312+00:00",
+  "study": "/mnt/12TB_Drive/whisenaj/EMCH585_training/rgbt_tiny_yolo_20261123/study",
+  "development": "/mnt/12TB_Drive/whisenaj/EMCH585_training/controller_followup_20261129/development",
+  "source": "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2",
+  "checkpoint": {
+    "checkpoint": "/mnt/12TB_Drive/whisenaj/EMCH585_training/rgbt_tiny_yolo_20261123/study/training/best_frozen.pt",
+    "sha256": "be71223fe0c705c007aeb4febf075c57cb34247aa5651e18732a221e8261b5b6",
+    "classes": [
+      "ship",
+      "car",
+      "cyclist",
+      "pedestrian",
+      "bus",
+      "drone",
+      "plane"
+    ],
+    "channels": 4,
+    "selection": "Ultralytics validation mAP50-95 fitness at640; no holdout inference",
+    "plan_sha256": "479318439b9fc6d2870af042d68aaad53ce151d30b7967e0f661aec07d10081f",
+    "original_best": "/mnt/12TB_Drive/whisenaj/EMCH585_training/rgbt_tiny_yolo_20261123/study/training/yolo26n_target/weights/best.pt"
+  },
+  "detector": "original",
+  "detectors": [
+    {
+      "name": "original",
+      "model": {
+        "checkpoint": "/mnt/12TB_Drive/whisenaj/EMCH585_training/rgbt_tiny_yolo_20261123/study/training/best_frozen.pt",
+        "sha256": "be71223fe0c705c007aeb4febf075c57cb34247aa5651e18732a221e8261b5b6",
+        "classes": [
+          "ship",
+          "car",
+          "cyclist",
+          "pedestrian",
+          "bus",
+          "drone",
+          "plane"
+        ],
+        "channels": 4,
+        "selection": "Ultralytics validation mAP50-95 fitness at640; no holdout inference",
+        "plan_sha256": "479318439b9fc6d2870af042d68aaad53ce151d30b7967e0f661aec07d10081f",
+        "original_best": "/mnt/12TB_Drive/whisenaj/EMCH585_training/rgbt_tiny_yolo_20261123/study/training/yolo26n_target/weights/best.pt"
+      },
+      "AP": 0.1551104106907162
+    },
+    {
+      "name": "stock",
+      "model": {
+        "checkpoint": "/mnt/12TB_Drive/whisenaj/EMCH585_training/research_followup_20261129/stock/best_frozen.pt",
+        "sha256": "0786283f20b83be46e9ba407cd8354fb94838abb073f9295a9b53b21d12cce80",
+        "classes": [
+          "ship",
+          "car",
+          "cyclist",
+          "pedestrian",
+          "bus",
+          "drone",
+          "plane"
+        ],
+        "channels": 4,
+        "plan_sha256": "6099eac57758e9eb5bbc77978cfedbb12120801e3c1340c0ad11ff966e12df72",
+        "selection": "Validation mAP50\u201395 at640; development only",
+        "arm": "stock"
+      },
+      "AP": 0.1528606380416415
+    },
+    {
+      "name": "p2",
+      "model": {
+        "checkpoint": "/mnt/12TB_Drive/whisenaj/EMCH585_training/research_followup_20261129/p2/best_frozen.pt",
+        "sha256": "bf737eda3feda6b6bbb8fe5cc07ec2a2e6eefbe432423030fb5d4aa17802f389",
+        "classes": [
+          "ship",
+          "car",
+          "cyclist",
+          "pedestrian",
+          "bus",
+          "drone",
+          "plane"
+        ],
+        "channels": 4,
+        "plan_sha256": "2717d006c8bfcbf10b7e7744c21f0030640ff53d90281605cc7c688a01c53fe3",
+        "selection": "Validation mAP50\u201395 at640; development only",
+        "arm": "p2"
+      },
+      "AP": 0.06458320737938623
+    }
+  ],
+  "preflight": {
+    "original": {
+      "channels": 4,
+      "classes": {
+        "0": "ship",
+        "1": "car",
+        "2": "cyclist",
+        "3": "pedestrian",
+        "4": "bus",
+        "5": "drone",
+        "6": "plane"
+      },
+      "strides": [
+        8.0,
+        16.0,
+        32.0
+      ],
+      "sha256": "be71223fe0c705c007aeb4febf075c57cb34247aa5651e18732a221e8261b5b6"
+    },
+    "stock": {
+      "channels": 4,
+      "classes": {
+        "0": "ship",
+        "1": "car",
+        "2": "cyclist",
+        "3": "pedestrian",
+        "4": "bus",
+        "5": "drone",
+        "6": "plane"
+      },
+      "strides": [
+        8.0,
+        16.0,
+        32.0
+      ],
+      "sha256": "0786283f20b83be46e9ba407cd8354fb94838abb073f9295a9b53b21d12cce80"
+    },
+    "p2": {
+      "channels": 4,
+      "classes": {
+        "0": "ship",
+        "1": "car",
+        "2": "cyclist",
+        "3": "pedestrian",
+        "4": "bus",
+        "5": "drone",
+        "6": "plane"
+      },
+      "strides": [
+        4.0,
+        8.0,
+        16.0,
+        32.0
+      ],
+      "sha256": "bf737eda3feda6b6bbb8fe5cc07ec2a2e6eefbe432423030fb5d4aa17802f389"
+    }
+  },
+  "classes": [
+    "ship",
+    "car",
+    "cyclist",
+    "pedestrian",
+    "bus",
+    "drone",
+    "plane"
+  ],
+  "channel_order": "B,G,R,IR",
+  "cases": [
+    "probe:16",
+    "fixed:640",
+    "fixed:960",
+    "no-probe",
+    "fixed:480",
+    "validation-mix-random"
+  ],
+  "probe": "probe:16",
+  "strongest_fixed": "fixed:640",
+  "budget_fixed": "fixed:640",
+  "budget_feasible": true,
+  "detector_rule": "Highest fixed640 validation seven-class AP; original priority on exact ties",
+  "probe_rule": "Among probe periods4/8/16, highest validation AP with p95<=25ms; ties lower mean; if none feasible choose lowestp95 and retain infeasibility",
+  "reference_rule": "Highest validation AP among fixed480/640/960; tie lower mean. Also retain budget-feasible reference (fallback fastest p95).",
+  "random_probabilities": {
+    "fixed:480": 0.19167232405521611,
+    "fixed:640": 0.23353699932111338,
+    "fixed:960": 0.5747906766236706
+  },
+  "seed": 42,
+  "budget_ms": 25,
+  "gpu_uuid": "GPU-c1ac767b-2eb6-6a70-6409-44664d62ef58",
+  "nvml_index": 3,
+  "policy_settings": {
+    "base": "fixed:640",
+    "detail": "fixed:960",
+    "low": "fixed:480",
+    "novelty_threshold": 0.12,
+    "empty_guard": 4,
+    "dwell": 4,
+    "reserve": 0.1,
+    "features": [
+      64,
+      48
+    ],
+    "person_class": 3
+  },
+  "profiling": "10 warmups per action on first TRAIN frame; median last5 initializes costs; profile anew once, separate wall cost",
+  "scoring": "Existing exact native-coordinate pycocotools seven-class IoU .50:.95 AP, AP-small, per-class AP; pedestrian recall IoU.5/conf.25/maxDets100; detection conf>.001; native clipping; no additional NMS",
+  "timing": "One offline serial run/case: decode + novelty + transfer + inference + D2H + synchronization + policy update; output/score writes excluded; no drops/age claims",
+  "energy": "NVML total GPU-device counter delta over inference loop including Python inter-frame overhead, excludes CPU/host/loading/warmup/scoring; not isolated model energy",
+  "uncertainty": "1000 paired capture-group bootstrap resamples, seed20261129; ten conservative groups; macro group AP and within-group mean/p95 differences; not pooled AP CI, independent scenes or repeated timing uncertainty",
+  "failure_policy": "Create-only RUN_STARTED; exclusive lock; no automatic retry. Preserve partials; document mechanical recovery before any missing-work resume. No method tuning after test.",
+  "scope": "Seed42 exploratory training; single-run timing; random probabilities are not measured cost matching; holdout scores never select methods.",
+  "hashes": {
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/controller_followup_20261129/development/DEVELOPMENT_CANDIDATE.json": "f6e5ebe8749d675cf97e47b82266f0b9f895d3ee7028c426ee3bc05da8761518",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/controller_followup_20261129/development/plan.json": "70a5cff3306ea3fd0cf8c930dfd3833f82eed263ce414dccd824bc84064c5475",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/controller_followup_20261129/development/summary.json": "86febf8a0b455ac7e2bf9e2bd14abaa5bfab6f802435c58c98cb11ec98151932",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/common/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/common/repro.py": "7f14a9543480292863da51264b5e69e2d271e686c4a4fc84ee73c065bbbec5e4",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/controller_sequence.py": "2f32c46d5f9dc23345298154dba69f7138d0938d5398e2cba223de2211f3a5fd",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/__init__.py": "32b5cadccbd67cb6ee8026752c4bfab57f0b5750c48ec8f29e11407cc0bf038e",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/adaptive_study.py": "ab6daefc562950173e50e04f8e07a73b592a727179365fcdda9e52510474333c",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/analyze_followup.py": "cf42abaf1296fddcfa7cc0c059c1085219f741e310379f9cb462f6fa0f699cb2",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/analyze_long_kaist.py": "47ac73805806409e4598dd87be14bae1195648e1e8a77b11a804b8dc7baceb76",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/benchmark_family_trt.py": "c74a3d8522296c7f20abeeafb1112b192f3ff8b06d75d4ccb82abc5c5aceb75d",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/build_family_trt.py": "cc6e3fbacfcc011fc9b93121b928cdce478097a28597aac9b040359cb419c8c8",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/capture.py": "e4c2e0aa72f9157ddc96e3e409961bce3e90404c7333a191f72ebf4a85d5181c",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/cold_start.py": "1e13cff3af9648520cc54e9dc8fb1cd2bbd5fc428a52917ec9fedefdb5053aa3",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/compare_rgbt_tiny.py": "6aec316572ca05d5ce4760a1d77fbad27ecd8fc548d2f1003dbf45afd23498fc",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/content_transitions.py": "bd09283477542b69244070067d7b7eedd7523d1ebfcac95f8f3361d9bfa69cf4",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/contention_study.py": "756cc7214d0c0219b7653ea5cc45e993577cf2042eedb535a381757aca79e82b",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/controlled_load.py": "14802f95bb898490fdc83fefc99e82f427254708c19cbd1d7d64c28a6cdc179a",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/detector_families.py": "df493e0298fa34322ebe1c23a7e12b2a85dc52a3d8befcf3fca35098fa557e98",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/evaluate_families.py": "9f3bc5712d29f83dd6331ab323dcdbc63837f9a851cb7ea277b5e892bdaa73a0",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/evaluate_reliability.py": "aaaaf1ae7cd7c066b5cae9259d957026d7ee9c83d08ca0e929fc81db812e88e4",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/evaluate_rgbt_detail.py": "06a113f74d09ff92410b9797812ad26e9af1bb2600fd935b217651142fb6baa0",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/evaluate_rgbt_development.py": "cba5d27c571806552e82dde2f81111eeda9adc6d1e2842db18812234ea5f566b",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/export_family_full.py": "1a0ab77144a3e6ac46488b14fdbecdb1b8d650e71a3b93e39a4ff316946d0eeb",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/export_tensorrt.py": "949ddaf4e1c51a82737f0e12915ea398647ed9cc03a45c563d789dca5e3ae8b1",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/extract_kaist_selection.py": "2103c9b292fa057bdd7e7af76496873389adeaecfade813fb4516738bfe2242e",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/family_reference.py": "39aaed8ce61acc84c95256e06a37d9913b74eee2c592be3addbe47ed6b51f1d8",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/family_trt_backend.py": "07efceb6571c85e3e6e5c58d2c848cf61a940dc6a3aa2d761a28ccf7543000e2",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/final_holdout.py": "f274704ed71670d10a69b9a91be902fcc7aa0bab511b3ebdf4b1427172175d3d",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/fix_roi_onnx.py": "3165e9e46c28ac45749cd3ee00b5e7e22d4a118caa7ab64e6b5004866b1e74f9",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/followup.py": "dd4a4d7570a5d0dd9068fd33ff900f425efcbb3103d33d82c6fd53bec060dbda",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/import_video.py": "d4326f58f385359cf6d01abd129ce6b8ea78ce035734842d521820b34ce95140",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/kaist_selection.py": "cde7ad64830eee6df0031c10361bddbee948d1411ddadfe4b503520d4837d754",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/make_presentation.py": "96bc42c257fb2f7b203bc62e9b73a85a711f99bc271f6e41fa033c308f1bd160",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/matched_platform_cost.py": "626eb3b1bc84832f03677bc88c6f6854077123b8d755e573f9e4616eb448aa4e",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/pilot.py": "1b544df8e307389c528ed1f88dc5560c43e9426d11e98d20b2d68aea067c6807",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/plot_followup.py": "e88a0ea3ee1cae5eb2043b7f4104a80b7f373d34a899ab45a47493e283fdcf08",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/policies.py": "c59bda7e6740eb86d991f15ce289a398c73374c702ce1b36540db2b83fff1232",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/power.py": "fc606dcecdd15582ea57f136fd14e69138a618634dd42fc21e357c28432cc8aa",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/prepare_kaist.py": "158d861bc4d82c56ada734368cb00fb203c2255a2720c617c096f607a7c0ad15",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/prepare_kaist_video.py": "7afdf459ca5551335922d262bf206603522d36e74753b223ae0b0968ffaa13bc",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/prepare_rgbt_training.py": "4c9907765db9ecfeb666edb2d0e565a70bc69ded5c740e0054e5dabf3f4b1d3d",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/reliability_policy.py": "3bf26e529f0b21a2b6d48b0290318a319c8e56061e32eb4cdbcd59d4540ea817",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/render_report.py": "94b4d6624e34c4567d2ccbc023046baa264ef84002408d3933ed4f3749f5dc8c",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/report.py": "2913fb910a0bebb53f2ef673f8f37522d2a78a8a40f872b0b502c094281d4dbf",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/report_adaptive.py": "355e6a63e578c7876133b545b0c8502c843f6bf94ae1aa0cabe832ba161abcb0",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/report_cross_dataset.py": "29ff0aa27f4d22352c0c01630a50b6376c74ce98f62f9b2c6c4e2d37d13c2a5b",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/report_family_trt.py": "8b1f6eab60079c29dcfaaad3e446bb068d647c1ab26680718f0358bbee07f7cb",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/report_kaist_video.py": "d48f32607bf1c634a97c7404b418e17abc3850374a0f264ce3e8bf1cd911ffb4",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/report_platform_cost.py": "47f45cbb81336094b4748b453c448a5cb231049c58e815e3043c66b543988ead",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/resources.py": "dcddcc85b134000bde77958864aa58bb77e9a571672b08d5d87c6174f9e583ce",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/run.py": "c72bed2dde3d9ccaa8eff01ea4436d8d1f15cf6b0ad03eb28cfdbfc8da4abbcb",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/run_kaist_video.py": "f3f62caac09120f7459a908900b8aa6d4f35149e3b21b358ac72b4dee1a07b5d",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/score.py": "68c353711eeff61e9c81f25ce6e9a17b935d66b342d701951948f54267a92865",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/setup_energy.py": "c28f5d0fead8515e8990efbc2951335fc17b5bba62bc7daca3b67e44efe4179b",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/start_long_kaist.py": "a7b3b6ba3d2b15e6fa41129694f6b1f439fe0bfe76b73c3ba8a2630ca588305a",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/streaming.py": "e226e145458664a389ea61690354b7ac1a166a6cb4a020c61dcfed9bba2b3ed0",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/summarize_long_kaist.py": "5447538a5e52fccea349bb06cac84f52a930e685a08c16446c7e23e09e86e49c",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/switch_cost.py": "74143fd92762aeb1fb216e5a1ede8a4dafee2683ebd0e520a79ad1a9600c6e45",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/tensorrt_backend.py": "f77e344c431a207a3e441b0e1d0d8be26098f774d926aa0ea23f098e695879fc",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/train_families.py": "630ce06b54db9b5d9cd20348087c673be028b0da6eb38ce2d5781ea543a1da46",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/train_rgbt_refinement.py": "44cd2e51d43ca1ced8176ceb6db999bbfcf5d9b4247c04fbc16065ff85a2a576",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/train_rgbt_yolo.py": "e01defde95182270469a2446ac8b5663f263e8c49c2f726b3af8c45c882045e9",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/transitions.py": "d848ceff605807ba47a96caf7b9d93550038d1ae494efa03dff611e16b24c8c9",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/update_review_deliverables.py": "8e37df295bce50c5bce49bd49ab4d1bf8965fa7fd971005c7a6ccf24aedade76",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/validate_family_trt.py": "e6404232c56bd9726824de6d65ed400aef705c54a29238d95b5a508b63a062ff",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/validate_tensorrt.py": "863b60b6bb96c080262fe9832bf6a79d38321a06cc43729cac0536d7d7df914b",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/experiments/verify_capture.py": "9b492065011fe6612a3d46cf96d1f74e1a94b03f0c4bbfa84fa2d21d14606666",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/fusion/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/fusion/high_detail.py": "581bf6d8a91ad27526ec3c63e9017c44f2b3503b91aa02da2485da49481dbc7c",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/fusion/p2warm.py": "6ca0f7fd7d1ed52ca609bc92546a27487982e88e60a0fa4c1923d3239562a8de",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/fusion/paired_dataset.py": "d1e1e6a51efa6aeafe4ef97a8dc8dac5d7071b16666a90bc669e577ed13988f7",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/fusion/preprocess.py": "08dce7c3a9fa8d0eeecc4eef6a44480e95ebcf16cb955550703f99aedb62fa6c",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/fusion/stem.py": "92adce2e9cbf72eea66ca1adb017d5beb7f5fd4ded1716a59898937ab7e5dd14",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/fusion/trainer.py": "21dd01c14af8cdf9b01f92a9eb7b8543bfe5070ec2b1e48bc396b8c8cebb8368",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/probe_features.py": "9c0501a937bbd74b759c85089b825821fe7e6823fae0236c425dce2d9884bec6",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/final_holdout_20261129/src_v2/scripts/run_final_holdout.py": "cd76de58c727877a06caee3a783e3b1cc53c0bdd51749bf5163e02208eb9c7c3",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/research_followup_20261129/p2/BEST_MODEL.json": "38b273f432899448c0187fd75a40e0986303bac1010ceb3494a9973cc3009cda",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/research_followup_20261129/p2/PREFLIGHT.json": "9ae97562c42e990da15988f635c8ec1df7abd7a392c6b0e260bbd514a95da515",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/research_followup_20261129/p2/best_frozen.pt": "bf737eda3feda6b6bbb8fe5cc07ec2a2e6eefbe432423030fb5d4aa17802f389",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/research_followup_20261129/p2/plan.json": "2717d006c8bfcbf10b7e7744c21f0030640ff53d90281605cc7c688a01c53fe3",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/research_followup_20261129/p2_evaluation/COMPLETED.json": "2b1877b835ddb9e7f1dc3220b3fcba3ee65dd16061b8d45937f69dc076e3f2cf",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/research_followup_20261129/p2_evaluation/plan.json": "ecefc603a8408966aaf0dd4f6184b2d095093a631eff0ff0af9386eab40de967",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/research_followup_20261129/p2_evaluation/summary.json": "bd328b0a951f00cc7ab8494f2952e4e45d1405b12c24ea9982272a39e61a4e3a",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/research_followup_20261129/stock/BEST_MODEL.json": "3c38c78b1d66e831e64e139d2af7f8d85144401fd443b60cc09cfffd39b7c200",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/research_followup_20261129/stock/PREFLIGHT.json": "550be8dd883f5898b99e028458d0f27015f41a6dc113350c7faed6edff23c2ae",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/research_followup_20261129/stock/best_frozen.pt": "0786283f20b83be46e9ba407cd8354fb94838abb073f9295a9b53b21d12cce80",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/research_followup_20261129/stock/plan.json": "6099eac57758e9eb5bbc77978cfedbb12120801e3c1340c0ad11ff966e12df72",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/research_followup_20261129/stock_evaluation/COMPLETED.json": "2b1877b835ddb9e7f1dc3220b3fcba3ee65dd16061b8d45937f69dc076e3f2cf",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/research_followup_20261129/stock_evaluation/plan.json": "80ecc0fb309b5ae0dbfb5fa74b0bda39fb2ee917633afe4f58b33860e7325f21",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/research_followup_20261129/stock_evaluation/summary.json": "17149fa3951fc96085f755dd9b2b02f29c850af0c79101549303e39558497c8c",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/rgbt_tiny_yolo_20261123/study/PREPARED.json": "9d9f60b5131a1df261e5728d2d21b0c06188810431338fe4a482ed8646f72ff6",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/rgbt_tiny_yolo_20261123/study/holdout_annotations.json": "f176838924b949b85af057c2416ce27febd640772ac5be09665994dc30c7964a",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/rgbt_tiny_yolo_20261123/study/holdout_manifest.json": "54565a58a979b8f1dd7aa7a61cddfa844f0ce6e3f589bf3379a9604f9fc73917",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/rgbt_tiny_yolo_20261123/study/plan.json": "479318439b9fc6d2870af042d68aaad53ce151d30b7967e0f661aec07d10081f",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/rgbt_tiny_yolo_20261123/study/train_annotations.json": "c04a1a333bc19d391b97313dd2767959a4720a86e42d797307fe5bb13b6a4ac5",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/rgbt_tiny_yolo_20261123/study/train_manifest.json": "8290b413dd4403b718fe6e25044a4c20d46949232d32fbbd922e9997145cd299",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/rgbt_tiny_yolo_20261123/study/training/best_frozen.pt": "be71223fe0c705c007aeb4febf075c57cb34247aa5651e18732a221e8261b5b6",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/rgbt_tiny_yolo_20261123/study/val_annotations.json": "18ce41306053c481211add23dc9af7188ee6c19c67cb85b37d225585313bc0bc",
+    "/mnt/12TB_Drive/whisenaj/EMCH585_training/rgbt_tiny_yolo_20261123/study/val_manifest.json": "75bd3a67c014a7d5ef3b40fd7eb756bb2193de42c4e35d941092295e5fe62f14"
+  }
+}

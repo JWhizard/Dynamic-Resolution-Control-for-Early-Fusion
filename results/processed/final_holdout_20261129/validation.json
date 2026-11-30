@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "cases": 6,
+  "frames_per_case": 4294,
+  "groups": 10,
+  "outputs_hash_verified": true,
+  "protocol_sha256": "85d15ee48c217f8fb13985a03ceba7aa60185ed898691a312261eb1f21ca69b1"
+}
