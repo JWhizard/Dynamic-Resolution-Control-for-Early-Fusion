@@ -1,0 +1,54 @@
+{
+  "run": "/media/imsel/4TBSSD/EMCH585_Artifacts/m364c_outdoor_20261130/flir_capture_2026-11-30_15-49-07/run_yolo26n_guarded_offline.json",
+  "manifest": "/media/imsel/4TBSSD/EMCH585_Artifacts/m364c_outdoor_20261130/flir_capture_2026-11-30_15-49-07/paired_affine/manifest.json",
+  "capture": "/home/imsel/EMCH585_Workspace/data_capture/hdsdi/2.50x/flir_capture_2026-11-30_15-49-07",
+  "rendered_frames": 190,
+  "duration_seconds": 22.5,
+  "speed": 2.0,
+  "stride": 1,
+  "scale": 1.0,
+  "resolution_mix": {
+    "576": 108,
+    "544": 21,
+    "640": 45,
+    "480": 16
+  },
+  "resolution_changes": 10,
+  "mean_service_ms": 59.0,
+  "budget_ms": 100.0,
+  "budget_miss_fraction": 0.0,
+  "displayed_confidence": 0.25,
+  "pair_skew_ms": {
+    "median": 72.34836999999999,
+    "p95": 126.77518585,
+    "max": 148.30803
+  },
+  "affine": {
+    "capture": "/home/imsel/EMCH585_Workspace/data_capture/hdsdi/2.50x/flir_capture_2026-11-30_15-49-07",
+    "thermal_to_rgb": [
+      [
+        0.938399,
+        0.003708,
+        82.342289
+      ],
+      [
+        -0.014392,
+        0.911928,
+        126.426194
+      ]
+    ],
+    "grid_scale": 0.88,
+    "grid_ncc": 0.3099,
+    "ecc_correlation": 0.3331,
+    "method": "Estimate a thermal->RGB affine for one HD-SDI M364C capture from its static background."
+  },
+  "protocol": "Offline TensorRT replay on the Jetson AGX Orin of every saved RGB frame of the clip, paired with the nearest thermal frame after a clock-offset estimate and aligned with a background-estimated affine. Native image display, not simulated lower-resolution imagery.",
+  "note": "outdoor, 2.5\u00d7 zoom",
+  "theme": "light",
+  "text_color": "#000000",
+  "footnote": false,
+  "badge": false,
+  "metrics": false,
+  "title": false,
+  "selection": "Whole clip; unlabeled, so this illustrates controller behavior, not accuracy."
+}

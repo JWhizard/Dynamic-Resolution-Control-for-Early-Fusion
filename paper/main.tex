@@ -195,10 +195,11 @@ Dataset & Size & Role in this study \\
 M3FD~\cite{liu2022m3fd} & \MthreefdPairs{} pairs, 6 classes & Source training; held-out test of all three families \\
 KAIST~\cite{hwang2015kaist} & 6 sequences, \KaistPairs{} pairs & Frozen transfer as 20\,Hz causal video; day vs.\ night \\
 RGBT-Tiny~\cite{ying2024rgbttiny} & \RgbtPairs{} pairs, 7 classes & Frozen transfer (3 shared classes); target training on a group-disjoint split \\
-Own camera & \ReplayPairs{} paired frames, 10\,min & Unlabeled timing and energy replay on the Jetson \\
+Own camera & FLIR M364C: \ReplayPairs{} indoor pairs (10\,min); 2 outdoor clips (45, 82\,s) & Indoor: unlabeled timing and energy replay on the Jetson; outdoor: qualitative examples only \\
 \bottomrule
 \end{tabular}
 \end{table}
+
 
 
 \begin{figure*}[t]
@@ -211,11 +212,11 @@ Own camera & \ReplayPairs{} paired frames, 10\,min & Unlabeled timing and energy
 \tikz\draw[boxcar, line width=1pt] (0,0) rectangle (0.3,0.2); car \quad
 \tikz\draw[boxbus, line width=1pt] (0,0) rectangle (0.3,0.2); bus/truck \quad
 \tikz{\fill[gray!60] (0,0) rectangle (0.3,0.2); \draw[white, line width=1pt] (0.04,0.03) rectangle (0.26,0.17);} other class}
-\caption{Example RGB--thermal pairs from every data source, with ground-truth boxes drawn by TikZ from the original annotations. M3FD test image with \GalleryMtfObjects{} objects; KAIST set08/V000 by day (\GalleryKaistDayPeople{} people; the same frame is marked in Fig.~\ref{fig:trace}) and set11/V000 by night (\GalleryKaistNightPeople{} people); an RGBT-Tiny drone frame with \GalleryRgbtObjects{} objects, most only a few pixels wide (boxes shown on the visible image, whose coordinates the annotations use); and our own unlabeled indoor recording. KAIST images: Hwang et al.~\cite{hwang2015kaist}, CC BY-NC-SA 4.0.}
+\caption{Example RGB--thermal pairs from every data source, with ground-truth boxes drawn by TikZ from the original annotations. M3FD test image with \GalleryMtfObjects{} objects; KAIST set08/V000 by day (\GalleryKaistDayPeople{} people; the same frame is marked in Fig.~\ref{fig:trace}) and set11/V000 by night (\GalleryKaistNightPeople{} people); an RGBT-Tiny drone frame with \GalleryRgbtObjects{} objects, most only a few pixels wide (boxes shown on the visible image, whose coordinates the annotations use); and an unlabeled outdoor frame from our own FLIR M364C at 2.5$\times$ zoom (thermal frame matched within 16\,ms after clock-offset correction; views not registered). KAIST images: Hwang et al.~\cite{hwang2015kaist}, CC BY-NC-SA 4.0.}
 \label{fig:gallery}
 \end{figure*}
 
-\textbf{Datasets.} Table~\ref{tab:data} lists the data and Fig.~\ref{fig:gallery} shows an example pair from each source. The contrast between them is the central difficulty of the study: KAIST pedestrians span tens of pixels, while RGBT-Tiny objects seen from a drone are often only a few pixels wide. M3FD~\cite{liu2022m3fd}: \MthreefdPairs{} pairs split by capture sequence into \MthreefdSplit{} train/validation/test, so frames from one sequence never cross splits. KAIST~\cite{hwang2015kaist}: six full test sequences (three day, three night), \KaistPairs{} unique pairs, replayed as 20\,Hz video. RGBT-Tiny~\cite{ying2024rgbttiny}: \RgbtPairs{} pairs; the official test split for frozen transfer on the shared classes (bus, car, person), and a capture-group-disjoint split of \RgbtTrain{}/\RgbtVal{}/\RgbtHoldout{} pairs for target training, whose holdout is evaluated once after the detector, policies and comparison protocol are frozen. We also recorded a ten-minute session with our own RGB--thermal camera.
+\textbf{Datasets.} Table~\ref{tab:data} lists the data and Fig.~\ref{fig:gallery} shows an example pair from each source. The contrast between them is the central difficulty of the study: KAIST pedestrians span tens of pixels, while RGBT-Tiny objects seen from a drone are often only a few pixels wide. M3FD~\cite{liu2022m3fd}: \MthreefdPairs{} pairs split by capture sequence into \MthreefdSplit{} train/validation/test, so frames from one sequence never cross splits. KAIST~\cite{hwang2015kaist}: six full test sequences (three day, three night), \KaistPairs{} unique pairs, replayed as 20\,Hz video. RGBT-Tiny~\cite{ying2024rgbttiny}: \RgbtPairs{} pairs; the official test split for frozen transfer on the shared classes (bus, car, person), and a capture-group-disjoint split of \RgbtTrain{}/\RgbtVal{}/\RgbtHoldout{} pairs for target training, whose holdout is evaluated once after the detector, policies and comparison protocol are frozen. We also recorded with our own FLIR M364C pan--tilt RGB--thermal camera (Fig.~\ref{fig:camera}a): a ten-minute indoor session for the timing replay and two unlabeled outdoor clips beside a road (44.5\,s fixed, 81.9\,s panning through $187^\circ$) with people, cars and a bus, used only as qualitative examples.
 
 \textbf{Platforms.} An NVIDIA Jetson AGX Orin (TensorRT 10.3, FP32) is the edge target. A workstation with four RTX 6000 Ada GPUs and a Xeon w9-3495X CPU (PyTorch 2.10, CUDA 12.8, Ultralytics 8.4.14, Torchvision 0.25) trains the models and serves as the reference platform. Timing on both platforms uses batch size one, a fixed set of CPU cores, fresh processes and excluded warm-up calls. The Orin reports energy from its named power rails; the workstation reports the NVML GPU energy counter.
 
@@ -628,19 +629,25 @@ Model & Fixed & Guarded & $\Delta$ & Quiet & GPU load \\
 \end{tabular}
 \end{table}
 
-\textbf{Own camera.} Finally, we replayed \ReplayPairs{} timestamp-paired frames from a ten-minute recording of our own RGB--thermal camera on the Jetson in \ReplayTrials{} fresh-process trials (Fig.~\ref{fig:camera}). Offline service was \CamYoloMs, \CamRetinaMs{} and \CamFrcnnMs\,ms for YOLO26n, RetinaNet and Faster R-CNN, at \CamYoloJ, \CamRetinaJ{} and \CamFrcnnJ\,J of host-rail energy per frame. Wall-clock replays of YOLO26n at the recorded arrival times skipped \CamRealtimeSkipped{} arrivals, with \CamRealtimeMs\,ms mean service. These sparse-timeline replays do not establish live full-rate sensor throughput or detection accuracy.
+
+\textbf{Own camera.} Finally, we replayed \ReplayPairs{} timestamp-paired frames from a ten-minute indoor recording of our own FLIR M364C camera on the Jetson in \ReplayTrials{} fresh-process trials (Fig.~\ref{fig:camera}b). Offline service was \CamYoloMs, \CamRetinaMs{} and \CamFrcnnMs\,ms for YOLO26n, RetinaNet and Faster R-CNN, at \CamYoloJ, \CamRetinaJ{} and \CamFrcnnJ\,J of host-rail energy per frame. Wall-clock replays of YOLO26n at the recorded arrival times skipped \CamRealtimeSkipped{} arrivals, with \CamRealtimeMs\,ms mean service. These sparse-timeline replays do not establish live full-rate sensor throughput or detection accuracy.
 
 \begin{figure}[t]
 \centering
+\begin{minipage}[b]{0.29\columnwidth}\centering
+\includegraphics[width=\linewidth]{figures/m364c_setup.jpg}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.69\columnwidth}\centering
 \begin{tikzpicture}
-\begin{axis}[barstyle, bar width=11pt, ylabel={Service (ms)}, ymax=140,
-  xticklabels={YOLO26n,RetinaNet,Faster R-CNN}]
+\begin{axis}[barstyle, width=1.04\linewidth, height=4.0cm, bar width=7pt, ylabel={Service (ms)}, ymax=140,
+  xticklabels={YOLO26n,RetinaNet,F.\,R-CNN}]
 \addplot[fill=amber, draw=none] table[x expr=\coordindex, y=service] {generated/camera.dat};
 \addplot[fill=slate, draw=none] table[x expr=\coordindex, y=p95] {generated/camera.dat};
 \legend{Mean, Mean run p95}
 \end{axis}
 \end{tikzpicture}
-\caption{Jetson replay of our own ten-minute RGB--thermal recording (\ReplayPairs{} pairs, three fresh processes per family, 576\,px). YOLO26n serves frames in \CamYoloMs\,ms on average, and mean run p95 stays within 12--26\% of the mean for all families. The scene is unannotated, so this measures timing and energy only.}
+\end{minipage}
+\caption{Own camera. (a, left) Our FLIR M364C RGB--thermal pan--tilt camera beside the road for the outdoor captures. (b, right) Jetson replay of the ten-minute indoor recording (\ReplayPairs{} pairs, three fresh processes per family, 576\,px); mean run p95 stays within 12--26\% of the mean. Unannotated, so timing and energy only.}
 \label{fig:camera}
 \end{figure}
 
@@ -671,11 +678,11 @@ Model & Fixed & Guarded & $\Delta$ & Quiet & GPU load \\
 
 \textbf{Internal validity.} Plans, checkpoints, thresholds and budgets were frozen before inference; every case records input, code and checkpoint hashes; and RGBT-Tiny scores reproduce exactly from saved predictions. Each long KAIST case ran once, so per-case timing noise is not averaged out, although timing studies elsewhere use three fresh processes.
 
-\textbf{External validity.} KAIST provides six full test sequences, so bootstrap intervals are wide and per-sequence effects matter. Frozen transfer uses source-trained models; the separate seven-class target study includes train/validation fitting and a frozen final holdout. We evaluate two physical platforms, and the backends differ between them. Energy on the Orin integrates shared host rails, while workstation energy is GPU-only; we report them separately. The camera study covers one indoor scene without labels, and separate day and night recordings are not natural lighting transitions. ApproxDet and Chanakya were verified for compatibility only: ApproxDet's graph and scheduler run in an isolated environment but its original case data could not be retrieved, and Chanakya was exercised through its policy interface on synthetic states. Our local policies are transparent baselines rather than reproductions. The separate RGBT-Tiny final holdout was opened only after protocol freeze and contains ten conservative capture groups. Single-seed training and one timing run per final policy limit confirmation; no tuning follows these scores.
+\textbf{External validity.} KAIST provides six full test sequences, so bootstrap intervals are wide and per-sequence effects matter. Frozen transfer uses source-trained models; the separate seven-class target study includes train/validation fitting and a frozen final holdout. We evaluate two physical platforms, and the backends differ between them. Energy on the Orin integrates shared host rails, while workstation energy is GPU-only; we report them separately. The camera timing study covers one unlabeled indoor scene; the outdoor clips are unlabeled and not replayed, and separate day and night recordings are not natural lighting transitions. ApproxDet and Chanakya were verified for compatibility only: ApproxDet's graph and scheduler run in an isolated environment but its original case data could not be retrieved, and Chanakya was exercised through its policy interface on synthetic states. Our local policies are transparent baselines rather than reproductions. The separate RGBT-Tiny final holdout was opened only after protocol freeze and contains ten conservative capture groups. Single-seed training and one timing run per final policy limit confirmation; no tuning follows these scores.
 
 \textbf{Construct validity.} Causal streaming AP penalizes stale output, which is the right construct for real-time use but is not comparable to offline benchmark AP. Energy per completed inference can reward skipping frames, which is why we also report energy per source arrival and drops.
 
-\textbf{Broader impact.} Lower device energy per inference may benefit search-and-rescue, wildlife and driver-assistance applications, but does not by itself establish reduced whole-mission energy. The same sensing can be used for surveillance; our own recording shows an indoor lab without people, and we link the public datasets under their original licenses rather than redistributing them.
+\textbf{Broader impact.} Lower device energy per inference may benefit search-and-rescue, wildlife and driver-assistance applications, but does not by itself establish reduced whole-mission energy. The same sensing can be used for surveillance; our outdoor clips show passers-by only as downscaled examples, and we link the public datasets under their original licenses rather than redistributing them.
 
 % ===========================================================================
 \section{Future Work}

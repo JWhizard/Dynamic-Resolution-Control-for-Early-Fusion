@@ -69,7 +69,7 @@ EXAMPLE_FRAME_IMAGE_ID = "4926"   # KAIST set08/V000 I00859, the daytime example
 
 # Gallery: dataset columns, and box colors by class (thermal-safe, visible on dark and bright frames).
 GALLERY = [("m3fd", "M3FD (source)"), ("kaist_day", "KAIST day"), ("kaist_night", "KAIST night"),
-           ("rgbt", "RGBT-Tiny"), ("camera", "Own camera")]
+           ("rgbt", "RGBT-Tiny"), ("camera", "Own FLIR M364C")]
 BOX_COLOR = {"person": "amber", "pedestrian": "amber", "car": "boxcar", "bus": "boxbus", "truck": "boxbus"}
 
 

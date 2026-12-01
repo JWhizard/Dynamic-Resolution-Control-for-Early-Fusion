@@ -7,7 +7,8 @@ This is the one step that needs the raw artifacts (see data/README.md); its outp
 
 Usage:
   python src/reproduce/export_paper_media.py --artifacts /media/imsel/4TBSSD/EMCH585_Artifacts \
-      --picks DIR_WITH_M3FD_AND_RGBT_PICKS
+      --picks DIR_WITH_M3FD_AND_RGBT_PICKS --camera-captures ~/EMCH585_Workspace/data_capture
+  (add --camera-only to refresh just the own-camera panel; --artifacts/--picks are then unused)
 The M3FD and RGBT-Tiny picks (frames + boxes.json) come from the selection script recorded in
 paper/figures/samples.json under "provenance".
 """
@@ -32,7 +33,10 @@ KAIST_FRAMES = {
     "kaist_day": ("set08_V000", "I00859"),
     "kaist_night": ("set11_V000", "I00099"),
 }
-CAMERA_PAIR = 500
+# Own FLIR M364C example: outdoor 2.5x capture of 2026-11-30, RGB frame 2924 (HD-SDI, system clock) paired
+# with thermal frame 41268 (camera hardware clock) after the clock-offset estimate in camera_pair().
+CAMERA_CAPTURE = "hdsdi/2.50x/flir_capture_2026-11-30_15-49-07"
+CAMERA_RGB_FRAME = 2924
 WIDTH = 520  # px; enough for a quarter-page panel at print resolution
 
 
@@ -73,11 +77,45 @@ def norm(boxes, w, h, labels=None):
     return out
 
 
+def camera_pair(capture, rgb_frame):
+    """Pair one saved RGB_HDSDI PNG with the nearest saved THERMAL PNG in time.
+
+    RGB timestamps are system epoch ms and thermal timestamps are camera-uptime ms, so the offset between
+    the clocks is the median gap between adjacent RGB/thermal rows of metadata.csv (rows are in arrival order).
+    Returns (rgb_path, thermal_path, offset_ms, residual_ms)."""
+    import statistics
+    rows = list(csv.DictReader(open(capture / "metadata.csv")))
+    gaps = [(int(x["timestamp_ms"]) - int(y["timestamp_ms"])) * (1 if x["camera_type"] == "RGB_HDSDI" else -1)
+            for x, y in zip(rows, rows[1:]) if {x["camera_type"], y["camera_type"]} == {"RGB_HDSDI", "THERMAL"}]
+    offset = statistics.median(gaps)
+    rgb = next((capture / "PNG/RGB_HDSDI").glob(f"{rgb_frame:08d}_*.png"))
+    t_rgb = int(rgb.stem.split("_ns")[1]) / 1e6
+    th = min((capture / "PNG/THERMAL").glob("*.png"), key=lambda f: abs(int(f.stem.split("_ns")[1]) / 1e6 + offset - t_rgb))
+    return rgb, th, offset, int(th.stem.split("_ns")[1]) / 1e6 + offset - t_rgb
+
+
+def export_camera(capture_root, samples):
+    rgb, th, offset, resid = camera_pair(capture_root / CAMERA_CAPTURE, CAMERA_RGB_FRAME)
+    save(Image.open(rgb), "camera_rgb")
+    save(Image.open(th), "camera_ir")
+    samples["camera"] = dict(source=f"Own FLIR M364C outdoor capture {CAMERA_CAPTURE}, RGB {rgb.name} with thermal {th.name} "
+                                    f"(clock offset {offset:.0f} ms, residual {resid:+.1f} ms; unlabeled)", boxes=[], thermal_boxes=False)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--artifacts", type=Path, required=True)
     p.add_argument("--picks", type=Path, required=True)
+    p.add_argument("--camera-captures", type=Path, required=True, help="the data_capture/ directory of FLIR M364C recordings")
+    p.add_argument("--camera-only", action="store_true", help="refresh only the own-camera panel in samples.json")
     a = p.parse_args()
+
+    if a.camera_only:
+        samples = json.loads((FIGS / "samples.json").read_text())
+        export_camera(a.camera_captures, samples)
+        (FIGS / "samples.json").write_text(json.dumps(samples, indent=1) + "\n")
+        print("updated camera panel:", samples["camera"]["source"])
+        return
 
     for name, rel in RUNS.items():
         print("wrote", export_trace(a.artifacts, name, rel).relative_to(ROOT))
@@ -107,10 +145,7 @@ def main():
         samples[name] = dict(source=f"KAIST {seq.replace('_', '/')} {frame}", boxes=norm(boxes, img["width"], img["height"]),
                              thermal_boxes=True)
 
-    cam = a.artifacts / "m364c_session_20261129/paired"
-    save(Image.open(cam / f"rgb_{CAMERA_PAIR:06d}.jpg"), "camera_rgb")
-    save(Image.open(cam / f"thermal_{CAMERA_PAIR:06d}.jpg"), "camera_ir")
-    samples["camera"] = dict(source=f"Own M364C recording, retained pair {CAMERA_PAIR} (unlabeled)", boxes=[], thermal_boxes=False)
+    export_camera(a.camera_captures, samples)
 
     samples["provenance"] = ("M3FD/RGBT-Tiny frames chosen on the workstation as the test image with the most classes "
                              "(M3FD: 6-25 objects; RGBT-Tiny: 15-40 objects, then most pedestrians); KAIST frames are "

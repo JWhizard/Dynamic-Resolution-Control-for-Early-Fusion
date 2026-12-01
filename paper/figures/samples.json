@@ -598,7 +598,7 @@
   "thermal_boxes": true
  },
  "camera": {
-  "source": "Own M364C recording, retained pair 500 (unlabeled)",
+  "source": "Own FLIR M364C outdoor capture hdsdi/2.50x/flir_capture_2026-11-30_15-49-07, RGB 00002924_fc48c405_ns1796071748388000000.png with thermal 00041268_cd1f78ba_ns1709912293103.png (clock offset 1796070038460 ms, residual -15.7 ms; unlabeled)",
   "boxes": [],
   "thermal_boxes": false
  },
