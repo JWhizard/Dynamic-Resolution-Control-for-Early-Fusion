@@ -1,17 +1,19 @@
-runs/
 __pycache__/
+.pytest_cache/
 *.pkl
 *.pt
-results/cache/
-captures/
-.venv/
 *.log
+.venv/
+Models/results/cache/
+Models/captures/
 
-# The live dynamic-resolution demo needs this compact deployment checkpoint.
-!runs/
-runs/*
-!runs/ms_fusion_seed42/
-runs/ms_fusion_seed42/*
-!runs/ms_fusion_seed42/weights/
-runs/ms_fusion_seed42/weights/*
-!runs/ms_fusion_seed42/weights/best.pt
+# Superseded draft renders of the M364C controller GIFs (~350 MB); kept locally only.
+Figures/drafts/
+
+# Training runs are local only, except the compact checkpoint the live demo needs.
+Models/runs/*
+!Models/runs/ms_fusion_seed42/
+Models/runs/ms_fusion_seed42/*
+!Models/runs/ms_fusion_seed42/weights/
+Models/runs/ms_fusion_seed42/weights/*
+!Models/runs/ms_fusion_seed42/weights/best.pt

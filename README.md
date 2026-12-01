@@ -5,37 +5,53 @@ control. The current study compares YOLO26n, Faster R-CNN and RetinaNet across M
 KAIST, RGBT-Tiny and an unannotated indoor camera pilot. It measures accuracy, service,
 streaming delivery where arrivals exist, and explicitly scoped energy. Fixed, adaptive,
 no-probe and random controls preserve mixed and negative findings; the early
-[`PROPOSAL.md`](PROPOSAL.md) describes the initial YOLO-only scope.
+[`PROPOSAL.md`](Misc/PROPOSAL.md) describes the initial YOLO-only scope.
 
-The November 29 research draft is in
-[`docs/deliverables/CONFERENCE_PAPER_DRAFT_20261129.md`](docs/deliverables/CONFERENCE_PAPER_DRAFT_20261129.md).
+The final IEEE paper is [`Submission/Paper/EMCH585_IEEE_PAPER.pdf`](Submission/Paper/EMCH585_IEEE_PAPER.pdf)
+and the presentations are in [`Submission/Presentations/`](Submission/Presentations/).
 The final RGBT-Tiny evaluation has a separate
-[`frozen protocol and evidence review`](docs/FINAL_PROTOCOL_REVIEW_20261129.md).
+[`frozen protocol and evidence review`](Misc/docs/FINAL_PROTOCOL_REVIEW_20261129.md).
 Its raw inputs, predictions and weights stay outside Git. Existing final run records
 must be monitored and audited; routine reproduction must not launch the holdout again.
 The camera pilot provides timing evidence without human-verified accuracy.
+
+## Repository layout
+
+| Folder | Contents |
+|---|---|
+| [`Submission/`](Submission/) | Final deliverables: `Presentations/` (all slide decks and their PDFs) and `Paper/` (final IEEE paper PDF, `latex/` source, earlier `drafts/`) |
+| [`Code/`](Code/) | All source code: entry points, `experiments/`, `fusion/`, `src/`, `scripts/`, `tests/`, `configs/`, `splits/`, `dashboard/`, `figure_scripts/`, `deck/` |
+| [`Figures/`](Figures/) | All figures and animations, including `data_plots/` (paper plots), `deliverables/` (deck media) and `datacapture_equipment/` photos |
+| [`Models/`](Models/) | Runs, test results and outputs: `runs/` (checkpoints), `results/` (per-study processed results), `data/` (result tables) |
+| [`Misc/`](Misc/) | Everything else: `docs/` (protocols, reviews, plans), course `instructions/`, proposal, FLIR setup notes |
+
+`Code/` contains symlinks (`results`, `runs`, `data`, `figures`, `docs`, `paper`, `captures`) that point to
+the folders above, so the code's repo-relative paths still resolve. **Run all commands from `Code/`.**
+Unless noted otherwise, paths in the rest of this README are relative to `Code/`.
 
 ## Quick start: reproduce the results tables and figures
 
 Needs only Python 3.10+, NumPy and Matplotlib. No datasets or GPU are required.
 
 ```bash
+cd Code
 python run.py        # rebuild data/*.csv from results/processed/, check headline numbers, plot figures
 python result.py     # plot the accuracy, latency and energy figures into data/figures/
 python run.py studies                      # list the full experiment pipelines
 python run.py study rgbt-transfer -- ARGS  # run one full pipeline (needs datasets/hardware)
 ```
 
-The IEEE-format paper is in [`paper/`](paper/). Every number and plot in it comes from
+The IEEE-format paper source is in [`Submission/Paper/latex/`](Submission/Paper/latex/) (`Code/paper`). Every number and plot in it comes from
 `paper/generated/`, which `python run.py` writes from `data/`. To rebuild the PDF:
 
 ```bash
 python run.py paper && cd paper && latexmk -pdf main.tex   # needs pdflatex, TikZ, pgfplots
 ```
 
-Result tables and figures are in [`data/`](data/). The datasets and the ~37 GB of raw
-experiment artifacts are linked from [`data/README.md`](data/README.md). References are in
-[`references.bib`](references.bib).
+Result tables are in [`Models/data/`](Models/data/) and their plots in [`Figures/data_plots/`](Figures/data_plots/).
+The datasets and the ~37 GB of raw experiment artifacts are linked from
+[`Models/data/README.md`](Models/data/README.md). References are in
+[`Submission/Paper/latex/references.bib`](Submission/Paper/latex/references.bib).
 
 ## AI assistance
 
@@ -45,7 +61,7 @@ and drafting documentation. Every reported number comes from logged measurements
 hardware (Jetson AGX Orin and the RTX 6000 Ada workstation), traceable through the hashes and
 reports in `results/processed/`.
 
-## Layout
+## Code layout (inside `Code/`)
 
 | Path | What it is |
 |---|---|
@@ -242,7 +258,7 @@ The local research extension adds ordered RGB/IR capture, video replay,
 per-frame tail-latency/controller-overhead traces, Jetson INA3221 rail energy,
 controlled inference-thread changes, CPU contention, synthetic modality stress,
 and fixed/feedback/sequence baseline comparisons. Start with
-[`docs/RESEARCH_EVALUATION.md`](docs/RESEARCH_EVALUATION.md).
+[`docs/RESEARCH_EVALUATION.md`](Misc/docs/RESEARCH_EVALUATION.md).
 
 ```bash
 .venv/bin/python -m experiments.pilot --manifest captures/research_flir_pilot/manifest.json \
@@ -265,11 +281,11 @@ CPU/GPU/memory contention, causal streaming accuracy, guarded-policy ablations,
 and cold/warm measurements. Frozen night transfer is weak; robustness and
 cross-detector/platform claims remain unproven.
 
-- [Measured GPU results](results/processed/orin_followup_20261113/REPORT.md)
-- [GPU setup and reproduction](docs/GPU_SETUP.md)
-- [Report draft](docs/deliverables/REPORT_DRAFT.md)
-- [Presentation draft](docs/deliverables/EMCH585_PROGRESS_DRAFT.pptx)
-- [Published-baseline/training plan](docs/BASELINE_REPRODUCTION_PLAN.md)
+- [Measured GPU results](Models/results/processed/orin_followup_20261113/REPORT.md)
+- [GPU setup and reproduction](Misc/docs/GPU_SETUP.md)
+- [Report draft](Submission/Paper/drafts/REPORT_DRAFT.md)
+- [Presentation draft](Submission/Presentations/EMCH585_PROGRESS_DRAFT.pptx)
+- [Published-baseline/training plan](Misc/docs/BASELINE_REPRODUCTION_PLAN.md)
 
 ### November 16 held-out detector comparison
 
@@ -279,7 +295,7 @@ M3FD test pairs: AP 41.21% (YOLO26n multi-scale), 40.16% (Faster R-CNN),
 and 30.37% (RetinaNet). Training budgets/preprocessing differ; adaptive-resolution
 and cross-platform comparisons remain open.
 
-- [Scores, protocol, limitations and reproduction](results/processed/heldout_families_20261116/REPORT.md)
+- [Scores, protocol, limitations and reproduction](Models/results/processed/heldout_families_20261116/REPORT.md)
 
 ### November 16 cross-family adaptive-resolution follow-up
 
@@ -289,7 +305,7 @@ accuracy/cost win across all three detectors. Disk PNG decoding dominates the
 primary workstation service costs. New-family Jetson CPU results are slow;
 new-family GPU deployment and longer continuous-video experiments remain open.
 
-- [Adaptive results, plots, methods and limits](results/processed/adaptive_families_20261116/REPORT.md)
+- [Adaptive results, plots, methods and limits](Models/results/processed/adaptive_families_20261116/REPORT.md)
 
 ### November 16 complete Jetson GPU deployment
 
@@ -301,8 +317,8 @@ processes per case and measured controller/latency/named-rail energy costs.
 49 targeted tests passed. The short indoor clip remains unannotated; stable
 new-family tails and broader continuous-video robustness remain open.
 
-- [GPU deployment results and plots](results/processed/family_trt_20261116/REPORT.md)
-- [Export, validation and reproduction](docs/FAMILY_TENSORRT.md)
+- [GPU deployment results and plots](Models/results/processed/family_trt_20261116/REPORT.md)
+- [Export, validation and reproduction](Misc/docs/FAMILY_TENSORRT.md)
 
 ### November 19 full-sequence labeled video evaluation
 
@@ -312,10 +328,10 @@ source-frame evaluations across the policy/control matrix. Latest-due-input
 replay processed 280,026 arrivals and dropped 175,545. The study extends earlier
 30-second prefixes and does not use KAIST for model or policy fitting.
 
-- [Per-sequence scores, costs and completion validation](results/processed/kaist_long_video_20261118/REPORT.md)
-- [Fixed/adaptive comparison, day/night accuracy, drops, latency and energy analysis](results/processed/kaist_long_video_20261118/analysis_20261119/REPORT.md)
-- [Dataset selection, frozen protocol and reproduction](docs/KAIST_VIDEO_PROTOCOL.md)
-- [Project to-do list](docs/EMCH585_PROJECT_TODO.txt)
+- [Per-sequence scores, costs and completion validation](Models/results/processed/kaist_long_video_20261118/REPORT.md)
+- [Fixed/adaptive comparison, day/night accuracy, drops, latency and energy analysis](Models/results/processed/kaist_long_video_20261118/analysis_20261119/REPORT.md)
+- [Dataset selection, frozen protocol and reproduction](Misc/docs/KAIST_VIDEO_PROTOCOL.md)
+- [Project to-do list](Misc/docs/EMCH585_PROJECT_TODO.txt)
 
 The analysis reports sequence-macro accuracy and pooled latency/age percentiles;
 dataset-pooled COCO accuracy is not claimed. Separate day/night clips do not demonstrate
@@ -330,13 +346,13 @@ COCO AP is 54.730% / 51.904% / 43.793% on M3FD and 0.095% / 0.114% / 0.013%
 on RGBT-Tiny for YOLO26n / Faster R-CNN / RetinaNet, respectively. This is
 frozen transfer, not within-dataset training or an intrinsic dataset ranking.
 
-- [Comparison, class metrics, object-scale audit and validation](results/processed/rgbt_tiny_comparison_20261123/REPORT.md)
-- [Matched-input Orin/workstation costs and energy measurement scopes](results/processed/platform_comparison_20261123/REPORT.md)
-- [Updated report PDF](docs/deliverables/EMCH585_REPORT_REVIEW_20261123.pdf)
-- [Editable Word report](docs/deliverables/EMCH585_REPORT_REVIEW_20261123.docx)
-- [Updated slides with recorded daytime/nighttime GIFs](docs/deliverables/EMCH585_PROGRESS_REVIEW_20261123.pptx)
-- [Slide PDF](docs/deliverables/EMCH585_PROGRESS_REVIEW_20261123.pdf)
-- [Current checklist](docs/EMCH585_PROJECT_TODO.txt)
+- [Comparison, class metrics, object-scale audit and validation](Models/results/processed/rgbt_tiny_comparison_20261123/REPORT.md)
+- [Matched-input Orin/workstation costs and energy measurement scopes](Models/results/processed/platform_comparison_20261123/REPORT.md)
+- [Updated report PDF](Submission/Paper/drafts/EMCH585_REPORT_REVIEW_20261123.pdf)
+- [Editable Word report](Submission/Paper/drafts/EMCH585_REPORT_REVIEW_20261123.docx)
+- [Updated slides with recorded daytime/nighttime GIFs](Submission/Presentations/EMCH585_PROGRESS_REVIEW_20261123.pptx)
+- [Slide PDF](Submission/Presentations/EMCH585_PROGRESS_REVIEW_20261123.pdf)
+- [Current checklist](Misc/docs/EMCH585_PROJECT_TODO.txt)
 
 The 18 platform runs use identical predecoded inputs and three fresh processes
 per model/platform. Backends differ, and NVML GPU energy and Orin host rail sums
@@ -361,19 +377,19 @@ pairs do not establish synchronized exposure, registration or camera accuracy.
 All 12 camera timing replays completed. The final target protocol was then frozen
 before six one-time holdout cases: fixed640 AP 11.223%, selected probe16 AP 9.909%.
 The development improvement did not carry over; no further tuning follows holdout.
-See [final results](results/processed/final_holdout_20261129/REPORT.md).
+See [final results](Models/results/processed/final_holdout_20261129/REPORT.md).
 
-- [Failure analysis and figures](results/processed/rgbt_tiny_diagnostics_20261129/REPORT.md)
-- [Higher-detail action results](results/processed/rgbt_detail_20261129/REPORT.md)
-- [Model refinement comparison](results/processed/rgbt_refinement_20261129/REPORT.md)
-- [Controller development](results/processed/reliability_development_20261129/REPORT.md)
-- [Frozen holdout results](results/processed/final_holdout_20261129/REPORT.md)
-- [Research execution and monitoring protocol](docs/RESEARCH_FOLLOWUP_20261129.md)
-- [Camera recording and pairing report](results/processed/camera_session_20261129/REPORT.md)
-- [Conference research draft PDF](docs/deliverables/CONFERENCE_PAPER_DRAFT_20261129.pdf)
-- [Editable conference draft](docs/deliverables/CONFERENCE_PAPER_DRAFT_20261129.docx)
-- [Updated review slides](docs/deliverables/EMCH585_PROGRESS_REVIEW_20261129.pptx)
-- [Claim review](docs/CLAIM_REVIEW_20261129.md) and [targeted validation](docs/VALIDATION_20261129.md)
+- [Failure analysis and figures](Models/results/processed/rgbt_tiny_diagnostics_20261129/REPORT.md)
+- [Higher-detail action results](Models/results/processed/rgbt_detail_20261129/REPORT.md)
+- [Model refinement comparison](Models/results/processed/rgbt_refinement_20261129/REPORT.md)
+- [Controller development](Models/results/processed/reliability_development_20261129/REPORT.md)
+- [Frozen holdout results](Models/results/processed/final_holdout_20261129/REPORT.md)
+- [Research execution and monitoring protocol](Misc/docs/RESEARCH_FOLLOWUP_20261129.md)
+- [Camera recording and pairing report](Models/results/processed/camera_session_20261129/REPORT.md)
+- [Conference research draft PDF](Submission/Paper/drafts/CONFERENCE_PAPER_DRAFT_20261129.pdf)
+- [Editable conference draft](Submission/Paper/drafts/CONFERENCE_PAPER_DRAFT_20261129.docx)
+- [Updated review slides](Submission/Presentations/EMCH585_PROGRESS_REVIEW_20261129.pptx)
+- [Claim review](Misc/docs/CLAIM_REVIEW_20261129.md) and [targeted validation](Misc/docs/VALIDATION_20261129.md)
 
 Live local progress is in `TODO/RESEARCH_QUEUE_STATUS.json`. Published-baseline
 compatibility checks remain distinct from full reproduction, and varied camera
