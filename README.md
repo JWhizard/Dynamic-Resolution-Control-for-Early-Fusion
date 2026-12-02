@@ -56,8 +56,8 @@ The datasets and the ~37 GB of raw experiment artifacts are linked from
 ## AI assistance
 
 OpenAI Codex and Anthropic Claude were used as coding assistants in this project: writing and
-refactoring experiment, evaluation and plotting code, running and monitoring experiment queues,
-and drafting documentation. Every reported number comes from logged measurements on the project
+refactoring experiment, evaluation and plotting code, and running and monitoring experiment queues.
+Every reported number comes from logged measurements on the project
 hardware (Jetson AGX Orin and the RTX 6000 Ada workstation), traceable through the hashes and
 reports in `results/processed/`.
 
