@@ -1,0 +1,145 @@
+% WACV version of the paper (2027 author kit). The IEEE version is in ../latex.
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\PassOptionsToPackage{table}{xcolor}
+\usepackage[review,applications]{wacv}
+\usepackage{array}
+\urlstyle{same}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc,backgrounds}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{compat=1.16}
+\input{generated/numbers.tex}
+\definecolor{amber}{HTML}{E8833A}
+\definecolor{teal}{HTML}{2A9D8F}
+\definecolor{slate}{HTML}{5B6B7F}
+\definecolor{rust}{HTML}{B9473A}
+\definecolor{steel}{HTML}{8AA1B1}
+\definecolor{mist}{HTML}{F2F4F7}
+\definecolor{boxcar}{HTML}{22D3EE}
+\definecolor{boxbus}{HTML}{E879F9}
+\makeatletter\newcommand{\inputrows}[1]{\@@input #1 }\makeatother
+
+\pgfplotsset{
+  barstyle/.style={
+    ybar, area legend, width=\columnwidth, height=4.6cm,
+    enlarge x limits=0.22, ymin=0,
+    xtick=data, tick label style={font=\footnotesize},
+    label style={font=\footnotesize}, title style={font=\footnotesize},
+    legend style={font=\scriptsize, draw=none, fill=none, legend columns=-1, at={(0.5,1.02)}, anchor=south},
+    nodes near coords, every node near coord/.append style={font=\tiny, /pgf/number format/fixed, /pgf/number format/precision=1},
+    ymajorgrids, grid style={gray!20}, axis line style={gray!60}, tick style={gray!60},
+  },
+}
+
+\definecolor{wacvblue}{rgb}{0.21,0.49,0.74}
+\usepackage[pagebackref,breaklinks,colorlinks,allcolors=wacvblue]{hyperref}
+\hypersetup{pdfauthor={},pdftitle={}}
+\def\wacvPaperID{*****} % enter the paper ID from the submission system
+\def\confName{WACV}
+\def\confYear{2027} % update when the WACV 2028 author kit is released
+\title{Closed-Loop Resolution Control for Real-Time RGB--Thermal Detection on Edge Devices\\ Supplementary Material}
+\author{Anonymous}
+
+\begin{document}
+\maketitle
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thesection}{\Alph{section}}
+
+\section{System overview}
+
+\Cref{fig:system} shows the complete loop around the controller of the main paper.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize, >={Stealth[length=1.6mm]},
+  sstep/.style={draw=black, fill=white, align=center, minimum height=0.85cm, inner sep=3pt},
+  sdata/.style={sstep, rounded corners=3pt}]
+\node[sdata, minimum width=1.9cm, minimum height=0.55cm] (rgb) at (0,0.4) {RGB frame};
+\node[sdata, minimum width=1.9cm, minimum height=0.55cm] (ir) at (0,-0.4) {Thermal frame};
+\node[sstep, minimum width=2.1cm] (fuse) at (2.85,0) {\textbf{Early fusion}\\4-ch B,G,R,IR};
+\node[sstep, minimum width=2.2cm] (resize) at (5.7,0) {\textbf{Resize}\\long side $r\in\mathcal{A}$};
+\node[sstep, minimum width=4.2cm] (det) at (9.6,0) {\textbf{Detector adapter}\\YOLO26n $\cdot$ Faster R-CNN $\cdot$ RetinaNet\\PyTorch or TensorRT FP32};
+\node[sdata, minimum width=2.1cm] (out) at (13.5,0) {\textbf{Output}\\boxes, scores,\\service time};
+\node[sstep, minimum width=9.9cm] (ctrl) at (9.6,-1.65) {\textbf{Resolution controller}\\previous detections $\cdot$ EMA cost per resolution $\cdot$ latency budget with 10\% reserve $\cdot$ switch cost $\cdot$ 4-frame hysteresis};
+\draw[->] (rgb.east) -- (fuse.west); \draw[->] (ir.east) -- (fuse.west);
+\draw[->] (fuse) -- (resize); \draw[->] (resize) -- (det); \draw[->] (det) -- (out);
+\draw[->, dashed] (out.south) -- node[left] {next frame} (out.south |- ctrl.north);
+\draw[->] (resize.south |- ctrl.north) -- node[right] {$r_t$} (resize.south);
+\end{tikzpicture}
+\caption{System overview. RGB and thermal frames are fused into one four-channel tensor; the controller picks the input resolution from the previous frame's detections and measured costs; a common adapter runs any of three detector families on PyTorch or TensorRT. The same loop runs offline, in timed replay and on the live camera dashboard. The dashed arrow feeds the next decision.}
+\label{fig:system}
+\end{figure*}
+
+\section{Source accuracy}
+
+\Cref{fig:m3fd} shows source accuracy on M3FD.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[barstyle, bar width=11pt, ylabel={COCO AP (\%)}, ymax=50,
+  xticklabels={YOLO26n,Faster R-CNN,RetinaNet}]
+\addplot[fill=amber, draw=none] table[x expr=\coordindex, y=AP] {generated/m3fd.dat};
+\addplot[fill=teal, draw=none] table[x expr=\coordindex, y=APs] {generated/m3fd.dat};
+\legend{AP, AP-small}
+\end{axis}
+\end{tikzpicture}
+\caption{Source accuracy on the 419-pair M3FD test split at a fixed 576\,px input. All three families exceed 30\% AP with four-channel fusion; YOLO26n leads overall and Faster R-CNN on small objects.}
+\label{fig:m3fd}
+\end{figure}
+
+\section{Target refinement and holdout protocol}
+
+This experiment asks whether the detector or the controller can be improved on RGBT-Tiny, and whether any improvement holds on data never used for development.
+
+\textbf{Detector.} We continued training the RGBT-Tiny detector in two ways: with its original architecture, and with an added high-resolution (stride-four, P2) detection layer. Each run was limited to 12 epochs or 45 minutes. Neither improved validation AP at 640\,px: the original detector scored 15.5\%, continued training 15.3\% and the P2 variant 6.5\%. We therefore kept the original. The two variants reuse pretrained weights differently, so this is not a pure comparison of architectures.
+
+\textbf{Controller.} We then tested a \emph{probing} controller. It normally runs at 640\,px and periodically requests a 960\,px frame to look for objects it may have missed. It can also request one early when the image changes or no people have been detected, and it runs a probe only if the budget allows. It uses no labels or future frames. We compared probe periods of 4, 8 and 16 frames with fixed 480, 640 and 960\,px, the same controller without probes, and a random mix of resolutions with frequencies frozen from validation. Probing every 16 frames (Probe16) was the best choice within the budget on validation: 16.3\% AP against 15.5\% for fixed 640\,px, at 24\% more service time.
+
+\textbf{Holdout.} Before opening the holdout we locked the checkpoint, code, settings and comparisons, and we tuned nothing afterwards. The holdout table of the main paper lists all results. Service time covers decoding, features, transfers, inference and policy updates. The validation gain did not carry over: Probe16 reached \pgfmathprintnumber[fixed,precision=1]{\FinalProbeAP}\% AP against \pgfmathprintnumber[fixed,precision=1]{\FinalFixedAP}\% for fixed 640\,px, with \pgfmathprintnumber[fixed,precision=0]{\FinalServiceIncrease}\% more service time.
+
+\textbf{Uncertainty.} We resampled the ten holdout capture groups 1{,}000 times. The resulting intervals show sensitivity to which groups are included. They do not cover differences between locations, training seeds or repeated timing runs. These group averages weight every group equally, so they differ from the pooled AP in the holdout table of the main paper.
+
+\section{Platform timing and contention details}
+
+\Cref{fig:platform} compares platforms and \cref{tab:contention} lists the contention results.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[barstyle, bar width=11pt, ylabel={Mean service (ms)}, ymax=115,
+  xticklabels={YOLO26n,Faster R-CNN,RetinaNet}]
+\addplot[fill=amber, draw=none] table[x expr=\coordindex, y=orin] {generated/platform.dat};
+\addplot[fill=slate, draw=none] table[x expr=\coordindex, y=ws] {generated/platform.dat};
+\legend{Jetson AGX Orin (TensorRT), RTX 6000 Ada (PyTorch)}
+\end{axis}
+\end{tikzpicture}
+\caption{Matched-input service time at 576\,px, three fresh processes per model and platform. The Orin runs YOLO26n in \OrinYoloMs\,ms, within a 30\,Hz frame period; the heavier families need 2--4$\times$ longer, which motivates resolution control on the edge device.}
+\label{fig:platform}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrcc@{}}
+\toprule
+ & \multicolumn{3}{c}{AP (\%)} & \multicolumn{2}{c}{Service fixed / guarded (ms)} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-6}
+Model & Fixed & Guarded & $\Delta$ & Quiet & GPU load \\
+\midrule
+\inputrows{generated/table_contention.tex}
+\bottomrule
+\end{tabular}
+\caption{Contention window: AP and service of fixed 576\,px vs.\ guarded under a frozen 25\,ms budget (M3FD validation, middle third)}
+\label{tab:contention}
+\end{table}
+
+\section{FLIR M364C timing replay}
+
+We replayed \ReplayPairs{} timestamp-paired frames from a ten-minute indoor recording from the FLIR M364C camera on the Jetson in \ReplayTrials{} fresh-process trials. Offline service was \CamYoloMs, \CamRetinaMs{} and \CamFrcnnMs\,ms for YOLO26n, RetinaNet and Faster R-CNN, at \CamYoloJ, \CamRetinaJ{} and \CamFrcnnJ\,J of host-rail energy per frame. Wall-clock replays of YOLO26n at the recorded arrival times skipped \CamRealtimeSkipped{} arrivals, with \CamRealtimeMs\,ms mean service. These sparse-timeline replays do not establish live full-rate sensor throughput or detection accuracy.
+
+
+\end{document}

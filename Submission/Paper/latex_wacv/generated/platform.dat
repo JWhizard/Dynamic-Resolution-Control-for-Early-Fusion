@@ -1,0 +1,4 @@
+model orin ws
+YOLO26n 26.194 4.187
+Faster-R-CNN 95.645 8.89
+RetinaNet 58.146 14.644

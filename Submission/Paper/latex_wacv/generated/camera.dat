@@ -1,0 +1,4 @@
+model service p95
+YOLO26n 34.278 43.267
+RetinaNet 76.477 86.319
+Faster-R-CNN 108.308 121.244

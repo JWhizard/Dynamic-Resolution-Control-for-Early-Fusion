@@ -1,0 +1,192 @@
+% References for "Dynamic Resolution Control for RGB-Thermal Detection".
+% Datasets, detectors, adaptive-inference baselines, and tools used in the project.
+
+% ---------- Datasets ----------
+@inproceedings{liu2022m3fd,
+  title     = {Target-aware Dual Adversarial Learning and a Multi-scenario Multi-Modality Benchmark to Fuse Infrared and Visible for Object Detection},
+  author    = {Liu, Jinyuan and Fan, Xin and Huang, Zhanbo and Wu, Guanyao and Liu, Risheng and Zhong, Wei and Luo, Zhongxuan},
+  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  year      = {2022},
+  note      = {{M3FD} dataset. arXiv:2203.16220. Code and data: https://github.com/JinyuanLiu-CV/TarDAL},
+  pages     = {5792--5801},
+  doi       = {10.1109/CVPR52688.2022.00571}
+}
+
+@inproceedings{hwang2015kaist,
+  title     = {Multispectral Pedestrian Detection: Benchmark Dataset and Baselines},
+  author    = {Hwang, Soonmin and Park, Jaesik and Kim, Namil and Choi, Yukyung and Kweon, In So},
+  booktitle = {Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)},
+  year      = {2015},
+  note      = {{KAIST} dataset, {CC BY-NC-SA} 4.0. https://github.com/SoonminHwang/rgbt-ped-detection},
+  pages     = {1037--1045},
+  doi       = {10.1109/CVPR.2015.7298706}
+}
+
+@article{ying2024rgbttiny,
+  title   = {Visible-Thermal Tiny Object Detection: A Benchmark Dataset and Baselines},
+  author  = {Ying, Xinyi and Xiao, Chao and Li, Ruojing and He, Xu and Li, Boyang and Cao, Xu and Li, Zhaoxu and Wang, Yingqian and Hu, Mingyuan and Xu, Qingyu and Lin, Zaiping and Li, Miao and Zhou, Shilin and An, Wei and Sheng, Weidong and Liu, Li},
+  journal = {IEEE Transactions on Pattern Analysis and Machine Intelligence},
+  year    = {2025},
+  note    = {{RGBT-Tiny} dataset. arXiv:2406.14482. https://github.com/XinyiYing/RGBT-Tiny},
+  volume    = {47},
+  number    = {7},
+  pages     = {6088--6096},
+  doi       = {10.1109/TPAMI.2025.3544621}
+}
+
+@inproceedings{lin2014coco,
+  title     = {Microsoft {COCO}: Common Objects in Context},
+  author    = {Lin, Tsung-Yi and Maire, Michael and Belongie, Serge and Hays, James and Perona, Pietro and Ramanan, Deva and Doll{\'a}r, Piotr and Zitnick, C. Lawrence},
+  booktitle = {European Conference on Computer Vision (ECCV)},
+  year      = {2014},
+  note      = {{COCO} evaluation protocol ({AP}, {AP-small}) via pycocotools},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {8693},
+  pages     = {740--755},
+  doi       = {10.1007/978-3-319-10602-1_48}
+}
+
+% ---------- Detectors ----------
+@article{jocher2026yolo26,
+  title   = {Ultralytics {YOLO26}: Unified Real-Time End-to-End Vision Models},
+  author  = {Jocher, Glenn and Qiu, Jing and Liu, Mengyu and Lyu, Shuai and Akyon, Fatih Cagatay and Kalfaoglu, Muhammet Esat},
+  journal = {arXiv preprint arXiv:2606.03748},
+  year    = {2026}
+}
+
+@inproceedings{ren2015fasterrcnn,
+  title     = {Faster {R-CNN}: Towards Real-Time Object Detection with Region Proposal Networks},
+  author    = {Ren, Shaoqing and He, Kaiming and Girshick, Ross and Sun, Jian},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  volume    = {28},
+  year      = {2015},
+  pages     = {91--99}
+}
+
+@inproceedings{lin2017retinanet,
+  title     = {Focal Loss for Dense Object Detection},
+  author    = {Lin, Tsung-Yi and Goyal, Priya and Girshick, Ross and He, Kaiming and Doll{\'a}r, Piotr},
+  booktitle = {Proceedings of the IEEE International Conference on Computer Vision (ICCV)},
+  year      = {2017},
+  pages     = {2999--3007},
+  doi       = {10.1109/ICCV.2017.324}
+}
+
+% ---------- Adaptive inference ----------
+@inproceedings{chin2019adascale,
+  title     = {{AdaScale}: Towards Real-time Video Object Detection Using Adaptive Scaling},
+  author    = {Chin, Ting-Wu and Ding, Ruizhou and Marculescu, Diana},
+  booktitle = {Proceedings of Machine Learning and Systems (SysML/MLSys)},
+  volume    = {1},
+  year      = {2019},
+  note      = {arXiv:1902.02910}
+}
+
+@inproceedings{xu2020approxdet,
+  title     = {{ApproxDet}: Content and Contention-Aware Approximate Object Detection for Mobiles},
+  author    = {Xu, Ran and Zhang, Chen-lin and Wang, Pengcheng and Lee, Jayoung and Mitra, Subrata and Chaterji, Somali and Li, Yin and Bagchi, Saurabh},
+  booktitle = {Proceedings of the 18th ACM Conference on Embedded Networked Sensor Systems (SenSys)},
+  year      = {2020},
+  note      = {arXiv:2010.10754},
+  pages     = {449--462},
+  doi       = {10.1145/3384419.3431159}
+}
+
+@inproceedings{ghosh2023chanakya,
+  title     = {Chanakya: Learning Runtime Decisions for Adaptive Real-Time Perception},
+  author    = {Ghosh, Anurag and Balloli, Vaibhav and Nambi, Akshay and Singh, Aditya and Ganu, Tanuja},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  volume    = {36},
+  year      = {2023},
+  pages     = {55668--55680}
+}
+
+% ---------- Tools ----------
+@misc{nvidia_tensorrt,
+  title        = {{NVIDIA TensorRT}},
+  author       = {{NVIDIA Corporation}},
+  howpublished = {\url{https://developer.nvidia.com/tensorrt}},
+  note         = {Version 10.3 used for {Jetson AGX Orin} deployment}
+}
+
+@inproceedings{paszke2019pytorch,
+  title     = {{PyTorch}: An Imperative Style, High-Performance Deep Learning Library},
+  author    = {Paszke, Adam and Gross, Sam and Massa, Francisco and Lerer, Adam and Bradbury, James and Chanan, Gregory and Killeen, Trevor and Lin, Zeming and Gimelshein, Natalia and Antiga, Luca and Desmaison, Alban and K{\"o}pf, Andreas and Yang, Edward and DeVito, Zachary and Raison, Martin and Tejani, Alykhan and Chilamkurthy, Sasank and Steiner, Benoit and Fang, Lu and Bai, Junjie and Chintala, Soumith},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  volume    = {32},
+  year      = {2019},
+  pages     = {8024--8035}
+}
+
+% ---------- RGB--thermal fusion detectors (published results used as context only) ----------
+@inproceedings{liu2016halfway,
+  title     = {Multispectral Deep Neural Networks for Pedestrian Detection},
+  author    = {Liu, Jingjing and Zhang, Shaoting and Wang, Shu and Metaxas, Dimitris N.},
+  booktitle = {Proceedings of the British Machine Vision Conference (BMVC)},
+  year      = {2016},
+  note      = {arXiv:1611.02644},
+  pages     = {73.1--73.13},
+  doi       = {10.5244/C.30.73}
+}
+
+@inproceedings{zhang2019arcnn,
+  title     = {Weakly Aligned Cross-Modal Learning for Multispectral Pedestrian Detection},
+  author    = {Zhang, Lu and Zhu, Xiangyu and Chen, Xiangyu and Yang, Xu and Lei, Zhen and Liu, Zhiyong},
+  booktitle = {Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV)},
+  year      = {2019},
+  note      = {arXiv:1901.02645},
+  pages     = {5126--5136},
+  doi       = {10.1109/ICCV.2019.00523}
+}
+
+@inproceedings{zhou2020mbnet,
+  title     = {Improving Multispectral Pedestrian Detection by Addressing Modality Imbalance Problems},
+  author    = {Zhou, Kailai and Chen, Linsen and Cao, Xun},
+  booktitle = {European Conference on Computer Vision (ECCV)},
+  year      = {2020},
+  note      = {arXiv:2008.03043},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {12363},
+  pages     = {787--803},
+  doi       = {10.1007/978-3-030-58523-5_46}
+}
+
+@inproceedings{chen2022proben,
+  title     = {Multimodal Object Detection via Probabilistic Ensembling},
+  author    = {Chen, Yi-Ting and Shi, Jinghao and Ye, Zelin and Mertz, Christoph and Ramanan, Deva and Kong, Shu},
+  booktitle = {European Conference on Computer Vision (ECCV)},
+  year      = {2022},
+  note      = {arXiv:2104.02904},
+  series    = {Lecture Notes in Computer Science},
+  pages     = {139--158},
+  doi       = {10.1007/978-3-031-20077-9_9}
+}
+
+@article{fang2021cft,
+  title   = {Cross-Modality Fusion Transformer for Multispectral Object Detection},
+  author  = {Fang, Qingyun and Han, Dapeng and Wang, Zhaokui},
+  journal = {arXiv preprint arXiv:2111.00273},
+  year    = {2021}
+}
+
+@article{shen2024icafusion,
+  title   = {{ICAFusion}: Iterative Cross-Attention Guided Feature Fusion for Multispectral Object Detection},
+  author  = {Shen, Jifeng and Chen, Yifei and Liu, Yue and Zuo, Xin and Fan, Heng and Yang, Wankou},
+  journal = {Pattern Recognition},
+  year    = {2024},
+  note    = {arXiv:2308.07504},
+  volume    = {145},
+  pages     = {109913},
+  doi       = {10.1016/j.patcog.2023.109913}
+}
+
+@article{dong2025fusionmamba,
+  title   = {{Fusion-Mamba} for Cross-modality Object Detection},
+  author  = {Dong, Wenhao and Zhu, Haodong and Lin, Shaohui and Luo, Xiaoyan and Shen, Yunhang and Liu, Xuhui and Zhang, Juan and Guo, Guodong and Zhang, Baochang},
+  journal = {IEEE Transactions on Multimedia},
+  year    = {2025},
+  note    = {arXiv:2404.09146},
+  volume    = {27},
+  pages     = {7392--7406},
+  doi       = {10.1109/TMM.2025.3599020}
+}

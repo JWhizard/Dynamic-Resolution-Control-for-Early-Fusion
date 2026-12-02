@@ -584,7 +584,7 @@ Fig.~\ref{fig:drops} shows the streaming side. YOLO26n keeps up with the 20\,Hz 
 \legend{YOLO26n, Faster R-CNN, RetinaNet}
 \end{axis}
 \end{tikzpicture}
-\caption{Dropped 20\,Hz arrivals on the Jetson for every policy over six KAIST sequences. YOLO26n serves almost every frame; for the heavier families the guarded, AIMD and deadline policies drop fewer arrivals than every fixed setting except, in some cases, 480\,px, showing the controller trading resolution for throughput.}
+\caption{Dropped 20\,Hz arrivals on the Jetson for every policy over six KAIST sequences.}
 \label{fig:drops}
 \end{figure}
 
@@ -596,7 +596,7 @@ Lighting is a second axis of variation (Fig.~\ref{fig:daynight}): daytime AP exc
 We ran our AdaScale re-implementation against fixed 576\,px, fixed 640\,px and the guarded controller in one shuffled session of \AdaCases{} cases, using the same six KAIST sequences, 20\,Hz arrivals, 100\,ms budget and thread intervention as above (Table~\ref{tab:adascale}).
 
 \begin{table}[!htbp]
-\caption{AdaScale head to head on KAIST (Jetson AGX Orin, one session, six sequences, 20\,Hz arrivals, 100\,ms budget). Px is the mean served long side.}
+\caption{AdaScale head to head on KAIST (Px: mean input size)}
 \label{tab:adascale}
 \centering
 \footnotesize
@@ -700,35 +700,15 @@ A controller's natural fallback is to add detail. Fig.~\ref{fig:detail} tests th
 
 \subsection{Target refinement and frozen holdout confirmation}
 
-Two bounded seed42 continuations start from the target-trained checkpoint: stock
-and a stride-four P2 variant, each capped at 12 epochs or 45 optimization minutes.
-Exact scoring on the same 4,419 validation pairs gives 15.286\% AP for stock and
-6.458\% for P2 versus 15.511\% for the original. The original wins the predeclared
-highest-fixed640-validation-AP rule. Different transfer structures prevent an
-architecture-only causal interpretation.
+This experiment asks whether the detector or the controller can be improved on RGBT-Tiny, and whether any improvement holds on data never used for development.
 
-The controller development block compares fixed480/640/960, probe periods 4/8/16,
-no-probe and a seed42 random action mix. Probe16 wins the frozen feasible-AP rule:
-16.259\% AP versus 15.511\% for fixed640, at 24.42\% higher mean service.
-The policy charges current-frame novelty features and uses only current pixels
-and past detections/costs. Empty-feedback and periodic probe requests remain
-budget guarded; requested-probe counts do not equal detail-action frequency.
-Random probabilities are frozen from validation; they do not ensure cost matching.
+\textbf{Detector.} We continued training the RGBT-Tiny detector in two ways: with its original architecture, and with an added high-resolution (stride-four, P2) detection layer. Each run was limited to 12 epochs or 45 minutes. Neither improved validation AP at 640\,px: the original detector scored 15.5\%, continued training 15.3\% and the P2 variant 6.5\%. We therefore kept the original. The two variants reuse pretrained weights differently, so this is not a pure comparison of architectures.
 
-Before accessing holdout, the final checkpoint, source, settings, metrics, seeds,
-comparison cases and split hashes were locked. Six validation smoke cases passed
-before one create-only final block evaluated all 4,294 pairs in ten capture groups
-per case. Table~\ref{tab:final} retains every predeclared comparison. Probe16 scores
-\FinalProbeAP\% AP versus \FinalFixedAP\% for the validation-selected fixed640
-reference, a \FinalAPDelta{} percentage-point change with
-\FinalServiceIncrease\% higher mean service. The development gain does not carry
-over to this holdout. No further model or policy tuning follows these results.
+\textbf{Controller.} We then tested a \emph{probing} controller. It normally runs at 640\,px and periodically requests a 960\,px frame to look for objects it may have missed. It can also request one early when the image changes or no people have been detected, and it runs a probe only if the budget allows. It uses no labels or future frames. We compared probe periods of 4, 8 and 16 frames with fixed 480, 640 and 960\,px, the same controller without probes, and a random mix of resolutions with frequencies frozen from validation. Probing every 16 frames (Probe16) was the best choice within the budget on validation: 16.3\% AP against 15.5\% for fixed 640\,px, at 24\% more service time.
 
-The paired uncertainty analysis resamples ten conservative capture groups 1,000
-times. Its equal-weight group AP differs from pooled seven-class AP, because
-per-group category availability differs. Intervals describe group-mix sensitivity,
-not geographic independence, training-seed variation or repeat-run timing noise.
-Full group estimates, intervals and integrity proofs accompany the final report.
+\textbf{Holdout.} Before opening the holdout we locked the checkpoint, code, settings and comparisons, and we tuned nothing afterwards. Table~\ref{tab:final} lists all results. Service time covers decoding, features, transfers, inference and policy updates. The validation gain did not carry over: Probe16 reached \pgfmathprintnumber[fixed,precision=1]{\FinalProbeAP}\% AP against \pgfmathprintnumber[fixed,precision=1]{\FinalFixedAP}\% for fixed 640\,px, with \pgfmathprintnumber[fixed,precision=0]{\FinalServiceIncrease}\% more service time.
+
+\textbf{Uncertainty.} We resampled the ten holdout capture groups 1{,}000 times. The resulting intervals show sensitivity to which groups are included. They do not cover differences between locations, training seeds or repeated timing runs. These group averages weight every group equally, so they differ from the pooled AP in Table~\ref{tab:final}.
 
 \subsection{The edge GPU meets real-time rates for the compact model}
 
