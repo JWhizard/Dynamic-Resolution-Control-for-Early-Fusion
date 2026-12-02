@@ -90,6 +90,24 @@
 \label{fig:m3fd}
 \end{figure}
 
+\section{Object scale}
+
+\Cref{fig:scale} compares object sizes in M3FD and RGBT-Tiny.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[barstyle, height=4.0cm, bar width=14pt, ylabel={Share of objects (\%)}, ymax=115, enlarge x limits=0.5,
+  xticklabels={{Smaller than $16{\times}16$\,px},{Smaller than $32{\times}32$\,px}}]
+\addplot[fill=teal, draw=none] table[x expr=\coordindex, y=M3FD] {generated/scale.dat};
+\addplot[fill=rust, draw=none] table[x expr=\coordindex, y=RGBT] {generated/scale.dat};
+\legend{M3FD test, RGBT-Tiny test}
+\end{axis}
+\end{tikzpicture}
+\caption{Object sizes at native resolution (shared classes). RGBT-Tiny objects are far smaller than those in M3FD.}
+\label{fig:scale}
+\end{figure}
+
 \section{Target refinement and holdout protocol}
 
 This experiment asks whether the detector or the controller can be improved on RGBT-Tiny, and whether any improvement holds on data never used for development.
