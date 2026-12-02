@@ -1,0 +1,115 @@
+{
+  "rows": [
+    {
+      "family": "yolo",
+      "resolution": 480,
+      "repeats": 200,
+      "baseline_ms": 11.909392356872559,
+      "adascale_ms": 12.60539197921753,
+      "baseline_p90_ms": 14.914316844940185,
+      "adascale_p90_ms": 15.56060495376587
+    },
+    {
+      "family": "yolo",
+      "resolution": 544,
+      "repeats": 200,
+      "baseline_ms": 13.17742395401001,
+      "adascale_ms": 14.095792293548584,
+      "baseline_p90_ms": 16.202871131896973,
+      "adascale_p90_ms": 17.461882019042967
+    },
+    {
+      "family": "yolo",
+      "resolution": 576,
+      "repeats": 200,
+      "baseline_ms": 18.878639221191406,
+      "adascale_ms": 19.62934398651123,
+      "baseline_p90_ms": 20.163562393188478,
+      "adascale_p90_ms": 20.58458309173584
+    },
+    {
+      "family": "yolo",
+      "resolution": 640,
+      "repeats": 200,
+      "baseline_ms": 10.87004804611206,
+      "adascale_ms": 11.44540786743164,
+      "baseline_p90_ms": 12.906608295440673,
+      "adascale_p90_ms": 13.90900478363037
+    },
+    {
+      "family": "fasterrcnn",
+      "resolution": 480,
+      "repeats": 200,
+      "baseline_ms": 66.61284637451172,
+      "adascale_ms": 66.14385604858398,
+      "baseline_p90_ms": 77.58171463012695,
+      "adascale_p90_ms": 75.96375198364258
+    },
+    {
+      "family": "fasterrcnn",
+      "resolution": 544,
+      "repeats": 200,
+      "baseline_ms": 70.5073127746582,
+      "adascale_ms": 70.12047958374023,
+      "baseline_p90_ms": 76.95999298095703,
+      "adascale_p90_ms": 78.2175064086914
+    },
+    {
+      "family": "fasterrcnn",
+      "resolution": 576,
+      "repeats": 200,
+      "baseline_ms": 77.84769439697266,
+      "adascale_ms": 78.23612976074219,
+      "baseline_p90_ms": 85.57651443481446,
+      "adascale_p90_ms": 87.32627334594726
+    },
+    {
+      "family": "fasterrcnn",
+      "resolution": 640,
+      "repeats": 200,
+      "baseline_ms": 79.02571487426758,
+      "adascale_ms": 79.8044319152832,
+      "baseline_p90_ms": 86.60519409179688,
+      "adascale_p90_ms": 85.69886703491211
+    },
+    {
+      "family": "retinanet",
+      "resolution": 480,
+      "repeats": 200,
+      "baseline_ms": 38.22214317321777,
+      "adascale_ms": 38.17395210266113,
+      "baseline_p90_ms": 41.78590774536133,
+      "adascale_p90_ms": 41.09748802185059
+    },
+    {
+      "family": "retinanet",
+      "resolution": 544,
+      "repeats": 200,
+      "baseline_ms": 44.189537048339844,
+      "adascale_ms": 45.952287673950195,
+      "baseline_p90_ms": 47.11752281188965,
+      "adascale_p90_ms": 49.0548511505127
+    },
+    {
+      "family": "retinanet",
+      "resolution": 576,
+      "repeats": 200,
+      "baseline_ms": 48.48219108581543,
+      "adascale_ms": 49.97318458557129,
+      "baseline_p90_ms": 50.57227325439453,
+      "adascale_p90_ms": 51.97711524963379
+    },
+    {
+      "family": "retinanet",
+      "resolution": 640,
+      "repeats": 200,
+      "baseline_ms": 50.38420867919922,
+      "adascale_ms": 51.81844711303711,
+      "baseline_p90_ms": 52.4202335357666,
+      "adascale_p90_ms": 53.79589691162109
+    }
+  ],
+  "frame": 0,
+  "manifest": "/media/imsel/4TBSSD/EMCH585_Artifacts/kaist_long_video_20261118/evaluation/set06_V000/manifest.json",
+  "note": "Median TensorRT event time of execute only; excludes CPU pre/post-processing."
+}

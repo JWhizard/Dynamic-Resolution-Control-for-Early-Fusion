@@ -19,14 +19,19 @@ from experiments.detector_families import build,NAMES
 
 
 class PairedDataset(torch.utils.data.Dataset):
-    def __init__(self,root,ids,augment=False):self.root,self.ids,self.augment=Path(root),ids,augment
+    def __init__(self,root,ids,augment=False,layout='m3fd',split=None):
+        self.root,self.ids,self.augment,self.layout,self.split=Path(root),ids,augment,layout,split
     def __len__(self):return len(self.ids)
+    def paths(self,stem):
+        if self.layout=='m3fd':return self.root/'Vis'/(stem+'.png'),self.root/'Ir'/(stem+'.png'),self.root/'labels_yolo'/(stem+'.txt')
+        # Ultralytics paired layout written by prepare_kaist_training (JPEG symlinks).
+        return tuple(self.root/d/self.split/(stem+e) for d,e in [('images','.jpg'),('thermal','.jpg'),('labels','.txt')])
     def __getitem__(self,index):
-        stem=self.ids[index]
-        rgb=cv2.imread(str(self.root/'Vis'/(stem+'.png')));ir=cv2.imread(str(self.root/'Ir'/(stem+'.png')),cv2.IMREAD_GRAYSCALE)
+        stem=self.ids[index];rgb_path,ir_path,label_path=self.paths(stem)
+        rgb=cv2.imread(str(rgb_path));ir=cv2.imread(str(ir_path),cv2.IMREAD_GRAYSCALE)
         if rgb is None or ir is None or rgb.shape[:2]!=ir.shape:raise ValueError('missing or unregistered pair '+stem)
         h,w=ir.shape;boxes=[];labels=[]
-        for line in (self.root/'labels_yolo'/(stem+'.txt')).read_text().splitlines():
+        for line in label_path.read_text().splitlines():
             if not line.strip():continue
             cls,cx,cy,bw,bh=map(float,line.split()[:5]);x1=max(0,(cx-bw/2)*w);y1=max(0,(cy-bh/2)*h);x2=min(w,(cx+bw/2)*w);y2=min(h,(cy+bh/2)*h)
             if x2<=x1 or y2<=y1:raise ValueError('degenerate label '+stem)
@@ -83,26 +88,35 @@ def main():
     p.add_argument('--output',type=Path,required=True);p.add_argument('--device',required=True)
     p.add_argument('--epochs',type=int,default=100);p.add_argument('--batch-size',type=int,default=4)
     p.add_argument('--workers',type=int,default=2);p.add_argument('--seed',type=int,default=42)
-    p.add_argument('--max-hours',type=float,default=2);a=p.parse_args()
+    p.add_argument('--max-hours',type=float,default=2)
+    p.add_argument('--layout',choices=['m3fd','paired-jpg'],default='m3fd')
+    p.add_argument('--init',type=Path,help='fine-tune from this six-class four-channel checkpoint')
+    p.add_argument('--lr',type=float,default=.005);a=p.parse_args()
     if not a.device.startswith('cuda') or not torch.cuda.is_available():p.error('training requires an available CUDA GPU on the authorized workstation')
     if a.epochs<1 or a.batch_size<1 or a.max_hours<=0:p.error('epochs, batch size and time budget must be positive')
-    for directory in ['Vis','Ir','labels_yolo']:
+    for directory in (['Vis','Ir','labels_yolo'] if a.layout=='m3fd' else ['images','thermal','labels']):
         if not (a.data_root/directory).is_dir():p.error('missing dataset directory '+directory)
     try:splits=validate_splits(json.loads(a.splits.read_text()))
     except ValueError as exc:p.error(str(exc))
     a.output.mkdir(parents=True,exist_ok=False);random.seed(a.seed);np.random.seed(a.seed);torch.manual_seed(a.seed);torch.cuda.manual_seed_all(a.seed)
     torch.backends.cudnn.benchmark=False;torch.backends.cudnn.deterministic=True
-    model=build(a.family,True).to(a.device)
-    train=PairedDataset(a.data_root,splits['train'],True);validation=PairedDataset(a.data_root,splits['val'],False)
+    model=build(a.family,a.init is None)
+    if a.init:
+        saved=torch.load(a.init,map_location='cpu',weights_only=True)
+        if saved.get('family')!=a.family or saved.get('class_names')!=NAMES or saved.get('channel_order')!='B,G,R,IR':raise ValueError('initial checkpoint contract differs')
+        model.load_state_dict(saved['model_state'])
+    model=model.to(a.device)
+    train=PairedDataset(a.data_root,splits['train'],True,a.layout,'train');validation=PairedDataset(a.data_root,splits['val'],False,a.layout,'val')
     loader=torch.utils.data.DataLoader(train,batch_size=a.batch_size,shuffle=True,num_workers=a.workers,collate_fn=collate,
                                        generator=torch.Generator().manual_seed(a.seed),pin_memory=True)
-    optimizer=torch.optim.SGD([p for p in model.parameters() if p.requires_grad],lr=.005,momentum=.9,weight_decay=.0005)
+    optimizer=torch.optim.SGD([p for p in model.parameters() if p.requires_grad],lr=a.lr,momentum=.9,weight_decay=.0005)
     scheduler=torch.optim.lr_scheduler.MultiStepLR(optimizer,[int(a.epochs*.6),int(a.epochs*.8)],gamma=.1)
     metadata={'arguments':{k:str(v) if isinstance(v,Path) else v for k,v in vars(a).items()},'channel_order':'B,G,R,IR',
               'class_names':NAMES,'family':a.family,'split_sha256':hashlib.sha256(a.splits.read_bytes()).hexdigest(),
               'source_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),'torch':torch.__version__,
               'builder_sha256':hashlib.sha256(Path('experiments/detector_families.py').read_bytes()).hexdigest(),
               'gpu':torch.cuda.get_device_name(a.device),'test_data_loaded':False,
+              'init_sha256':hashlib.sha256(a.init.read_bytes()).hexdigest() if a.init else None,
               'recipe_status':'Provisional comparable-data recipe; not yet matched to YOLO training/tuning budget or instructor-approved.'}
     (a.output/'metadata.json').write_text(json.dumps(metadata,indent=2));start=time.monotonic();best=-1
     for epoch in range(a.epochs):

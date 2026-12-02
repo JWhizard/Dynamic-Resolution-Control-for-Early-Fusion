@@ -1,0 +1,12 @@
+{
+  "created_utc": "2026-12-02T03:35:08.914067+00:00",
+  "verified_cases": 72,
+  "jobs": 72,
+  "input_frame_evaluations": 202476,
+  "processed_frames": 119087,
+  "dropped_frames": 83389,
+  "engine_gates_passed": true,
+  "bootstrap": "1,000 paired-sequence resamples, seed 20261119",
+  "accuracy_aggregation": "equal-weight sequence macro of exact pycocotools causal AP",
+  "kaist_fitting": false
+}

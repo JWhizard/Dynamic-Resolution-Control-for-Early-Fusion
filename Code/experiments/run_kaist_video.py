@@ -9,7 +9,9 @@ from experiments.evaluate_families import sha256
 
 def main():
     p=argparse.ArgumentParser(__doc__);p.add_argument('--plan',type=Path,required=True)
-    p.add_argument('--output',type=Path,required=True);a=p.parse_args()
+    p.add_argument('--output',type=Path,required=True)
+    p.add_argument('--resume',action='store_true',help='continue an interrupted run of the same plan; completed cases are kept')
+    a=p.parse_args()
     plan=json.loads(a.plan.read_text())
     for model in plan['models']:
         config=json.loads(Path(model['engine']).read_text())
@@ -22,9 +24,17 @@ def main():
     for sequence in plan['sequences']:
         if sha256(sequence['manifest'])!=sequence['manifest_sha256']:raise ValueError('manifest changed')
     if sha256(plan['controller'])!=plan['controller_sha256']:raise ValueError('controller changed')
-    a.output.mkdir(parents=True,exist_ok=False);(a.output/'plan.json').write_text(a.plan.read_text())
     records=[]
+    if a.resume and a.output.exists():
+        if (a.output/'plan.json').read_text()!=a.plan.read_text():raise ValueError('resume requires the identical plan')
+        if (a.output/'summary.json').exists():records=json.loads((a.output/'summary.json').read_text())
+        if [r['job'] for r in records]!=plan['jobs'][:len(records)]:raise ValueError('completed cases do not match the plan order')
+        for stale in a.output.glob(f"{len(records):03d}_*"):stale.rename(stale.with_name('interrupted_'+stale.name))
+        print('Resuming after',len(records),'completed cases',flush=True)
+    else:
+        a.output.mkdir(parents=True,exist_ok=False);(a.output/'plan.json').write_text(a.plan.read_text())
     for index,job in enumerate(plan['jobs']):
+        if index<len(records):continue
         model=next(x for x in plan['models'] if x['name']==job['model'])
         sequence=next(x for x in plan['sequences'] if x['sequence']==job['sequence'])
         name=f"{index:03d}_{model['name']}_{job['policy']}_{job['condition']}_{job['sequence'].replace('/','_')}"

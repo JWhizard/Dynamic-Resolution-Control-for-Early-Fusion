@@ -94,12 +94,60 @@ def camera_pair(capture, rgb_frame):
     return rgb, th, offset, int(th.stem.split("_ns")[1]) / 1e6 + offset - t_rgb
 
 
+CAMERA_ASPECT = 5 / 4  # match the KAIST and RGBT-Tiny gallery panels (640x512)
+
+
+def crop_aspect(img, aspect=CAMERA_ASPECT):
+    """Centered crop to width/height = aspect, keeping the full frame height (no stretching)."""
+    w, h = img.size
+    cw = min(w, round(h * aspect))
+    left = (w - cw) // 2
+    return img.crop((left, 0, left + cw, h))
+
+
+# Hand-checked boxes for the unlabeled FLIR M364C example, in pixels of the 1350x1080 centered 5:4 crop.
+# Proposed by torchvision's COCO-pretrained Faster R-CNN (score > 0.5, duplicates removed), then checked by eye
+# on each image. RGB and thermal views are not registered, so each modality has its own boxes. Not ground truth.
+CAMERA_CROP_SIZE = (1350, 1080)
+CAMERA_RGB_BOXES = [("person", 418.2, 512.6, 599.2, 1006.3), ("person", 1027.0, 481.2, 1142.0, 788.4),
+                    ("car", 697.3, 564.9, 1017.3, 714.2), ("car", 0.0, 473.3, 360.8, 712.4), ("car", 768.5, 506.2, 883.3, 574.0),
+                    ("truck", 1108.8, 489.0, 1322.0, 645.0), ("car", 1286.6, 498.3, 1350.0, 574.0)]
+CAMERA_IR_BOXES = [("person", 376.0, 446.9, 568.0, 979.6), ("person", 1020.2, 432.8, 1200.4, 747.3),
+                   ("car", 12.6, 403.4, 338.5, 648.7), ("car", 690.4, 509.4, 1017.7, 654.3), ("car", 737.9, 433.3, 863.1, 503.7),
+                   ("truck", 1098.8, 424.7, 1337.4, 581.1)]
+
+
+def crop_boxes(boxes, w, h, aspect=CAMERA_ASPECT):
+    """Shift/clip normalized boxes [name, x1, y1, x2, y2] of a w x h image to its centered crop_aspect() crop."""
+    cw = min(w, round(h * aspect)); left = (w - cw) // 2; out = []
+    for name, x1, y1, x2, y2 in boxes:
+        a, b = max(0, x1 * w - left), min(cw, x2 * w - left)
+        if b > a:  # keep boxes that survive the crop, clipped to it
+            out.append([name, round(a / cw, 4), y1, round(b / cw, 4), y2])
+    return out
+
+
+def export_m3fd(image_root, samples):
+    """M3FD panel: centered 5:4 crop of the 4:3 frame (matches the other panels); ground-truth boxes follow the crop."""
+    current = samples["m3fd"]
+    if current.get("crop") == "centered 5:4":
+        raise ValueError("M3FD panel already cropped; re-export boxes from the picks first")
+    image_id = current["source"].split()[-1]
+    rgb, ir = Image.open(image_root / "Vis" / f"{image_id}.png"), Image.open(image_root / "Ir" / f"{image_id}.png")
+    w, h = rgb.size
+    save(crop_aspect(rgb), "m3fd_rgb"); save(crop_aspect(ir), "m3fd_ir")
+    samples["m3fd"] = dict(current, boxes=crop_boxes(current["boxes"], w, h), crop="centered 5:4")
+
+
 def export_camera(capture_root, samples):
     rgb, th, offset, resid = camera_pair(capture_root / CAMERA_CAPTURE, CAMERA_RGB_FRAME)
-    save(Image.open(rgb), "camera_rgb")
-    save(Image.open(th), "camera_ir")
-    samples["camera"] = dict(source=f"Own FLIR M364C outdoor capture {CAMERA_CAPTURE}, RGB {rgb.name} with thermal {th.name} "
-                                    f"(clock offset {offset:.0f} ms, residual {resid:+.1f} ms; unlabeled)", boxes=[], thermal_boxes=False)
+    save(crop_aspect(Image.open(rgb)), "camera_rgb")
+    save(crop_aspect(Image.open(th)), "camera_ir")
+    samples["camera"] = dict(source=f"FLIR M364C outdoor capture {CAMERA_CAPTURE}, RGB {rgb.name} with thermal {th.name} "
+                                    f"(clock offset {offset:.0f} ms, residual {resid:+.1f} ms; centered 5:4 crop of the 16:9 frame; "
+                                    f"boxes are hand-checked COCO detector proposals, not ground truth)",
+                             boxes=norm(CAMERA_RGB_BOXES, *CAMERA_CROP_SIZE), ir_boxes=norm(CAMERA_IR_BOXES, *CAMERA_CROP_SIZE),
+                             thermal_boxes=True)
 
 
 def main():
@@ -108,7 +156,17 @@ def main():
     p.add_argument("--picks", type=Path, required=True)
     p.add_argument("--camera-captures", type=Path, required=True, help="the data_capture/ directory of FLIR M364C recordings")
     p.add_argument("--camera-only", action="store_true", help="refresh only the own-camera panel in samples.json")
+    p.add_argument("--m3fd-crop-only", type=Path, metavar="M3FD_ROOT",
+                   help="crop the existing M3FD panel to 5:4 from the original Vis/Ir images in this dataset root")
     a = p.parse_args()
+
+    if a.m3fd_crop_only:
+        samples = json.loads((FIGS / "samples.json").read_text())
+        before = len(samples["m3fd"]["boxes"])
+        export_m3fd(a.m3fd_crop_only, samples)
+        (FIGS / "samples.json").write_text(json.dumps(samples, indent=1) + "\n")
+        print("cropped M3FD panel:", before, "->", len(samples["m3fd"]["boxes"]), "boxes")
+        return
 
     if a.camera_only:
         samples = json.loads((FIGS / "samples.json").read_text())
@@ -128,6 +186,9 @@ def main():
     m3_names = {"People": "person", "Car": "car", "Bus": "bus", "Truck": "truck", "Motorcycle": "motorcycle", "Lamp": "lamp"}
     samples["m3fd"] = dict(source=f"M3FD test image {m3['id']}", boxes=norm(m3["boxes"], m3["width"], m3["height"], m3_names),
                            thermal_boxes=True)
+    m3_root = a.picks / "m3fd_root"  # Vis/ and Ir/ originals of the picked image
+    if m3_root.is_dir():
+        export_m3fd(m3_root, samples)
     rt = picks["rgbt"]
     save(Image.open(a.picks / "rgbt_rgb.jpg"), "rgbt_rgb")
     save(Image.open(a.picks / "rgbt_ir.jpg"), "rgbt_ir")

@@ -1,0 +1,78 @@
+{
+  "created_utc": "2026-12-02T18:04:56.423568+00:00",
+  "status": "Frozen before any fine-tuned KAIST checkpoint, KAIST-trained regressor or new Jetson case existed. Fine-tuning jobs were running; no epoch had completed.",
+  "detectors": {
+    "recipe": "Fine-tune each M3FD four-channel checkpoint on KAIST set00-set05 (train-all-02 minus whole validation videos); epoch selected on held-out training videos only (experiments/prepare_kaist_training.py, train_kaist_yolo.py, train_families.py --init).",
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "deployed_seed": 42,
+    "note": "Seeds 43/44 are reported offline (MR^-2, offline AP) for training variance; only seed 42 is exported to the Jetson. Frozen M3FD models stay as a transfer condition."
+  },
+  "standard_metric": {
+    "name": "KAIST log-average miss rate MR^-2, Reasonable setup, improved test-all-20 annotations (2,252 frames)",
+    "implementation": "experiments/kaist_mr.py; validated against four published detection files (MBNet 8.13, AR-CNN 9.34, MLPD 7.58, MSDS-RCNN 11.34 all-day MR, reproduced to within 0.01).",
+    "input_sizes": [
+      480,
+      544,
+      576,
+      640
+    ],
+    "primary_input": 640,
+    "comparison": "Our rows are directly comparable with published KAIST MR^-2 rows (same frames, annotations and scorer); training data and backbones still differ."
+  },
+  "jetson_study": {
+    "videos": "All 16 official KAIST test videos in set06-set11 (45,140 frames at 20 Hz); 6 were used before with frozen models, 10 are new.",
+    "models": [
+      "yolo26n_ms_kaist",
+      "fasterrcnn_kaist",
+      "retinanet_kaist"
+    ],
+    "policies": [
+      "fixed:480",
+      "fixed:544",
+      "fixed:576",
+      "fixed:640",
+      "guarded",
+      "adascale",
+      "guarded-adascale"
+    ],
+    "repeats": {
+      "fixed:576": 3,
+      "guarded": 3,
+      "adascale": 3,
+      "guarded-adascale": 3,
+      "fixed:480": 1,
+      "fixed:544": 1,
+      "fixed:640": 1
+    },
+    "condition": "thread_reduction 4,1,4; budget 100 ms; 20 Hz latest-due replay; cores 8-11; same engine gates as before; one shuffled session.",
+    "guarded_controller": "Unchanged M3FD-fitted sequence controller (results/processed/sequence/controller.json); no KAIST fitting of any policy.",
+    "hybrid": "guarded-adascale: AdaScale regressor output (frame t sets frame t+1) is the preferred scale, then the unchanged guard (cost model, 0.9 x budget, dwell 4) clamps it."
+  },
+  "adascale_kaist": {
+    "labels": "Optimal-scale labels from the fine-tuned seed-42 detector on KAIST training frames with at least one person box; every 3rd such frame of the training videos for training, all such frames of the validation videos for epoch selection.",
+    "regressor": "Same architecture, loss, optimizer and epoch rule as the M3FD regressor (experiments/train_adascale.py).",
+    "oracle": "Offline per-frame oracle on all 16 test videos: for each frame, the scale with the lowest AdaScale label loss against ground truth (ties to smaller); scored offline (non-streaming) COCO person AP vs. each fixed scale. Upper bound on content-only scale selection; uses test labels, so it is never a deployable policy."
+  },
+  "analysis": {
+    "accuracy": "Sequence-macro causal COCO person AP over 16 videos; repeats averaged within video before the bootstrap.",
+    "bootstrap": "Paired video bootstrap, 2,000 resamples, seed 20261202.",
+    "H1_cost": "guarded vs fixed:576 and guarded-adascale vs fixed:576: mean service and energy per source frame lower (one-sided; 95% upper bound below 0).",
+    "H2_equivalence": "Same pairs: AP difference within +/-1.0 AP points (absolute). Two one-sided tests at alpha 0.05, i.e. the 90% bootstrap interval lies inside [-1.0, +1.0]. Equivalence is claimed only if this holds; otherwise inconclusive or worse.",
+    "H3_hybrid": "guarded-adascale vs adascale: service and drops lower (two-sided 95%); AP equivalence with the same +/-1.0 margin.",
+    "secondary": "All other pairs, day/night splits, best fixed size per family and seed variance are descriptive only. The best fixed size is chosen after seeing data and is reported as such."
+  },
+  "source_sha256": {
+    "experiments/policies.py": "65448fdac1238ca2c1434e7c7aa114ca6323c07444c3581649735767c2611733",
+    "experiments/run.py": "d2955f3ba2b99b3e78ede1ab508b8d613ebf4d335f049aee0ac47e98a042ae09",
+    "experiments/adascale.py": "3ead55fea8922b269d1bda536a4b2f76bee7a51a7c409d9d38a34a141ab13917",
+    "experiments/kaist_mr.py": "9063a0883c3118d7a02fc099e0cd8ea6daf69e35dedd659d55a48ce2e9203638",
+    "experiments/prepare_kaist_training.py": "9a09ac2f68c21b43b242eb731991ffe4af4c81b6d1a5b8b89e53cb8692dd60e4",
+    "experiments/train_kaist_yolo.py": "dc0d9a8c6e873e39e962ddb73d507313e76937c0bbdad5586d45f0af12bac45f",
+    "experiments/train_families.py": "514c9fb0fea129471d36912de5571dfa1d00c02756c4ce254d04595d8b84b3e4",
+    "controller_sequence.py": "2f32c46d5f9dc23345298154dba69f7138d0938d5398e2cba223de2211f3a5fd"
+  }
+}

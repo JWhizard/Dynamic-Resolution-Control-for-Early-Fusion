@@ -1,5 +1,5 @@
 EMCH585 PROJECT — CURRENT TO-DO LIST
-Updated: November 29, 2026
+Updated: December 1, 2026
 Project: Dynamic resolution control for RGB/thermal early fusion
 Key: [x] completed within stated scope; [~] in progress/partial; [ ] remaining.
 Historical milestones and superseded statuses: docs/archive/EMCH585_PROJECT_TODO_20261119.txt.
@@ -101,13 +101,21 @@ Ask the instructor
 [ ] Confirm the final presentation date (Week 15; announced in class) and the video deadline.
 
 Final report (report quality 10 pts; analysis 15 pts)
-[~] Final report updated as a 9-page IEEE conference paper (LaTeX, TikZ/pgfplots): paper/main.tex,
+[~] Final report updated as an 11-page IEEE conference paper (LaTeX, TikZ/pgfplots): paper/main.tex,
     PDF at docs/deliverables/EMCH585_IEEE_PAPER.pdf. Still needed: confirm the course template matches
     IEEE format, and replace the red placeholders (authors, slides link, YouTube link, raw-data link).
 [x] Add the completed contention (54 runs) and camera replay (12 trials) results to the draft
     (all dated draft formats now also include refinement, controller and final holdout results).
 [x] Add captioned figures with legends and interpretation (IEEE paper: 16 figures, 6 tables, all
     generated from data/ by src/reproduce/paper_data.py).
+[x] Related-work comparison (Dec 1): RGB-T fusion paragraph (TarDAL, Halfway, AR-CNN, MBNet, CFT, ICAFusion,
+    Fusion-Mamba, ProbEn) and a published-results context table (M3FD AP50/AP, KAIST MR-2; not comparable).
+[x] AdaScale head-to-head (Dec 1): re-implemented from the paper, one regressor per family trained on M3FD
+    (val exact-scale agreement 25-29%, near chance), compiled in-engine (gates passed), 72 KAIST cases on the Orin
+    vs fixed 576/640 and guarded. YOLO: AdaScale +1.13 AP points over fixed 576 by serving 99% at 480 px
+    (matches earlier fixed-480); RetinaNet: same AP as guarded but +17% service, +14% energy (ignores budget).
+    Raw: /media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201; summaries: Code/results/processed/adascale_kaist_20261201.
+[ ] Check venues/volumes of the seven new fusion references in references.bib.
 [x] Add a Conclusion section (IEEE paper; plus broader impact and lessons for practitioners).
 [x] Replace inline links with a formal reference list (IEEE paper uses references.bib); cite M3FD, KAIST, RGBT-Tiny, YOLO,
     Faster R-CNN, RetinaNet, TensorRT, ApproxDet, Chanakya and AdaScale.

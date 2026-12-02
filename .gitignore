@@ -17,3 +17,6 @@ Models/runs/ms_fusion_seed42/*
 !Models/runs/ms_fusion_seed42/weights/
 Models/runs/ms_fusion_seed42/weights/*
 !Models/runs/ms_fusion_seed42/weights/best.pt
+
+# Local link to the moved virtual environment (Dec 1 reorganization).
+Code/.venv

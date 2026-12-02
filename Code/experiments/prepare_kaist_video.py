@@ -32,7 +32,7 @@ def main():
     for f in extraction['files']:
         if sha256(a.root/f['path'])!=f['sha256']:raise ValueError('archive copy mismatch '+f['path'])
     def lines(name):return (a.root/'imageSets'/(name+'.txt')).read_text().splitlines()
-    chosen=select(lines('test-all-01'),lines('test-day-01'),lines('test-night-01'),lines('train-all-01'),selection.get('selection_length',600))
+    chosen=select(lines('test-all-01'),lines('test-day-01'),lines('test-night-01'),lines('train-all-01'),selection.get('selection_length',600),selection.get('all_videos',False))
     if chosen!=selection['sequences']:raise ValueError('selection differs from official archive split lists')
     a.output.mkdir(parents=True,exist_ok=False);inventory=[];all_images=[];all_annotations=[]
     for seq_index,seq in enumerate(chosen):

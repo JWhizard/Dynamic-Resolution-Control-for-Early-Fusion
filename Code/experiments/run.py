@@ -104,7 +104,7 @@ def main():
     p.add_argument('--weights', type=Path, default=DEFAULT_WEIGHTS)
     p.add_argument('--adapter', default='project', help='project or module:factory(weights, device) returning infer(BGRIR, resolution)->Nx6 native xyxy/conf/class')
     p.add_argument('--device', default='cpu')
-    p.add_argument('--policy', default='sequence', choices=['sequence','deadline','aimd','random','switch','guarded','guarded-no-hysteresis','guarded-no-switch-cost','guarded-no-scene','guarded-no-resource'] + [f'fixed:{r}' for r in ACTIONS])
+    p.add_argument('--policy', default='sequence', choices=['adascale','guarded-adascale','sequence','deadline','aimd','random','switch','guarded','guarded-no-hysteresis','guarded-no-switch-cost','guarded-no-scene','guarded-no-resource'] + [f'fixed:{r}' for r in ACTIONS])
     p.add_argument('--controller', type=Path, default=DEFAULT_CONTROLLER)
     p.add_argument('--thread-trace', default='4,1,4')
     p.add_argument('--contenders', type=int, default=0, help='owned busy CPU processes in middle third; no system settings changed')
@@ -219,7 +219,8 @@ def main():
                 inferred = time.monotonic()
                 if not np.isfinite(detections).all():
                     raise ValueError('nonfinite detector output')
-                policy.update(identifier, detections, resolution, (inferred - start)*1000)
+                policy.update(identifier, detections, resolution, (inferred - start)*1000,
+                              **({'signal': detector.last_scale_signal} if a.policy in ('adascale', 'guarded-adascale') else {}))
                 end = time.monotonic()
                 rows.append({'frame_index': i, 'image_id': frames[i]['id'], 'sequence': frames[i]['sequence'],
                              'repeat_cycle':frames[i].get('repeat_cycle',0),
@@ -258,7 +259,7 @@ def main():
               'hardware': hardware(), 'detector_metadata':getattr(detector,'metadata',{}),
               'worker_cpu_cores':worker_cores,'weights_sha256': sha(a.weights), 'manifest_sha256': sha(a.manifest),
               'warmup_and_profile_ms':profiling_ms,'initial_profile_ms':profile,
-              'source_sha256': {str(p):sha(p) for p in [Path(__file__),Path('experiments/policies.py'),Path('experiments/power.py'),Path('experiments/resources.py'),Path('experiments/tensorrt_backend.py'),Path('fusion/preprocess.py'),Path('controller_sequence.py')]},
+              'source_sha256': {str(p):sha(p) for p in [Path(__file__),Path('experiments/policies.py'),Path('experiments/power.py'),Path('experiments/resources.py'),Path('experiments/tensorrt_backend.py'),Path('experiments/adascale.py'),Path('experiments/adascale_backend.py'),Path('fusion/preprocess.py'),Path('controller_sequence.py')]},
               'unique_source_frames':unique_inputs,'input_frames': len(frames), 'processed_frames':len(rows), 'dropped_frames':sum(r['dropped_before'] for r in rows),
               'idle_named_rail_sum_watts': idle_watts, 'summary': summary,
               'phases': {str(phase):summarize([r for r in rows if r['phase']==phase]) for phase in sorted({r['phase'] for r in rows})},

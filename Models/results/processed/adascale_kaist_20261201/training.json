@@ -1,0 +1,113 @@
+[
+  {
+    "family": "yolo",
+    "label_distribution": {
+      "train": {
+        "480": 615,
+        "544": 692,
+        "576": 732,
+        "640": 901
+      },
+      "val": {
+        "480": 177,
+        "544": 197,
+        "576": 205,
+        "640": 262
+      }
+    },
+    "no_foreground_images": {
+      "train": 2,
+      "val": 9
+    },
+    "selected": {
+      "epoch": 14,
+      "train_mse": 0.1323751180037937,
+      "val_mse": 0.16165372082376514,
+      "val_exact_scale": 0.25297265160523186,
+      "seconds": 1043.3775417916477
+    },
+    "weights_sha256": "79d21a315500db3e0d061ce273de5affe26e8b778055e50f9ceca22994a55cda",
+    "regressor_sha256": "508b292f0570bd668cb884903c8b6d7c30969d2460200dc837d04a712fe73799",
+    "adaptations": [
+      "Per-box loss computed on final scored boxes (-log score + smooth-L1 offsets, lambda=1), not R-FCN RoI loss.",
+      "Scale set is the shared long-side action set {480,544,576,640}; decoded scales round to the nearest action.",
+      "Ties, including images without foreground at any scale, resolve to the smallest scale.",
+      "Detectors are the frozen project checkpoints, already trained with multi-scale inputs; no detector fine-tuning.",
+      "Regressor epochs selected by validation MSE on the grouped M3FD validation split (paper: fixed 2 epochs on ImageNet VID)."
+    ]
+  },
+  {
+    "family": "fasterrcnn",
+    "label_distribution": {
+      "train": {
+        "480": 530,
+        "544": 615,
+        "576": 759,
+        "640": 1036
+      },
+      "val": {
+        "480": 172,
+        "544": 172,
+        "576": 189,
+        "640": 308
+      }
+    },
+    "no_foreground_images": {
+      "train": 0,
+      "val": 5
+    },
+    "selected": {
+      "epoch": 19,
+      "train_mse": 0.1258854958249013,
+      "val_mse": 0.1444569070255716,
+      "val_exact_scale": 0.2862663495838288,
+      "seconds": 1306.4176369803026
+    },
+    "weights_sha256": "b8244ba7e660afb07cf176440d575c53d34152dc48093b5daa45c97fa62230be",
+    "regressor_sha256": "74e17a43e73d0ae803499abd8f000d5d092273d78c3dbc4c78474311db6bb84b",
+    "adaptations": [
+      "Per-box loss computed on final scored boxes (-log score + smooth-L1 offsets, lambda=1), not R-FCN RoI loss.",
+      "Scale set is the shared long-side action set {480,544,576,640}; decoded scales round to the nearest action.",
+      "Ties, including images without foreground at any scale, resolve to the smallest scale.",
+      "Detectors are the frozen project checkpoints, already trained with multi-scale inputs; no detector fine-tuning.",
+      "Regressor epochs selected by validation MSE on the grouped M3FD validation split (paper: fixed 2 epochs on ImageNet VID)."
+    ]
+  },
+  {
+    "family": "retinanet",
+    "label_distribution": {
+      "train": {
+        "480": 517,
+        "544": 591,
+        "576": 711,
+        "640": 1121
+      },
+      "val": {
+        "480": 172,
+        "544": 173,
+        "576": 223,
+        "640": 273
+      }
+    },
+    "no_foreground_images": {
+      "train": 0,
+      "val": 5
+    },
+    "selected": {
+      "epoch": 15,
+      "train_mse": 0.1264085297614498,
+      "val_mse": 0.14400337921533726,
+      "val_exact_scale": 0.28210463733650415,
+      "seconds": 1189.0858737220988
+    },
+    "weights_sha256": "560592ed877a3e414918f5c88a19a36129a49f613ce9729423473c115b93dc71",
+    "regressor_sha256": "c9c4c0dab8dc1ef9ce2e43d4894995dc2264ea8e5b65e4ae0989ef13b137ce56",
+    "adaptations": [
+      "Per-box loss computed on final scored boxes (-log score + smooth-L1 offsets, lambda=1), not R-FCN RoI loss.",
+      "Scale set is the shared long-side action set {480,544,576,640}; decoded scales round to the nearest action.",
+      "Ties, including images without foreground at any scale, resolve to the smallest scale.",
+      "Detectors are the frozen project checkpoints, already trained with multi-scale inputs; no detector fine-tuning.",
+      "Regressor epochs selected by validation MSE on the grouped M3FD validation split (paper: fixed 2 epochs on ImageNet VID)."
+    ]
+  }
+]

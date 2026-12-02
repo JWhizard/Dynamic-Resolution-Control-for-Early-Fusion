@@ -24,6 +24,10 @@ SOURCES = {
     "rgbt_refinement": RESULTS / "rgbt_refinement_20261129" / "summary.json",
     "rgbt_controller_development": RESULTS / "reliability_development_20261129" / "summary.json",
     "rgbt_final_holdout": RESULTS / "final_holdout_20261129" / "summary.json",
+    "kaist_adascale": RESULTS / "adascale_kaist_20261201" / "summary.csv",
+    "kaist_adascale_paired": RESULTS / "adascale_kaist_20261201" / "paired.csv",
+    "adascale_training": RESULTS / "adascale_kaist_20261201" / "training.json",
+    "adascale_overhead": RESULTS / "adascale_kaist_20261201" / "overhead.json",
 }
 
 
@@ -150,9 +154,48 @@ def rgbt_controller_development():return target_table('rgbt_controller_developme
 def rgbt_final_holdout():return target_table('rgbt_final_holdout','fresh_holdout')
 
 
+def kaist_adascale():
+    """AdaScale head-to-head study: same session, fixed 576/640, guarded and AdaScale."""
+    keep = [dict(model=r["model"], policy=r["policy"], environment=r["environment"], sequences=int(r["sequences"]),
+                 source_frames=int(r["source_frames"]), macro_person_AP_pct=_pct(r["macro_causal_AP"]),
+                 mean_resolution_px=round(float(r["mean_resolution"]), 1), dropped_pct=_pct(r["dropped_fraction"]),
+                 mean_service_ms=round(float(r["mean_service_ms"]), 3), mean_detector_ms=round(float(r["mean_detector_ms"]), 3),
+                 J_per_source=round(float(r["J_per_source_frame"]), 4), J_per_completed=round(float(r["J_per_completed_inference"]), 4),
+                 switches=int(r["switches"]),
+                 share_480_pct=round(100 * json.loads(r["resolution_share"]).get("480", 0.0), 2))
+            for r in _read_csv(SOURCES["kaist_adascale"])]
+    return _write_csv("kaist_adascale", keep, list(keep[0]))
+
+
+def kaist_adascale_paired():
+    rows = _read_csv(SOURCES["kaist_adascale_paired"])
+    fields = ["model", "policy", "reference"] + [k + s for k in ["AP_change_points", "service_change_percent",
+              "energy_per_source_change_percent", "drop_change_points"] for s in ["", "_lo", "_hi"]]
+    rows = [{k: (r[k] if k in ("model", "policy", "reference") else round(float(r[k]), 4)) for k in fields} for r in rows]
+    return _write_csv("kaist_adascale_paired", rows, fields)
+
+
+def adascale_regressor():
+    """Label distribution, validation fit and isolated in-graph overhead of each regressor."""
+    overhead = json.loads(SOURCES["adascale_overhead"].read_text())["rows"]
+    rows = []
+    for t in json.loads(SOURCES["adascale_training"].read_text()):
+        dist = t["label_distribution"]["train"]; n = sum(dist.values())
+        fam = "yolo26n_ms" if t["family"] == "yolo" else t["family"]
+        added = [o["adascale_ms"] - o["baseline_ms"] for o in overhead if o["family"] == t["family"]]
+        base = [o["baseline_ms"] for o in overhead if o["family"] == t["family"]]
+        rows.append(dict(model=fam, **{f"label_{s}_pct": round(100 * dist[str(s)] / n, 2) for s in (480, 544, 576, 640)},
+                         selected_epoch=t["selected"]["epoch"], val_mse=round(t["selected"]["val_mse"], 4),
+                         val_exact_scale_pct=_pct(t["selected"]["val_exact_scale"]),
+                         mean_added_gpu_ms=round(sum(added) / len(added), 3),
+                         mean_added_gpu_pct=round(100 * sum(added) / sum(base), 2)))
+    return _write_csv("adascale_regressor", rows, list(rows[0]))
+
+
 EXPORTS = [m3fd_heldout, kaist_policies, rgbt_tiny_transfer, rgbt_tiny_scale, rgbt_tiny_detail,
            rgbt_tiny_pedestrian, platform_cost, contention, camera_replay,
-           rgbt_refinement, rgbt_controller_development, rgbt_final_holdout]
+           rgbt_refinement, rgbt_controller_development, rgbt_final_holdout,
+           kaist_adascale, kaist_adascale_paired, adascale_regressor]
 
 
 def main():

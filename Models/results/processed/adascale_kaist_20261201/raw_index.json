@@ -1,0 +1,290 @@
+[
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/000_yolo26n_ms_adascale_adascale_thread_reduction_set07_V000.json",
+    "sha256": "44079b90c5be4cfa05bc1198296ca4b625080976c571014ec99a03d3b902f2c7"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/001_yolo26n_ms_fixed:576_thread_reduction_set06_V000.json",
+    "sha256": "9c8ce1bdc4663892c4afc77c7fc196e77f07f65736b7aa0f80d5f067bc943b83"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/002_fasterrcnn_fixed:576_thread_reduction_set11_V000.json",
+    "sha256": "ddb024cc98cc9c8212cb1bbccb5f2e905606c69c643107df93640427c8c294a4"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/003_fasterrcnn_guarded_thread_reduction_set06_V000.json",
+    "sha256": "5f4dfd96d8f0bb1c1719733efa0380bae5588a44d75f39d741c370547526b1be"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/004_retinanet_guarded_thread_reduction_set11_V000.json",
+    "sha256": "6c002e79b0086b916affbd04ff6baef7375436e5e2121b37fee4edf828d92b4b"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/005_retinanet_guarded_thread_reduction_set07_V000.json",
+    "sha256": "6bec4b1f1bf1155795978aad6d3544b0df65c59a8c2a4d8c21ae62c0d2fb9254"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/006_yolo26n_ms_guarded_thread_reduction_set11_V000.json",
+    "sha256": "98a38d21de0cc75398c80723e88d211709183cfb03ec57aa51a17578f738582a"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/007_retinanet_adascale_adascale_thread_reduction_set11_V000.json",
+    "sha256": "e28502641d5c4af02d6d29a3c809d23556866bc6348d5dfa9ac5b9626b9f7ad2"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/008_retinanet_adascale_adascale_thread_reduction_set07_V000.json",
+    "sha256": "b9cd7fd4776f19bf56a47ac612f547e880655ce979530d90255ca86a1aef00f6"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/009_retinanet_guarded_thread_reduction_set09_V000.json",
+    "sha256": "dc02b4ba06df6bb9a820733a63a5881c5d7d198729e3efced3640a77a79a4584"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/010_retinanet_adascale_adascale_thread_reduction_set10_V000.json",
+    "sha256": "ddeb1532ce414f071d5e8ef0bb3c156449401e62595fc1680a12d0c079ebd93c"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/011_retinanet_adascale_adascale_thread_reduction_set08_V000.json",
+    "sha256": "7d59a4f4bb6c6a9ad5124fe007bdf371d1740ff7e4a60430470edc05bf675773"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/012_fasterrcnn_fixed:576_thread_reduction_set09_V000.json",
+    "sha256": "c38afed6d428c5b57d24e8c8a06d62bc62236abf3e0c3d03a2e52351df449802"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/013_yolo26n_ms_guarded_thread_reduction_set09_V000.json",
+    "sha256": "5a7742311bfa44695d396a91d6c01088bb9d239b1ce6847a1f4337e4ac6ad880"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/014_retinanet_fixed:640_thread_reduction_set09_V000.json",
+    "sha256": "03d5b7473d95373c3ae7ff162e97e5b842c62b52d6bc04c70ff3f27b81ce3e29"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/015_retinanet_fixed:576_thread_reduction_set06_V000.json",
+    "sha256": "3ed0527f30d2684a9f94f86a6b208689095adc63068d060a2c4a8c14d4a23ba8"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/016_fasterrcnn_fixed:576_thread_reduction_set10_V000.json",
+    "sha256": "831d8ed2a436609796027f3e46babe755837e7e7ae12837310b007d3deed583e"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/017_fasterrcnn_fixed:640_thread_reduction_set11_V000.json",
+    "sha256": "68c264ce0b24866f5c09c2811f7c08bdd6533d732d8e1347022bf2b97074d68d"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/018_yolo26n_ms_fixed:576_thread_reduction_set07_V000.json",
+    "sha256": "89c348f03a77298566afbece9404f0a9ab9b40a52c2e3dc5d33d2a07d8418ef6"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/019_yolo26n_ms_adascale_adascale_thread_reduction_set06_V000.json",
+    "sha256": "cb19c6026f5ce7348614235470240c682bb73dc291e3ba73c312dc55e03d98af"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/020_yolo26n_ms_adascale_adascale_thread_reduction_set09_V000.json",
+    "sha256": "652583345a0df4dbc13d3057bd0d8a84bce6507f9dae6684ae5abeb084325671"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/021_fasterrcnn_guarded_thread_reduction_set07_V000.json",
+    "sha256": "c9dc57ca427953227c5ac2198ec207b620b08392ea19aa0740b14becea244a47"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/022_fasterrcnn_fixed:640_thread_reduction_set08_V000.json",
+    "sha256": "c633e4054197be107d002b51f9cb51117baa965b60768cf2a90472dbd44b782d"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/023_retinanet_fixed:640_thread_reduction_set06_V000.json",
+    "sha256": "610fe3f7fbb9992aa3bdd34ee2e9da2c0742eb28c308aeb3eba2ae971c06bfb5"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/024_retinanet_adascale_adascale_thread_reduction_set06_V000.json",
+    "sha256": "df0fd2d582a1ac7224a93fe19612eaa126fc1624272daba15c31d561f8989adc"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/025_yolo26n_ms_fixed:576_thread_reduction_set09_V000.json",
+    "sha256": "df8604548c7e16cb8208303503f7d29c708bbc845d4e3e2f04b4f819130ee061"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/026_retinanet_fixed:576_thread_reduction_set09_V000.json",
+    "sha256": "e37b7d931f52105a867a9cacfa87ec0c9c682b98ca4a58891ee59abf70eade70"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/027_yolo26n_ms_fixed:640_thread_reduction_set09_V000.json",
+    "sha256": "2578f32240681c2c3d1778a29ceb7a8190069ad192a8cc8e7e33fa5d9538ae08"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/028_yolo26n_ms_fixed:640_thread_reduction_set07_V000.json",
+    "sha256": "c3b4b4a06408d37f0f8327f93377652817e6150f0395be1fa425a952cc673c0e"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/029_fasterrcnn_adascale_adascale_thread_reduction_set06_V000.json",
+    "sha256": "0ffbf63682df1632f550366d2d29ccf2ce0575c7550ec937d200438b3332a044"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/030_yolo26n_ms_fixed:640_thread_reduction_set08_V000.json",
+    "sha256": "59937ef277f5a8faa4d381162efa9f70852f678ec05c4968219e0eecb7dfcda8"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/031_yolo26n_ms_fixed:640_thread_reduction_set10_V000.json",
+    "sha256": "0c86ec01863ca16d597325c0f1ceb39cc34320f4c2f4c7614ca9a2ae67e9d38f"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/032_yolo26n_ms_fixed:640_thread_reduction_set06_V000.json",
+    "sha256": "260f7ea2c72750a05bf826a298f38514ac7ba45d248d33fd1c10d9ff4e371cbe"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/033_fasterrcnn_fixed:576_thread_reduction_set07_V000.json",
+    "sha256": "a75ea9d2d3ae2a424620a41868800cddabeb04035926da0351e26269d3443b33"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/034_yolo26n_ms_adascale_adascale_thread_reduction_set11_V000.json",
+    "sha256": "9d353ec6904b0acb0ac44ab6b579208918cb5d713b9274b8beb1ff9c902ae03c"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/035_fasterrcnn_fixed:576_thread_reduction_set08_V000.json",
+    "sha256": "4115d8c0f1b4615cd1faa4ee29e8a16e12aadc7689d852f1cbe2f6d47a10822d"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/036_retinanet_guarded_thread_reduction_set08_V000.json",
+    "sha256": "7302977b70f4f5885cdd70f578dfa457aab52ef19e6eb6c377d1e215fb880f10"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/037_fasterrcnn_adascale_adascale_thread_reduction_set10_V000.json",
+    "sha256": "9cbd0c084ec33dda9f0f66cf4c80f17e9ec8b54c3f4a91f6fadcb85113a42941"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/038_fasterrcnn_fixed:640_thread_reduction_set09_V000.json",
+    "sha256": "baba910124657ea8a6c6d32f184bc087ba954422e38c82479a034f76581dfd39"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/039_retinanet_fixed:640_thread_reduction_set08_V000.json",
+    "sha256": "309e3cb96744a688c2d9e7fab5d57535a861918d018a78f9e52477240565e25b"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/040_fasterrcnn_fixed:640_thread_reduction_set06_V000.json",
+    "sha256": "81bbd602e422f3225446f2514c9c9bdc52267dc9fe17f38595622ee29e7fd51e"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/041_yolo26n_ms_fixed:576_thread_reduction_set10_V000.json",
+    "sha256": "89b7dbc0f0167e5bb86aa33c145937c733884ec608e03102d559885e3ad5a552"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/042_fasterrcnn_guarded_thread_reduction_set11_V000.json",
+    "sha256": "f2f26e0d2df5a96761d2dd8e1404ba73dafbf666f7e533fe159c860eb207cec0"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/043_fasterrcnn_adascale_adascale_thread_reduction_set11_V000.json",
+    "sha256": "a88ac5ee2262de71c3be390f946ebc65f0c6b550a21d67b878c0e74ec00bd32e"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/044_retinanet_guarded_thread_reduction_set10_V000.json",
+    "sha256": "5e4c19ea1dc80a4e07b0b9f79348ec0763e29f5d01b4218187140e32426eeb7b"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/045_fasterrcnn_fixed:640_thread_reduction_set10_V000.json",
+    "sha256": "85bf6c87d299414c8b4d8ef4bf01745ffd10701aaf8943669f2b4e5396f2a6c8"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/046_fasterrcnn_adascale_adascale_thread_reduction_set08_V000.json",
+    "sha256": "85895258c1c87115ecce136892d5a1abd29b7f08711f8007cc296f71c81a5962"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/047_fasterrcnn_guarded_thread_reduction_set09_V000.json",
+    "sha256": "b3c6b42578ba0add83e2e84bf0b3884ad11b45459ce3d8657b7e814fd78c7a72"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/048_fasterrcnn_guarded_thread_reduction_set08_V000.json",
+    "sha256": "f4eda8d3337ddc2b6f98133f56fd519a59264308e0a87e47710059760892d2cd"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/049_retinanet_fixed:576_thread_reduction_set10_V000.json",
+    "sha256": "370d9312fb93a10ab2bf5e3377d1ad501effab86b768030b51caf0f992aab244"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/050_retinanet_guarded_thread_reduction_set06_V000.json",
+    "sha256": "d87ddba7b92e18bb16fe7aaef05e3d8fa9c8fec4ecf4637971495e548ec06bf5"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/051_retinanet_fixed:640_thread_reduction_set11_V000.json",
+    "sha256": "9110dd461c58819475fa60993301a541b0d1cadba210e0067f01394bad0d6a42"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/052_yolo26n_ms_guarded_thread_reduction_set07_V000.json",
+    "sha256": "427d4a4057705a75c78a8dc35e4e1039e089006cd36561816ab7a7fe944b6f3d"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/053_fasterrcnn_guarded_thread_reduction_set10_V000.json",
+    "sha256": "f6634bc0104183fa158f3728d359996d65f10e9a0155fcc1a42e8351c3bb43a8"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/054_fasterrcnn_adascale_adascale_thread_reduction_set09_V000.json",
+    "sha256": "26fcd4717f1ef33d43dc4b39b00b4a4efeaf2a399938ba2b931da9d161c4ab38"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/055_yolo26n_ms_adascale_adascale_thread_reduction_set08_V000.json",
+    "sha256": "85b452b734816696015e681164c7a63cdef5f0fc1d3921475cfc1283645cf28d"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/056_retinanet_fixed:640_thread_reduction_set07_V000.json",
+    "sha256": "0cedf7f7ea66fe8adbeec2bfee0e83a919b7febb7807c139b60c8efefc01d3e2"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/057_retinanet_adascale_adascale_thread_reduction_set09_V000.json",
+    "sha256": "6adf8dca6d85804aacc0dd0e7d4388beb46af21a76f585cac75e92522a13ff4a"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/058_retinanet_fixed:576_thread_reduction_set07_V000.json",
+    "sha256": "c4095327c73595146f0127ee3cd98332a7429a8505a41b1bb515ae1877741ab5"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/059_yolo26n_ms_guarded_thread_reduction_set06_V000.json",
+    "sha256": "5433e6223cad59987f64edc1439c02d45f92ea30cca492bcd87dd6fce23d4c3b"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/060_retinanet_fixed:576_thread_reduction_set08_V000.json",
+    "sha256": "05e35840167a802e53022cd582d65a8d606abc2fb34409a041546dd9153976f4"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/061_yolo26n_ms_fixed:576_thread_reduction_set11_V000.json",
+    "sha256": "d974e6fc9b9f85bebefc3e3524634638c7b5fc856c1178cc3a086bfde93337f3"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/062_retinanet_fixed:640_thread_reduction_set10_V000.json",
+    "sha256": "d127f0eecf326d49c925dfb34c023e5a8d2126bd5d81f0c693785901ea0806b7"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/063_retinanet_fixed:576_thread_reduction_set11_V000.json",
+    "sha256": "86a7ab33adf14fdfb2f021738cb558d5832adff38a5a86fcebe4f52abe0aaaa3"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/064_yolo26n_ms_guarded_thread_reduction_set08_V000.json",
+    "sha256": "19a465c523e0f52665ebb268e6a57254de8739a018de4b63c314f63068fe7623"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/065_yolo26n_ms_fixed:576_thread_reduction_set08_V000.json",
+    "sha256": "5712582c01332c02e75de8601dd063cc65ea37f294e2802b3cebf8083321dafb"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/066_yolo26n_ms_fixed:640_thread_reduction_set11_V000.json",
+    "sha256": "9ed521a393c381106503cad906affa44b960b0985479afbaf91f6df38ae2df8c"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/067_fasterrcnn_fixed:576_thread_reduction_set06_V000.json",
+    "sha256": "8017832b1d6a972939299ecf5e5244b6898d9ed546f3665f8b459acb5789de5c"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/068_fasterrcnn_fixed:640_thread_reduction_set07_V000.json",
+    "sha256": "812e3dcf5c9fb2bab4098b01f0bfe71ee9a7d1c2f3dc0511cea01d6840da20d6"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/069_yolo26n_ms_adascale_adascale_thread_reduction_set10_V000.json",
+    "sha256": "2039f5f8a0335ff6cf67402484c5fd72700acf7b1297c688aeafce65dba55fd2"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/070_fasterrcnn_adascale_adascale_thread_reduction_set07_V000.json",
+    "sha256": "2751e11ad4d9a3c562863e071e9483f094f6e04331d5ca4b746e1bc975105edd"
+  },
+  {
+    "result": "/media/imsel/4TBSSD/EMCH585_Artifacts/adascale_kaist_20261201/runs/071_yolo26n_ms_guarded_thread_reduction_set10_V000.json",
+    "sha256": "a3d7e234f63f1b02722322cbc910c182455e83296d1991f4f1636759dd3d0448"
+  }
+]

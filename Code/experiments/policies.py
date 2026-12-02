@@ -15,14 +15,26 @@ class Policy:
         self.guarded=name.startswith('guarded')
         self.last_resolution=None
         self.dwell=0
-        needs_scene=(name=='sequence' or self.guarded) and name!='guarded-no-scene'
+        # guarded-adascale: AdaScale's content proposal replaces the sequence
+        # controller as the preferred scale; the guard's budget clamp is unchanged.
+        needs_scene=(name=='sequence' or self.guarded) and name not in ('guarded-no-scene','guarded-adascale')
         self.sequence = SequenceController.from_json(controller) if needs_scene else None
+        self.signal = None  # AdaScale regressor output of the last processed frame
 
     def choose(self, identifier):
+        if self.name == 'adascale':
+            # AdaScale re-implementation: the first frame runs at the largest
+            # scale; afterwards frame t's regressor output sets frame t+1's scale.
+            from experiments.adascale import decode
+            return max(ACTIONS) if self.signal is None else decode(self.signal, self.last_resolution)
         if self.name.startswith('fixed:'):
             return int(self.name.split(':')[1])
         if self.guarded:
-            preferred=self.sequence.choose(identifier) if self.sequence else max(ACTIONS)
+            if self.name=='guarded-adascale':
+                from experiments.adascale import decode
+                preferred=max(ACTIONS) if self.signal is None else decode(self.signal,self.last_resolution)
+            else:
+                preferred=self.sequence.choose(identifier) if self.sequence else max(ACTIONS)
             feasible=[r for r in ACTIONS if r<=preferred and
                       (self.name=='guarded-no-resource' or self.cost.get(r,float('inf'))+(0 if self.name=='guarded-no-switch-cost' or r==self.last_resolution else 1.)<=self.budget*.9)]
             chosen=max(feasible) if feasible else min(ACTIONS)
@@ -47,7 +59,11 @@ class Policy:
             return ACTIONS[self.index]
         raise ValueError(f'unknown policy: {self.name}')
 
-    def update(self, identifier, detections, resolution, service_ms):
+    def update(self, identifier, detections, resolution, service_ms, signal=None):
+        if self.name in ('adascale', 'guarded-adascale'):
+            if signal is None:
+                raise ValueError('adascale needs a detector with an in-graph scale regressor')
+            self.signal = signal
         if self.sequence:
             self.sequence.update(identifier, detections)
         if self.name!='guarded-no-resource':
