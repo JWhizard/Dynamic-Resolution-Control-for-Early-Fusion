@@ -68,7 +68,7 @@ TRACES = {"Yolo": "kaist_set08_yolo26n_guarded", "Retina": "kaist_set07_retinane
 EXAMPLE_FRAME_IMAGE_ID = "4926"   # KAIST set08/V000 I00859, the daytime example frame in the dataset gallery
 
 # Gallery: dataset columns, and box colors by class (thermal-safe, visible on dark and bright frames).
-GALLERY = [("m3fd", "M3FD (source)"), ("kaist_day", "KAIST day"), ("kaist_night", "KAIST night"),
+GALLERY = [("m3fd", "M3FD"), ("kaist_day", "KAIST day"), ("kaist_night", "KAIST night"),
            ("rgbt", "RGBT-Tiny"), ("camera", "FLIR M364C")]
 BOX_COLOR = {"person": "amber", "pedestrian": "amber", "car": "boxcar", "bus": "boxbus", "truck": "boxbus"}
 
