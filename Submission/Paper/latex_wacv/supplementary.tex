@@ -69,7 +69,7 @@
 \draw[->, dashed] (out.south) -- node[left] {next frame} (out.south |- ctrl.north);
 \draw[->] (resize.south |- ctrl.north) -- node[right] {$r_t$} (resize.south);
 \end{tikzpicture}
-\caption{System overview. RGB and thermal frames are fused into one four-channel tensor; the controller picks the input resolution from the previous frame's detections and measured costs; a common adapter runs any of three detector families on PyTorch or TensorRT. The same loop runs offline, in timed replay and on the live camera dashboard. The dashed arrow feeds the next decision.}
+\caption{System overview. RGB and thermal frames are fused into one four-channel tensor. The controller picks the input resolution from the previous frame's detections and measured costs, and a common adapter runs any of three detector families on PyTorch or TensorRT. The same loop runs offline, in timed replay and on the live camera dashboard. The dashed arrow feeds the next decision.}
 \label{fig:system}
 \end{figure*}
 
@@ -87,7 +87,7 @@
 \legend{AP, AP-small}
 \end{axis}
 \end{tikzpicture}
-\caption{Source accuracy on the 419-pair M3FD test split at a fixed 576\,px input. All three families exceed 30\% AP with four-channel fusion; YOLO26n leads overall and Faster R-CNN on small objects.}
+\caption{Source accuracy on the 419-pair M3FD test split at a fixed 576\,px input. All three families exceed 30\% AP with four-channel fusion. YOLO26n leads overall and Faster R-CNN on small objects.}
 \label{fig:m3fd}
 \end{figure}
 
@@ -109,15 +109,15 @@
 \label{fig:scale}
 \end{figure}
 
-\section{Target refinement and holdout protocol}
+\section{Target refinement and holdout test}
 
 This experiment asks whether the detector or the controller can be improved on RGBT-Tiny, and whether any improvement holds on data never used for development.
 
-\textbf{Detector.} We continued training the RGBT-Tiny detector in two ways: with its original architecture, and with an added high-resolution (stride-four, P2) detection layer. Each run was limited to 12 epochs or 45 minutes. Neither improved validation AP at 640\,px: the original detector scored 15.5\%, continued training 15.3\% and the P2 variant 6.5\%. We therefore kept the original. The two variants reuse pretrained weights differently, so this is not a pure comparison of architectures.
+\textbf{Detector.} We continued training the RGBT-Tiny detector in two ways, once with its original architecture and once with an added high-resolution (stride-four, P2) detection layer. Each run was limited to 12 epochs or 45 minutes. Neither improved validation AP at 640\,px. The original detector scored 15.5\%, continued training 15.3\% and the P2 variant 6.5\%. We therefore kept the original. The two variants reuse pretrained weights differently, so this is not a pure comparison of architectures.
 
-\textbf{Controller.} We then tested a \emph{probing} controller. It normally runs at 640\,px and periodically requests a 960\,px frame to look for objects it may have missed. It can also request one early when the image changes or no people have been detected, and it runs a probe only if the budget allows. It uses no labels or future frames. We compared probe periods of 4, 8 and 16 frames with fixed 480, 640 and 960\,px, the same controller without probes, and a random mix of resolutions with frequencies frozen from validation. Probing every 16 frames (Probe16) was the best choice within the budget on validation: 16.3\% AP against 15.5\% for fixed 640\,px, at 24\% more service time.
+\textbf{Controller.} We then tested a \emph{probing} controller. It normally runs at 640\,px and periodically requests a 960\,px frame to look for objects it may have missed. It can also request one early when the image changes or no people have been detected, and it runs a probe only if the budget allows. It uses no labels or future frames. We compared probe periods of 4, 8 and 16 frames with fixed 480, 640 and 960\,px, the same controller without probes, and a random mix of resolutions with frequencies taken from validation. Probing every 16 frames (Probe16) was the best choice within the budget on validation, with 16.3\% AP against 15.5\% for fixed 640\,px, at 24\% more service time.
 
-\textbf{Holdout.} Before opening the holdout we locked the checkpoint, code, settings and comparisons, and we tuned nothing afterwards. The holdout table of the main paper lists all results. Service time covers decoding, features, transfers, inference and policy updates. The validation gain did not carry over: Probe16 reached \pgfmathprintnumber[fixed,precision=1]{\FinalProbeAP}\% AP against \pgfmathprintnumber[fixed,precision=1]{\FinalFixedAP}\% for fixed 640\,px, with \pgfmathprintnumber[fixed,precision=0]{\FinalServiceIncrease}\% more service time.
+\textbf{Holdout.} We fixed the checkpoint, code, settings and comparisons before evaluating on the holdout, and we tuned nothing afterwards. The holdout table of the main paper lists all results. Service time covers decoding, features, transfers, inference and policy updates. The validation gain did not carry over. Probe16 reached \pgfmathprintnumber[fixed,precision=1]{\FinalProbeAP}\% AP against \pgfmathprintnumber[fixed,precision=1]{\FinalFixedAP}\% for fixed 640\,px, with \pgfmathprintnumber[fixed,precision=0]{\FinalServiceIncrease}\% more service time.
 
 \textbf{Uncertainty.} We resampled the ten holdout capture groups 1{,}000 times. The resulting intervals show sensitivity to which groups are included. They do not cover differences between locations, training seeds or repeated timing runs. These group averages weight every group equally, so they differ from the pooled AP in the holdout table of the main paper.
 
@@ -135,7 +135,7 @@ This experiment asks whether the detector or the controller can be improved on R
 \legend{Jetson AGX Orin (TensorRT), RTX 6000 Ada (PyTorch)}
 \end{axis}
 \end{tikzpicture}
-\caption{Matched-input service time at 576\,px, three fresh processes per model and platform. The Orin runs YOLO26n in \OrinYoloMs\,ms, within a 30\,Hz frame period; the heavier families need 2--4$\times$ longer, which motivates resolution control on the edge device.}
+\caption{Matched-input service time at 576\,px, three fresh processes per model and platform. The Orin runs YOLO26n in \OrinYoloMs\,ms, within a 30\,Hz frame period. The heavier families need 2--4$\times$ longer, which motivates resolution control on the edge device.}
 \label{fig:platform}
 \end{figure}
 
@@ -152,13 +152,13 @@ Model & Fixed & Guarded & $\Delta$ & Quiet & GPU load \\
 \inputrows{generated/table_contention.tex}
 \bottomrule
 \end{tabular}
-\caption{Contention window: AP and service of fixed 576\,px vs.\ guarded under a frozen 25\,ms budget (M3FD validation, middle third).}
+\caption{AP and service time of fixed 576\,px and the guarded controller during contention, under a fixed 25\,ms budget (M3FD validation, middle third).}
 \label{tab:contention}
 \end{table}
 
 \section{FLIR M364C timing replay}
 
-We replayed \ReplayPairs{} timestamp-paired frames from a ten-minute indoor recording from the FLIR M364C camera on the Jetson in \ReplayTrials{} fresh-process trials. Offline service was \CamYoloMs, \CamRetinaMs{} and \CamFrcnnMs\,ms for YOLO26n, RetinaNet and Faster R-CNN, at \CamYoloJ, \CamRetinaJ{} and \CamFrcnnJ\,J of host-rail energy per frame. Wall-clock replays of YOLO26n at the recorded arrival times skipped \CamRealtimeSkipped{} arrivals, with \CamRealtimeMs\,ms mean service. These sparse-timeline replays do not establish live full-rate sensor throughput or detection accuracy.
+We replayed \ReplayPairs{} timestamp-paired frames from a ten-minute indoor recording from the FLIR M364C camera on the Jetson in \ReplayTrials{} fresh-process trials. Offline service was \CamYoloMs, \CamRetinaMs{} and \CamFrcnnMs\,ms for YOLO26n, RetinaNet and Faster R-CNN, at \CamYoloJ, \CamRetinaJ{} and \CamFrcnnJ\,J of host-rail energy per frame. Wall-clock replays of YOLO26n at the recorded arrival times skipped \CamRealtimeSkipped{} arrivals, with \CamRealtimeMs\,ms mean service. These replays do not measure live full-rate throughput or detection accuracy.
 
 
 \end{document}
