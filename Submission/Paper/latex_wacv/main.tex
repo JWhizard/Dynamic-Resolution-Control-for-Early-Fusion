@@ -3,6 +3,7 @@
 \PassOptionsToPackage{table}{xcolor}
 \usepackage[review,applications]{wacv}
 \usepackage{array}
+\usepackage{mathptmx} % Times digits and math, matching the text
 \urlstyle{same}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc,backgrounds}
@@ -32,7 +33,6 @@
   },
 }
 
-\newcommand{\pending}[1]{\textcolor{red}{#1}} % results still being measured
 \definecolor{wacvblue}{rgb}{0.21,0.49,0.74}
 \usepackage[pagebackref,breaklinks,colorlinks,allcolors=wacvblue]{hyperref}
 \hypersetup{pdfauthor={},pdftitle={}}
@@ -46,7 +46,7 @@
 \maketitle
 
 \begin{abstract}
-Object detectors on edge devices must meet tight latency and energy limits, yet most run at a single input resolution. Changing the resolution at run time is an attractive control knob, but it has rarely been evaluated end to end on edge hardware across detector architectures. We present a four-channel RGB--thermal early-fusion detection system with a budget-guarded feedback controller that selects among four input resolutions. We deploy three detector families (YOLO26n, Faster R-CNN and RetinaNet) with TensorRT on an NVIDIA Jetson AGX Orin and evaluate them on M3FD, KAIST and RGBT-Tiny. Relative to a fixed 576\,px input on six KAIST sequences, the controller reduces mean service time by \KaistYoloServiceCut\%, \KaistFrcnnServiceCut\% and \KaistRetinaServiceCut\% and energy per inference by \KaistYoloEnergyCut\%, \KaistFrcnnEnergyCut\% and \KaistRetinaEnergyCut\%, and it lowers skipped frames for every family. Person AP, from a low frozen-transfer baseline, rises for YOLO26n, is essentially unchanged for RetinaNet and falls by 12\% (relative) for Faster R-CNN. Against a re-implemented AdaScale, the controller is cheaper where the latency budget binds, while AdaScale is more accurate where the budget is slack. Fine-tuning on KAIST lowers the miss rate at 640\,px from 74--84\% to 19--27\%. \pending{[Pending: streaming cost and accuracy of the fine-tuned detectors on all 16 KAIST test videos.]} The gains are in cost rather than peak accuracy: a well-chosen fixed resolution remains the accuracy reference, and adaptation cannot compensate for a detector that misses most targets. The results show where adaptive resolution control is a practical way to reduce latency, energy and skipped frames in edge perception.
+Object detectors on edge devices must meet tight latency and energy limits, yet most run at a single input resolution. Changing the resolution at run time is an attractive control knob, but it has rarely been evaluated end to end on edge hardware across detector architectures. We present a four-channel RGB--thermal early-fusion detection system with a budget-guarded feedback controller that selects among four input resolutions. We deploy three detector families (YOLO26n, Faster R-CNN and RetinaNet) with TensorRT on an NVIDIA Jetson AGX Orin and evaluate them on M3FD, KAIST and RGBT-Tiny. Relative to a fixed 576\,px input on six KAIST sequences, the controller reduces mean service time by \KaistYoloServiceCut\%, \KaistFrcnnServiceCut\% and \KaistRetinaServiceCut\% and energy per inference by \KaistYoloEnergyCut\%, \KaistFrcnnEnergyCut\% and \KaistRetinaEnergyCut\%, and it drops fewer frames for every family. Person AP, from a low frozen-transfer baseline, rises for YOLO26n, is essentially unchanged for RetinaNet and falls by 12\% (relative) for Faster R-CNN. Against a re-implemented AdaScale, the controller is cheaper where the latency budget binds, while AdaScale is more accurate where the budget is slack. Fine-tuning on KAIST lowers the offline miss rate at 640\,px from 74--84\% to 19--27\%. The gains are in cost rather than peak accuracy: a well-chosen fixed resolution remains the accuracy reference, and adaptation cannot compensate for a detector that misses most targets. The results show where adaptive resolution control is a practical way to reduce latency, energy and dropped frames in edge perception.
 \end{abstract}
 
 \section{Introduction}
@@ -54,7 +54,7 @@ Object detectors on edge devices must meet tight latency and energy limits, yet 
 
 Autonomous platforms increasingly pair a visible camera with a thermal camera: thermal imagery keeps people and vehicles visible at night, in glare and in smoke, while RGB carries texture and color. Running a detector on both streams competes with every other workload on an embedded computer for a fixed power and latency envelope. A natural lever is the \emph{input resolution}: smaller inputs can cost less, while larger inputs may help resolve small objects. A controller that picks the resolution per frame could save energy and meet deadlines without sacrificing useful accuracy~\cite{chin2019adascale,xu2020approxdet,ghosh2023chanakya}.
 
-Whether this promise holds for multimodal detection on edge hardware is an empirical question. Answering it requires measuring latency, dropped frames and energy on the target device, under resource contention, across detector architectures, and both with and without training on the target sensor. This paper performs that study. We ask how accurate the detectors are on the source data, whether adaptive resolution beats fixed resolution on long labeled video, how accuracy transfers to new sensors and much smaller objects, and how the platform, resource contention and the budget affect cost.
+Whether this promise holds for multimodal detection on edge hardware is an empirical question. Answering it requires measuring latency, dropped frames and energy on the target device, under resource contention, across detector architectures, and on data the models were not tuned on. This paper performs that study. We ask how accurate the detectors are on the source data, whether adaptive resolution beats fixed resolution on long labeled video, how accuracy transfers to new sensors and much smaller objects, and how the platform, resource contention and the budget affect cost.
 
 Our contributions are the following. First, we present an RGB--thermal early-fusion detection system with a budget-guarded resolution controller, deployed with numerically gated TensorRT engines for three detector families. Second, we evaluate it on three datasets, two platforms and real resource contention, with frozen plans and paired bootstrap comparisons. Third, we quantify the tradeoff: the controller cuts service time, energy and dropped frames, while a well-chosen fixed resolution remains the accuracy reference. Fourth, we compare it head to head with a re-implementation of AdaScale on the same engines, data and arrival trace. Finally, we derive rules for when adaptation pays off.
 
@@ -152,7 +152,7 @@ MBNet~\cite{zhou2020mbnet} & mid / SSD-style & \multicolumn{2}{r}{8.13} \\
 
 \vspace{2pt}
 \parbox{\columnwidth}{\scriptsize Splits, training data and metrics differ, so rows are not directly comparable. $^{a}$Reported in Fusion-Mamba. $^{b}$Our 419-pair test split, 576\,px. $^{c}$ProbEn's ablation. $^{d}$Fine-tuned on KAIST, 640\,px, mean of three seeds.}
-\caption{Published RGB--thermal detection results (context only)}
+\caption{Published RGB--thermal detection results (context only).}
 \label{tab:published}
 \end{table}
 
@@ -161,12 +161,12 @@ MBNet~\cite{zhou2020mbnet} & mid / SSD-style & \multicolumn{2}{r}{8.13} \\
 
 \textbf{RGB--thermal fusion.} Detectors differ mainly in where the modalities meet. Image-level methods fuse both images into one picture~\cite{liu2022m3fd}. Feature-level (mid) fusion merges two backbone streams~\cite{liu2016halfway,zhang2019arcnn,zhou2020mbnet,fang2021cft,shen2024icafusion,dong2025fusionmamba}, and decision-level (late) fusion combines two detectors~\cite{chen2022proben}. Mid and late fusion are more accurate: in the controlled KAIST comparison of~\cite{chen2022proben}, early fusion had a 19.4\% miss rate against 14.5\% for mid fusion and 8.6\% for ProbEn. They also need two streams or two detectors per frame. We use early fusion, which adds one input channel to a single backbone, so input resolution remains the dominant cost lever. Our results characterize the cheapest fusion design, not the most accurate one. \Cref{fig:fusion} illustrates the designs and \cref{tab:published} lists published results.
 
-\textbf{Datasets and detectors.} M3FD~\cite{liu2022m3fd} provides aligned driving scenes with six classes, KAIST~\cite{hwang2015kaist} aligned pedestrian video by day and night, and RGBT-Tiny~\cite{ying2024rgbttiny} very small objects seen from drones. We use YOLO26n~\cite{jocher2026yolo26}, Faster R-CNN~\cite{ren2015fasterrcnn} and RetinaNet~\cite{lin2017retinanet} in PyTorch~\cite{paszke2019pytorch} and TensorRT~\cite{nvidia_tensorrt}.
+\textbf{Datasets and detectors.} M3FD~\cite{liu2022m3fd} provides aligned driving scenes with six classes, KAIST~\cite{hwang2015kaist} provides aligned pedestrian video by day and night, and RGBT-Tiny~\cite{ying2024rgbttiny} contains very small objects seen from drones. We use YOLO26n~\cite{jocher2026yolo26}, Faster R-CNN~\cite{ren2015fasterrcnn} and RetinaNet~\cite{lin2017retinanet} in PyTorch~\cite{paszke2019pytorch} and TensorRT~\cite{nvidia_tensorrt}.
 
 \section{System design}
 \label{sec:system}
 
-RGB and thermal frames are stacked into a four-channel B,G,R,IR tensor. Each detector's first convolution is widened to four channels: RGB filters start from pretrained weights and thermal filters are learned on M3FD. Before each inference a controller chooses the input long side from $\mathcal{A}=\{480,544,576,640\}$.
+RGB and thermal frames are stacked into a four-channel B,G,R,IR tensor. Each detector's first convolution is widened to four channels: RGB filters start from pretrained weights and thermal filters are learned on M3FD. Before each inference, a controller chooses the input long side from $\mathcal{A}=\{480,544,576,640\}$.
 
 \subsection{Controller pipeline}
 \label{sec:pipeline}
@@ -222,7 +222,7 @@ The second line propagates observed contention to the resolutions that did not r
 
 \textbf{Policies.} We compare four fixed resolutions with four adaptive policies that use only past information. The \emph{sequence} policy uses the scene preference alone; the \emph{guarded} policy is the full controller. The \emph{deadline} policy explores all resolutions and then runs the largest whose estimated cost fits the reserved budget. The \emph{AIMD} policy steps down after a budget miss and up after four consecutive frames below 80\% of the budget.
 
-\textbf{AdaScale.} We re-implement AdaScale~\cite{chin2019adascale} from its paper. It labels each training image with the scale that minimizes the detector's loss over the same number of foreground boxes, and trains a small regressor on the detector's last backbone feature map to predict the best scale of the next frame. We train one regressor per family on M3FD for the frozen detectors and one on KAIST training videos for the fine-tuned detectors. The regressor is compiled into the detector's TensorRT engine, so its cost is measured with the rest. Our adaptations are that the loss uses each family's final scored boxes, predictions round to $\mathcal{A}$, and ties go to the smaller scale. AdaScale ignores the latency budget by design. \emph{Guarded-AdaScale} uses AdaScale's prediction as the scene preference $r^{*}$ and keeps the budget guard unchanged.
+\textbf{AdaScale.} We re-implement AdaScale~\cite{chin2019adascale} from its paper. It labels each training image with the scale that minimizes the detector's loss over the same number of foreground boxes, and trains a small regressor on the detector's last backbone feature map to predict the best scale of the next frame. We train one regressor per family on M3FD for the frozen detectors and one on KAIST training videos for the fine-tuned detectors. Each M3FD regressor is compiled into the detector's TensorRT engine, so its cost is measured with the rest. Our adaptations are that the loss uses each family's final scored boxes, predictions round to $\mathcal{A}$, and ties go to the smaller scale. AdaScale ignores the latency budget by design.
 
 \textbf{Deployment.} Each model is exported to ONNX and built into a TensorRT 10.3 FP32 engine, which must pass a frozen numerical gate against PyTorch: identical class-aware detection counts at confidence 0.10, box IoU $\ge 0.90$, score differences $\le 0.02$ and AP within 0.5 points. Service time and energy are measured on the device; energy integrates the Orin's named power rails. Code and result tables will be released upon publication.
 
@@ -231,7 +231,7 @@ The second line propagates observed contention to the resolutions that did not r
 
 \textbf{Datasets.} \Cref{fig:gallery} shows an example from each source. \emph{M3FD} is split by capture sequence into \MthreefdSplit{} train/validation/test pairs and is used for source training. \emph{KAIST}: we replay six full test sequences, the first of each test set (three day, three night; \KaistPairs{} pairs). \emph{RGBT-Tiny}: the official test split measures frozen transfer on the shared classes (bus, car, person); training on RGBT-Tiny itself uses \RgbtTrain{}/\RgbtVal{}/\RgbtHoldout{} train/validation/holdout pairs with no capture group in common. The holdout was evaluated once, after the detector, policies and comparisons were frozen. We also recorded ten minutes of indoor video with a FLIR M364C camera for a timing replay (supplement).
 
-\textbf{Fine-tuning on KAIST.} Besides the \emph{frozen} M3FD models we test \emph{fine-tuned} models, trained further on every second frame of the official KAIST training sets with person boxes only. Five whole training videos select the epoch, and the test sets are never used for training or selection. Training starts from the M3FD checkpoints with multi-scale inputs and is repeated with three seeds (YOLO26n: AdamW, $10^{-3}$, up to 30 epochs with early stopping; the others: SGD, $2.5\times10^{-3}$, 8 epochs). The analysis was fixed before any fine-tuned result existed.
+\textbf{Fine-tuning on KAIST.} Besides the \emph{frozen} M3FD models, we test \emph{fine-tuned} models, trained further on every second frame of the official KAIST training sets with person boxes only. Five whole training videos select the epoch, and the test sets are never used for training or selection. Training starts from the M3FD checkpoints with multi-scale inputs and is repeated with three seeds (YOLO26n: AdamW, $10^{-3}$, up to 30 epochs with early stopping; the others: SGD, $2.5\times10^{-3}$, 8 epochs).
 
 \textbf{Platforms.} The edge target is an NVIDIA Jetson AGX Orin (TensorRT, FP32). Training and reference measurements use a workstation with RTX 6000 Ada GPUs (PyTorch). Timing uses batch size one, a fixed set of CPU cores and fresh processes, and excludes warm-up calls.
 
@@ -281,7 +281,7 @@ On the M3FD test split at 576\,px, YOLO26n reaches \MtfYoloAP\% AP (\MtfYoloAPs\
 \label{fig:kaist}
 \end{figure*}
 
-\Cref{fig:kaist} compares all policies on KAIST. For YOLO26n the best fixed setting (480\,px) reaches \KaistYoloFixedFourEightyAP\% macro person AP, and the adaptive policies \KaistYoloAdaptiveMinAP--\KaistYoloAdaptiveMaxAP\%. The best fixed resolution differs per family (480, 576 and 544\,px), and no adaptive policy was the most accurate for any family. Absolute AP is low because these are frozen M3FD models applied to a new sensor.
+\Cref{fig:kaist} compares all policies on KAIST. For YOLO26n, the best fixed setting (480\,px) reaches \KaistYoloFixedFourEightyAP\% macro person AP, and the adaptive policies reach \KaistYoloAdaptiveMinAP--\KaistYoloAdaptiveMaxAP\%. The best fixed resolution differs per family (480, 576 and 544\,px), and no adaptive policy was the most accurate for any family. Absolute AP is low because these are frozen M3FD models applied to a new sensor.
 
 \begin{table}[t]
 \centering
@@ -294,7 +294,7 @@ Model & Policy & AP (\%) & Service (ms) & Drops (\%) & J/inf. \\
 \inputrows{generated/table_kaist.tex}
 \bottomrule
 \end{tabular}
-\caption{KAIST on the Jetson AGX Orin: fixed 576\,px vs.\ guarded controller (six sequences, 20\,Hz arrivals, 100\,ms budget)}
+\caption{KAIST on the Jetson AGX Orin: fixed 576\,px vs.\ guarded controller (six sequences, 20\,Hz arrivals, 100\,ms budget).}
 \label{tab:kaist}
 \end{table}
 
@@ -429,7 +429,7 @@ Cost is more favorable (\cref{tab:kaist}). Relative to fixed 576\,px, the guarde
 \label{fig:daynight}
 \end{figure*}
 
-\textbf{Accuracy and energy.} \Cref{fig:delta} places every policy relative to fixed 576\,px. For RetinaNet the three cost-reactive policies save \KaistRetinaBudgetedEnergyCutMin--\KaistRetinaBudgetedEnergyCutMax\% energy with slightly higher AP. For YOLO26n every adaptive policy improves both. For Faster R-CNN they save about 14\% energy but lose 8--13\% of an already small AP. A fixed 480\,px input reaches similar points. The practical value of the controller is that it finds such operating points online, without a per-deployment sweep, and re-finds them when conditions change. \Cref{fig:drops} shows the streaming side: YOLO26n serves almost every frame, and the cost-reactive policies sit at the low end of the drop range for the heavier families. Day AP exceeds night AP in all \KaistDayBeatsNight{} family--policy combinations (\cref{fig:daynight}).
+\textbf{Accuracy and energy.} \Cref{fig:delta} places every policy relative to fixed 576\,px. For RetinaNet, the three cost-reactive policies save \KaistRetinaBudgetedEnergyCutMin--\KaistRetinaBudgetedEnergyCutMax\% energy with slightly higher AP. For YOLO26n, every adaptive policy improves both. For Faster R-CNN, they save about 14\% energy but lose 8--13\% of an already small AP. A fixed 480\,px input reaches similar points. The practical value of the controller is that it finds such operating points online, without a per-deployment sweep, and re-finds them when conditions change. \Cref{fig:drops} shows the streaming side: YOLO26n serves almost every frame, and the cost-reactive policies sit at the low end of the drop range for the heavier families. Day AP exceeds night AP in all \KaistDayBeatsNight{} family--policy combinations (\cref{fig:daynight}).
 
 \subsection{Head to head with AdaScale}
 \label{sec:adascale}
@@ -445,17 +445,17 @@ Model & Policy & AP (\%) & Px & Serv.\ (ms) & Drops (\%) & J/inf. \\
 \inputrows{generated/table_adascale.tex}
 \bottomrule
 \end{tabular}
-\caption{AdaScale head to head on KAIST (Px: mean input size)}
+\caption{AdaScale head to head on KAIST (Px: mean input size).}
 \label{tab:adascale}
 \end{table}
 
 We ran AdaScale, fixed 576 and 640\,px and the guarded controller in one shuffled session of \AdaCases{} cases with the same sequences, arrivals, budget and thread disturbance (\cref{tab:adascale}).
 
-\textbf{Regressor.} On the M3FD validation split the regressor picks the best of the four scales for only \AdaRegYoloExact--\AdaRegFrcnnExact\% of images, against 25\% for random guessing. It is cheap: \AdaRegYoloOverheadMs\,ms (\AdaRegYoloOverheadPct\%) of median GPU time for YOLO26n, \AdaRegRetinaOverheadMs\,ms (\AdaRegRetinaOverheadPct\%) for RetinaNet and no measurable time for Faster R-CNN, close to the 3\% reported in~\cite{chin2019adascale}.
+\textbf{Regressor.} On the M3FD validation split, the regressor picks the best of the four scales for only \AdaRegYoloExact--\AdaRegFrcnnExact\% of images, against 25\% for random guessing. It is cheap: \AdaRegYoloOverheadMs\,ms (\AdaRegYoloOverheadPct\%) of median GPU time for YOLO26n, \AdaRegRetinaOverheadMs\,ms (\AdaRegRetinaOverheadPct\%) for RetinaNet and no measurable time for Faster R-CNN, close to the 3\% reported in~\cite{chin2019adascale}.
 
 \textbf{YOLO26n.} AdaScale serves \AdaYoloAdaShareFour\% of frames at 480\,px and is the most accurate policy in the session: \AdaYoloAdaAP\% AP, +\AdaYoloVsGuardedAPChange{} points [\AdaYoloVsGuardedAPLo, \AdaYoloVsGuardedAPHi] over the guarded controller. This matches, but does not exceed, fixed 480\,px in the main sweep (\KaistYoloFixedFourEightyAP\%, separate session). The guarded controller serves only \AdaYoloGuardedShareFour\% of frames at 480\,px, because YOLO26n is well within the budget and there is no cost reason to shrink the input. Since nearly every frame received the same scale, AdaScale's gain does not by itself show per-frame adaptation.
 
-\textbf{Heavy models.} For Faster R-CNN, AdaScale's AP is indistinguishable from fixed 576\,px and \AdaFrcnnVsGuardedAPChange{} points above guarded [\AdaFrcnnVsGuardedAPLo, \AdaFrcnnVsGuardedAPHi], at \AdaFrcnnVsGuardedEnergyChange\% more energy per source frame. For RetinaNet, which runs at the budget, the AP difference is not measurable ([\AdaRetinaVsGuardedAPLo, \AdaRetinaVsGuardedAPHi] points), but AdaScale's service time is \AdaRetinaVsGuardedServiceChange\% higher, its drops \AdaRetinaVsGuardedDropChange{} points higher and its energy per source frame \AdaRetinaVsGuardedEnergyChange\% higher. The two signals are complementary: AdaScale found accuracy where the budget was slack, and the guarded controller saved cost where it binds.
+\textbf{Heavy models.} For Faster R-CNN, AdaScale's AP is indistinguishable from fixed 576\,px and \AdaFrcnnVsGuardedAPChange{} points above the guarded controller [\AdaFrcnnVsGuardedAPLo, \AdaFrcnnVsGuardedAPHi], at \AdaFrcnnVsGuardedEnergyChange\% more energy per source frame. For RetinaNet, which runs at the budget, the AP difference is not measurable ([\AdaRetinaVsGuardedAPLo, \AdaRetinaVsGuardedAPHi] points), but AdaScale's service time is \AdaRetinaVsGuardedServiceChange\% higher, its drops \AdaRetinaVsGuardedDropChange{} points higher and its energy per source frame \AdaRetinaVsGuardedEnergyChange\% higher. The two signals are complementary: AdaScale found accuracy where the budget was slack, and the guarded controller saved cost where it was binding.
 
 \subsection{Fine-tuned detectors on KAIST}
 \label{sec:ft}
@@ -482,45 +482,16 @@ RetinaNet & Frozen & 84.9 & 84.0 & 83.6 & 83.6 \\
 \label{tab:mr}
 \end{table}
 
-\textbf{Accuracy.} Fine-tuning removes most of the transfer gap (\cref{tab:mr}). At 640\,px, MR$^{-2}$ falls from 73.9\%, 82.1\% and 83.6\% to 27.0\%, 19.1\% and 24.5\% for YOLO26n, Faster R-CNN and RetinaNet. Faster R-CNN is level with the published early-fusion result (19.4\%) but behind mid and late fusion (\cref{tab:published}). The resolution tradeoff also changes: for all three fine-tuned families 480\,px has the highest mean miss rate, whereas for the frozen YOLO26n it had the lowest. The gain from 480\,px to the best size is 2.6, 2.4 and 6.1 points.
+\textbf{Accuracy.} Fine-tuning removes most of the transfer gap (\cref{tab:mr}). At 640\,px, MR$^{-2}$ falls from 73.9\%, 82.1\% and 83.6\% to 27.0\%, 19.1\% and 24.5\% for YOLO26n, Faster R-CNN and RetinaNet. Faster R-CNN is level with the published early-fusion result (19.4\%) but behind mid and late fusion (\cref{tab:published}). The resolution tradeoff also changes: for all three fine-tuned families, 480\,px has the highest mean miss rate, whereas it has the lowest for the frozen YOLO26n. The gain from 480\,px to the best size is 2.6, 2.4 and 6.1 points, respectively.
 
-\textbf{Content signal.} An offline per-frame oracle picks the scale with the lowest AdaScale label loss against ground truth. On all 16 test videos it reaches 25.0\% person AP for YOLO26n, against 22.2\%, 23.6\%, 23.9\% and 24.1\% for fixed 480, 544, 576 and 640\,px, a margin of 0.9 points over the best fixed size. This oracle leaves little accuracy for content-based selection to gain. \pending{[Pending: oracle for Faster R-CNN and RetinaNet.]} The KAIST-trained AdaScale regressors choose the best of the four scales on 21\%, 23\% and 29\% of validation images for YOLO26n, Faster R-CNN and RetinaNet, again close to the 25\% of random guessing.
+\textbf{Content signal.} An offline per-frame oracle picks the scale with the lowest AdaScale label loss against ground truth. On all 16 test videos it reaches 25.0\%, 26.4\% and 24.2\% person AP for YOLO26n, Faster R-CNN and RetinaNet, 0.9, 2.8 and 2.3 points above the best fixed size (640, 576 and 576\,px). Content-based selection thus has more to gain on the heavier detectors, but the oracle uses test labels and is not deployable. The KAIST-trained AdaScale regressors choose the best of the four scales on 21\%, 23\% and 29\% of validation images for YOLO26n, Faster R-CNN and RetinaNet, again close to the 25\% of random guessing.
 
-\begin{table}[t]
-\centering
-\footnotesize
-\setlength{\tabcolsep}{2pt}
-\begin{tabular}{@{}llrrrr@{}}
-\toprule
-Model & Policy & AP (\%) & Serv.\ (ms) & Drops (\%) & J/frame \\
-\midrule
-YOLO26n & Fixed 576 & \pending{--} & \pending{--} & \pending{--} & \pending{--} \\
- & Guarded & \pending{--} & \pending{--} & \pending{--} & \pending{--} \\
- & AdaScale & \pending{--} & \pending{--} & \pending{--} & \pending{--} \\
- & Grd.-AdaScale & \pending{--} & \pending{--} & \pending{--} & \pending{--} \\
-\midrule
-Faster R-CNN & Fixed 576 & \pending{--} & \pending{--} & \pending{--} & \pending{--} \\
- & Guarded & \pending{--} & \pending{--} & \pending{--} & \pending{--} \\
- & AdaScale & \pending{--} & \pending{--} & \pending{--} & \pending{--} \\
- & Grd.-AdaScale & \pending{--} & \pending{--} & \pending{--} & \pending{--} \\
-\midrule
-RetinaNet & Fixed 576 & \pending{--} & \pending{--} & \pending{--} & \pending{--} \\
- & Guarded & \pending{--} & \pending{--} & \pending{--} & \pending{--} \\
- & AdaScale & \pending{--} & \pending{--} & \pending{--} & \pending{--} \\
- & Grd.-AdaScale & \pending{--} & \pending{--} & \pending{--} & \pending{--} \\
-\bottomrule
-\end{tabular}
-\caption{Fine-tuned detectors, streaming on the Jetson, all 16 KAIST test videos. \pending{Pending.} Grd.: guarded; J/frame: energy per source frame.}
-\label{tab:ftstream}
-\end{table}
-
-\textbf{Streaming.} \pending{[Pending: \cref{tab:ftstream} will report the 16-video Jetson study (45{,}140 frames; fixed 480, 544 and 640\,px once, all other policies three times; 2{,}000 paired video-bootstrap resamples). Pre-registered tests: whether guarded and guarded-AdaScale lower service time and energy per source frame relative to fixed 576\,px with AP within $\pm1.0$ points, and whether guarded-AdaScale lowers service time and drops relative to AdaScale with AP within the same margin.]}
 
 \subsection{Transfer to tiny objects}
 \label{sec:tiny}
 
 \begin{table*}[t]
-\centering\small
+\centering\footnotesize
 \begin{tabular}{lrrrrrr}
 \toprule
 Policy & AP (\%) & AP-small (\%) & Ped. recall (\%) & Mean ms & p95 ms & GPU J/frame \\
@@ -528,7 +499,7 @@ Policy & AP (\%) & AP-small (\%) & Ped. recall (\%) & Mean ms & p95 ms & GPU J/f
 \inputrows{generated/table_final_holdout.tex}
 \bottomrule
 \end{tabular}
-\caption{Frozen RGBT-Tiny holdout (4,294 pairs, one run per case)}
+\caption{Frozen RGBT-Tiny holdout (4,294 pairs, one run per case).}
 \label{tab:final}
 \end{table*}
 
@@ -580,9 +551,9 @@ Policy & AP (\%) & AP-small (\%) & Ped. recall (\%) & Mean ms & p95 ms & GPU J/f
 
 \Cref{fig:transfer} applies the same frozen weights to RGBT-Tiny. AP drops from \TrYoloMtfAP--\TrFrcnnMtfAP\% on M3FD to about 0.1\%. \ScaleRgbt\% of the shared-class objects are smaller than $16{\times}16$\,px, against \ScaleMtf\% in M3FD (supplement), although sensor, viewpoint and annotation conventions change as well. Training on RGBT-Tiny helps but does not remove the problem: a YOLO26n reaches \DetailSixFortyAP\% validation AP at 640\,px, yet finds only \PedRecallQuarter\% of pedestrians at confidence 0.25. Lowering the threshold to 0.001 raises recall to \PedRecallLow\% at the price of \PedFpLow{} false positives (\cref{fig:pedestrian}).
 
-More pixels do not fix this (\cref{fig:detail}). At 960\,px pedestrian recall more than doubles (\DetailNineSixtyRecall\% vs.\ \DetailSixFortyRecall\%), but overall AP falls to \DetailNineSixtyAP\%; 1280\,px collapses to \DetailTwelveEightyAP\%, and four tiles reach \DetailTilesAP\% while raising p95 latency from \DetailSixFortyPninetyfive{} to \DetailTilesPninetyfive\,ms.
+More pixels do not fix this (\cref{fig:detail}). At 960\,px, pedestrian recall more than doubles (\DetailNineSixtyRecall\% vs.\ \DetailSixFortyRecall\%), but overall AP falls to \DetailNineSixtyAP\%; AP collapses to \DetailTwelveEightyAP\% at 1280\,px, and four tiles reach \DetailTilesAP\% while raising p95 latency from \DetailSixFortyPninetyfive{} to \DetailTilesPninetyfive\,ms.
 
-\textbf{Frozen holdout.} We also tested a different, \emph{probing} controller that normally runs at 640\,px and periodically requests a 960\,px frame when the budget allows. On validation, probing every 16 frames was best within the budget (16.3\% AP against 15.5\% for fixed 640\,px, at 24\% more service time). On the holdout (\cref{tab:final}) the gain did not carry over: it reached \pgfmathprintnumber[fixed,precision=1]{\FinalProbeAP}\% against \pgfmathprintnumber[fixed,precision=1]{\FinalFixedAP}\%, with \pgfmathprintnumber[fixed,precision=0]{\FinalServiceIncrease}\% more service time. We tuned nothing afterwards; the supplement gives details.
+\textbf{Frozen holdout.} We also tested a different, \emph{probing} controller that normally runs at 640\,px and periodically requests a 960\,px frame when the budget allows. On validation, probing every 16 frames was best within the budget (16.3\% AP against 15.5\% for fixed 640\,px, at 24\% more service time). On the holdout (\cref{tab:final}) the gain did not carry over: probing reached \pgfmathprintnumber[fixed,precision=1]{\FinalProbeAP}\% against \pgfmathprintnumber[fixed,precision=1]{\FinalFixedAP}\%, with \pgfmathprintnumber[fixed,precision=0]{\FinalServiceIncrease}\% more service time. We tuned nothing afterwards; the supplement gives details.
 
 \subsection{Platform and contention}
 \label{sec:contention}
@@ -607,7 +578,7 @@ RetinaNet & \OrinRetinaMs & \OrinRetinaJ & \WsRetinaMs & \WsRetinaJ \\
 \label{tab:platform}
 \end{table}
 
-\textbf{Platform.} On the same 120 recorded indoor pairs (\cref{tab:platform}), YOLO26n needs \OrinYoloMs\,ms per frame on the Orin, fast enough for 30\,Hz, and Faster R-CNN \OrinFrcnnMs\,ms. The workstation is \PlatformRatioMin--\PlatformRatioMax$\times$ faster. Backends and energy scopes differ, so we compare deployment stacks rather than chips and compute no efficiency ratio. On the Orin, YOLO26n needs about $5.8{\times}$ less energy than Faster R-CNN, so the choice of family matters more than the choice of resolution.
+\textbf{Platform.} On the same 120 recorded indoor pairs (\cref{tab:platform}), YOLO26n needs \OrinYoloMs\,ms per frame on the Orin, fast enough for 30\,Hz, while Faster R-CNN needs \OrinFrcnnMs\,ms. The workstation is \PlatformRatioMin--\PlatformRatioMax$\times$ faster. Backends and energy scopes differ, so we compare deployment stacks rather than chips and compute no efficiency ratio. On the Orin, Faster R-CNN needs about $5.8{\times}$ the energy of YOLO26n, so the choice of family matters more than the choice of resolution.
 
 \begin{figure}[t]
 \centering
@@ -632,14 +603,14 @@ RetinaNet & \OrinRetinaMs & \OrinRetinaJ & \WsRetinaMs & \WsRetinaJ \\
 
 \textbf{When adaptation pays off.} The controller saved service time, energy and drops for all three families, most for RetinaNet, the model under the most pressure. Accuracy is set by the detector: when its outputs are unreliable, as with frozen models on a new sensor or tiny pedestrians, the controller has too little signal, and a well-chosen fixed setting is the stronger accuracy baseline. Our results suggest profiling the full pipeline before choosing a budget, sweeping fixed resolutions once as a baseline, adding a cost-reactive controller where the model struggles to keep up, measuring recall on the target data before trusting detection feedback, and monitoring GPU sharing. Combining the content-preferred scale with a budget cap is a natural next step.
 
-\textbf{Limitations.} The frozen KAIST study has six sequences, each case ran once, and absolute AP is low, so its accuracy differences are weak evidence. \pending{[Pending: update with the 16-video fine-tuned study.]} The frozen and RGBT-Tiny models use a single training seed; the fine-tuned KAIST models use three, of which one is to be deployed. AdaScale is a re-implementation with our four scales and frozen detectors, and our other policies are transparent baselines rather than reproductions of published systems. Energy on the Orin integrates shared host rails, while workstation energy is GPU-only. The RGBT-Tiny holdout contains ten capture groups and one timing run per policy. Causal streaming AP is not comparable to offline benchmark AP.
+\textbf{Limitations.} The frozen KAIST study has six sequences, each case ran once, and absolute AP is low, so its accuracy differences are weak evidence. The fine-tuned detectors are evaluated offline only, so their streaming cost and accuracy under the controller are not measured. The frozen and RGBT-Tiny models use a single training seed; the fine-tuned KAIST models use three. AdaScale is a re-implementation with our four scales and frozen detectors, and our other policies are transparent baselines rather than reproductions of published systems. Energy on the Orin integrates shared host rails, while workstation energy is GPU-only. The RGBT-Tiny holdout contains ten capture groups and one timing run per policy. Causal streaming AP is not comparable to offline benchmark AP.
 
 \textbf{Broader impact.} Lower energy per inference may benefit search and rescue, wildlife monitoring and driver assistance, but does not by itself reduce whole-mission energy. The same sensing can be used for surveillance.
 
 \section{Conclusion}
 \label{sec:conclusion}
 
-We deployed an RGB--thermal early-fusion detection system with run-time resolution control for three detector families on an edge GPU and evaluated it on three datasets, two platforms and real contention. Adaptive resolution saved service time, energy and dropped frames, most for the heaviest models, while a well-chosen fixed resolution remained the accuracy reference. A re-implemented AdaScale matched that reference for YOLO26n but, blind to the budget, raised cost for RetinaNet. Reliable detector feedback on the target data, a feasible end-to-end budget and awareness of GPU contention are the conditions under which adaptation pays off. \pending{[Pending: conclusion for the fine-tuned detectors.]}
+We deployed an RGB--thermal early-fusion detection system with run-time resolution control for three detector families on an edge GPU and evaluated it on three datasets, two platforms and real contention. Adaptive resolution saved service time, energy and dropped frames, most for the heaviest models, while a well-chosen fixed resolution remained the accuracy reference. A re-implemented AdaScale matched that reference for YOLO26n but, blind to the budget, raised cost for RetinaNet. Reliable detector feedback on the target data, a feasible end-to-end budget and awareness of GPU contention are the conditions under which adaptation pays off.
 
 {
     \small
